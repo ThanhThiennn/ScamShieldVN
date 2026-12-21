@@ -1,0 +1,93 @@
+package vn.scamshield.feature
+
+import androidx.compose.runtime.*
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import vn.scamshield.domain.*
+
+data class HistoryState(
+    val rows: List<ScanResult> = emptyList(),
+    val loading: Boolean = true,
+    val failed: Boolean = false
+)
+
+class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
+    private val engine = RuleEngine()
+    private val writes = Mutex()
+    private val retry = MutableStateFlow(0)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val history = retry.transformLatest {
+        emit(HistoryState())
+        repository.observeHistory().collect { result ->
+            emit(HistoryState(result.getOrDefault(emptyList()), false, result.isFailure))
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000, 0), HistoryState())
+
+    fun reload() { retry.value++ }
+
+    var message by mutableStateOf(TextFieldValue())
+        private set
+    var url by mutableStateOf(TextFieldValue())
+        private set
+    private var messageQr = false
+    private var urlQr = false
+
+    fun edit(value: TextFieldValue, isUrl: Boolean, fromQr: Boolean = false) {
+        if (isUrl) {
+            urlQr = fromQr || (urlQr && url.text == value.text)
+            url = value
+        } else {
+            messageQr = fromQr || (messageQr && message.text == value.text)
+            message = value
+        }
+    }
+
+    var selected by mutableStateOf<ScanResult?>(null)
+    var warning by mutableStateOf<String?>(null)
+
+    fun analyze(isUrl: Boolean): Boolean {
+        val result = if (isUrl) engine.analyzeUrl(url.text) else engine.analyzeText(message.text)
+        val scan = result.getOrNull()?.copy(fromQr = if (isUrl) urlQr else messageQr) ?: return false
+        record(scan)
+        return true
+    }
+
+    fun checkBill(expected: Long, actual: Long?) {
+        val bill = BillAmounts.checkBill(BillInput(expected, actual)).getOrThrow()
+        record(ScanResult(
+            id = java.util.UUID.randomUUID().toString(),
+            type = ScanType.BILL,
+            score = null,
+            level = Level.UNKNOWN,
+            signals = emptyList(),
+            advice = "Kiểm tra số dư và lịch sử giao dịch trong ứng dụng ngân hàng.",
+            status = if (bill.status == BillStatus.INSUFFICIENT_DATA) Status.PARTIAL else Status.COMPLETE,
+            createdAt = System.currentTimeMillis(),
+            bill = bill
+        ))
+    }
+
+    private fun record(scan: ScanResult) {
+        selected = scan
+        viewModelScope.launch {
+            writes.withLock {
+                if (repository.saveScan(scan).isFailure) warning = "Không lưu được kết quả vào lịch sử."
+            }
+        }
+    }
+
+    fun remove(id: String?) {
+        viewModelScope.launch {
+            writes.withLock {
+                val result = if (id == null) repository.clearHistory() else repository.deleteScan(id)
+                if (result.isFailure) warning = "Không xóa được lịch sử. Vui lòng thử lại."
+                else if (id == null || selected?.id == id) selected = null
+            }
+        }
+    }
+}

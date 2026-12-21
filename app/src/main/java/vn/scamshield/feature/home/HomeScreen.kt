@@ -1,0 +1,88 @@
+package vn.scamshield.feature.home
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import vn.scamshield.core.navigation.*
+import vn.scamshield.core.theme.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.tooling.preview.Preview
+import vn.scamshield.core.components.*
+import vn.scamshield.domain.ScanResult
+import vn.scamshield.feature.history.HistoryRow
+
+private val actions = listOf(Screen.Message, Screen.Url, Screen.Qr, Screen.Bill)
+private val captions = listOf("SMS, chat", "Địa chỉ web", "Mã từ camera", "Ảnh chuyển tiền")
+private val accents = listOf(0xFF096961, 0xFF3157B1, 0xFF6951AC, 0xFF9A5900)
+private val fills = listOf(0xFFD4F5ED, 0xFFE0EBFF, 0xFFEBE5FF, 0xFFFFF0D3)
+
+@Composable
+fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> Unit, signedIn: Boolean = false) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().background(
+            Brush.linearGradient(listOf(Navy, Teal)), RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)
+        ).padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.VerifiedUser, null, tint = Color.White)
+                Text("ScamShield VN", Modifier.weight(1f).padding(start = 8.dp),
+                    color = Color.White, style = MaterialTheme.typography.titleMedium)
+                OutlinedButton({ go(Screen.Account) }, border = BorderStroke(1.dp, Color.White.copy(.4f))) {
+                    Text(if (signedIn) "Cá nhân" else "Khách", color = Color.White)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+            Text("Bạn muốn kiểm tra gì?", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+            Text("Chọn nội dung để tìm dấu hiệu lừa đảo.", color = Color(0xFFCCF5F1),
+                style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(24.dp))
+        }
+        Column(Modifier.offset(y = (-24).dp).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            actions.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEach { screen ->
+                        val index = actions.indexOf(screen)
+                        Box(Modifier.weight(1f)) {
+                            ShieldCard({ go(screen) }) {
+                                Surface(shape = RoundedCornerShape(14.dp), color = Color(fills[index])) {
+                                    Icon(screen.icon, null, Modifier.padding(10.dp), tint = Color(accents[index]))
+                                }
+                                Text(screen.title, style = MaterialTheme.typography.titleMedium)
+                                Text(captions[index], style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Gần đây", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                TextButton({ go(Screen.History) }) { Text("Xem tất cả") }
+            }
+            if (recent == null) EmptyHistory() else HistoryRow(recent, open)
+            Hint("Không chia sẻ mã OTP, kể cả khi người gửi tự xưng là nhân viên ngân hàng.")
+        }
+    }
+}
+
+@Composable
+fun EmptyHistory() {
+    ShieldCard {
+        Text("Chưa có lượt kiểm tra", style = MaterialTheme.typography.titleMedium)
+        Text("Kết quả sẽ xuất hiện ở đây.", style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 760, locale = "vi")
+@Composable
+private fun HomePreview() {
+    ScamShieldTheme { HomeScreen(null, {}, {}) }
+}

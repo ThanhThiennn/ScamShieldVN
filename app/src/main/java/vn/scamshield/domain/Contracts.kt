@@ -1,0 +1,43 @@
+package vn.scamshield.domain
+
+import kotlinx.coroutines.flow.Flow
+
+enum class ScanType { MESSAGE, URL, BILL }
+enum class Level { LOW, SUSPICIOUS, HIGH, UNKNOWN }
+enum class Status { COMPLETE, PARTIAL, ERROR }
+data class ScanInput(val type: ScanType, val text: String)
+data class Signal(val id: String, val description: String, val points: Int)
+data class ScanResult(val id: String, val type: ScanType, val score: Int?, val level: Level,
+    val signals: List<Signal>, val advice: String, val status: Status, val createdAt: Long,
+    val fromQr: Boolean = false, val bill: BillResult? = null)
+data class BillInput(val expectedAmount: Long, val confirmedAmount: Long?)
+enum class BillStatus { MATCH, MISMATCH, INSUFFICIENT_DATA }
+data class BillResult(val status: BillStatus, val expectedAmount: Long, val actualAmount: Long?)
+enum class Target { URL, PHONE, BANK_ACCOUNT }
+data class ReportInput(val type: Target, val normalizedValue: String, val reasonCode: String)
+interface Analyzer {
+    fun analyzeText(text: String): Result<ScanResult>
+    fun analyzeUrl(url: String): Result<ScanResult>
+}
+interface BillChecker { fun checkBill(input: BillInput): Result<BillResult> }
+// Repository scopes all operations to the active owner. Never persist ScanInput.
+interface HistoryRepository {
+    suspend fun saveScan(result: ScanResult): Result<Unit>
+    fun observeHistory(): Flow<Result<List<ScanResult>>>
+    suspend fun deleteScan(id: String): Result<Unit>
+    suspend fun clearHistory(): Result<Unit>
+}
+interface CommunityRepository {
+    suspend fun submitReport(input: ReportInput): Result<Unit>
+    suspend fun lookup(type: Target, value: String): Result<Int>
+}
+data class Account(val uid: String, val email: String, val verified: Boolean)
+interface AuthRepository {
+    val session: Flow<Account?>
+    suspend fun register(email: String, password: String): Result<Account>
+    suspend fun sendVerification(): Result<Unit>
+    suspend fun refreshAccount(): Result<Account>
+    suspend fun login(email: String, password: String): Result<Account>
+    suspend fun resetPassword(email: String): Result<Unit>
+    suspend fun logout(): Result<Unit>
+}

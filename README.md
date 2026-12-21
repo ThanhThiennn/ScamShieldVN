@@ -1,0 +1,134 @@
+# ScamShield VN — Bài thực hành Compose
+
+Mục tiêu buổi đầu là chạy được ứng dụng, hiểu nơi sửa giao diện và tự kiểm tra điều hướng. Dự án không cần tài khoản Firebase hay khóa API.
+
+## 1. Mở project đã chuẩn bị
+
+1. Mở Android Studio. Chọn **Open** ở màn hình chào hoặc **File → Open**.
+2. Mở thư mục `D:\Mobile\ScamShieldAndroid` chứa `settings.gradle.kts`, không chọn riêng `app`. Nếu IDE hỏi về độ tin cậy của dự án, xem lại mã và chọn Trust khi bạn đồng ý.
+3. Chờ Gradle Sync. Nếu cần, chọn **File → Sync Project with Gradle Files**. Khi lỗi JDK, vào **Settings → Build, Execution, Deployment → Build Tools → Gradle** và chọn JDK đi kèm Android Studio (jbr).
+4. Mở **Tools → Device Manager**, bấm ▶ bên cạnh Small_Phone. Nếu máy ảo chưa khởi động được, kiểm tra System Image đã cài hoặc tạo máy mới có API 26 trở lên.
+5. Chọn cấu hình **app**, thiết bị **Small_Phone**, rồi nhấn Shift + F10. Màn đầu tiên phải là Trang chủ ở chế độ khách.
+6. Chuyển cửa sổ Project bên trái sang chế độ **Project** để đường dẫn khớp với tài liệu này. Trong chế độ Android, mã nằm ở **app → kotlin+java → vn.scamshield**.
+
+## 2. Tự tạo lại để học (tùy chọn)
+
+Dùng thư mục khác, ví dụ `D:\Mobile\ScamShieldPractice`. Giữ nguyên dự án mẫu để so sánh.
+
+1. Chọn **New Project → Phone and Tablet → Empty Activity** (Compose). Đặt tên ScamShieldVN, package vn.scamshield, Kotlin, Minimum SDK API 26, Kotlin DSL. Nhấn Finish. Chạy thử màn hình mặc định.
+2. Để dùng cùng bộ phiên bản, đối chiếu lần lượt `gradle/wrapper/gradle-wrapper.properties`, `settings.gradle.kts`, `gradle/libs.versions.toml`, `build.gradle.kts`, `gradle.properties` và `app/build.gradle.kts`. Nếu sao chép cấu hình mẫu, dùng đồng bộ cả bộ. Giữ local.properties của mỗi máy.
+3. Trong app/build.gradle.kts kiểm tra compose = true. Dùng cùng phiên bản Kotlin và plugin Compose Compiler. AGP 9 đã tích hợp Kotlin. Thư viện navigation-compose phụ trách NavHost, material3 cung cấp Scaffold, viewmodel-compose giữ trạng thái. Sync sau khi thay đổi.
+4. Trong `app/src/main/java/vn/scamshield`, nhấp phải package gốc → **New → Package**, tạo core.theme, core.components, core.navigation, domain, feature, feature.home, feature.scan. Tạo file bằng **New → Kotlin Class/File → File**. Mỗi file phải có đúng dòng package ở đầu.
+5. Đối chiếu AndroidManifest.xml, res/values/themes.xml và res/values-night/themes.xml với dự án mẫu. Activity chỉ có một launcher và sử dụng AppTheme không có ActionBar. Thay nội dung MainActivity do template sinh ra, tránh tạo hai lớp MainActivity cùng package.
+6. Làm theo mục 3 để thêm từng phần. Nếu template tạo sẵn ui.theme, có thể giữ các tệp đó nhưng dùng đúng import vn.scamshield.core.theme.ScamShieldTheme.
+
+## 3. Triển khai từng lớp
+
+Tất cả đường dẫn Kotlin bên dưới tính từ `app/src/main/java/vn/scamshield/`.
+
+### A. Theme trước
+
+Mở core/theme/Theme.kt. Light và Dark khai báo bảng màu, ScamShieldTheme lấy chế độ hệ thống qua isSystemInDarkTheme(). MaterialTheme phân phối màu, kiểu chữ và góc bo xuống các composable con. Thử đổi Teal và quan sát nút chính trong chế độ sáng.
+
+Để thử riêng theme trong MainActivity, đặt đoạn sau vào onCreate sau super.onCreate và enableEdgeToEdge. Dùng Alt + Enter để nhập các thành phần Material 3.
+
+```kotlin
+setContent {
+    ScamShieldTheme {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Text("ScamShield VN", style = MaterialTheme.typography.headlineSmall)
+        }
+    }
+}
+```
+
+### B. Các thành phần dùng chung và Home
+
+1. Thêm core/navigation/Screen.kt trước. Mỗi giá trị enum có tên route ổn định trong mã và nhãn tiếng Việt riêng. Chỉ 4 mục trong tabs có thanh điều hướng dưới.
+2. Thêm core/components/Components.kt. ShieldCard dùng lại cho thẻ quét và lịch sử. PrimaryButton đặt chiều cao tối thiểu 48dp. Page cho phép cuộn trên máy nhỏ.
+3. Thêm domain/Contracts.kt, domain/RuleEngine.kt và feature/home/HomeScreen.kt. Mở HomeScreen.kt → **Split** hoặc **Design** → Build & Refresh để xem HomePreview.
+4. Để thử riêng Home, thay Surface ở đoạn trên bằng `HomeScreen(null, {}, {})`. Hai callback trống nên các nút chưa chuyển trang.
+
+### C. Trạng thái và điều hướng
+
+1. Thêm feature/ScanViewModel.kt và feature/scan/ScanScreens.kt. ViewModel giữ bản nháp, kết quả được chọn và danh sách quan sát từ Room trong bộ nhớ. Room lưu bản tóm tắt kết quả trên máy, còn bản nháp mất khi tiến trình bị hủy.
+2. Thêm ScamShieldApp.kt và dùng MainActivity.kt của mẫu. Cây giao diện cuối cùng là MainActivity → ScamShieldTheme → ScamShieldApp → Scaffold → NavHost.
+3. Đọc luồng khi chạm thẻ Tin nhắn. HomeScreen gọi go(Screen.Message), NavHost chọn composable tương ứng và hiển thị InputScreen. Khi phân tích thành công, ViewModel giữ kết quả và ứng dụng gọi go(Screen.Result).
+4. Nhấn Back ở Kết quả sẽ quay lại màn nhập. launchSingleTop tránh thêm trùng trang trên cùng. Khi chọn tab khác, popUpTo giữ Trang chủ làm gốc. Chuyển tab không giữ nhiều ngăn xếp riêng.
+5. Muốn thêm màn hình, thêm giá trị vào Screen, đăng ký composable trong NavHost và gọi go từ nút tương ứng. Chỉ thêm vào tabs nếu cần một tab chính mới.
+
+## 4. Kiểm tra trước khi chuyển sang Firebase hoặc CameraX
+
+| Thao tác | Kết quả mong đợi |
+|---|---|
+| Mở app, bấm lần lượt 4 tab | Đúng tiêu đề, tab được chọn, không chồng màn hình |
+| Trang chủ → Tin nhắn → Dùng mẫu → Phân tích | 80/100, Nguy hiểm, 3 tín hiệu |
+| Back rồi xoay màn hình | Bản nháp còn nguyên khi Activity được tạo lại |
+| Xóa → Phân tích | Báo lỗi, không thêm lịch sử |
+| URL → Dùng mẫu → Phân tích | Hiện host trước khi bấm, kết quả 30/100, không mở trình duyệt |
+| Về trang chủ → Xem tất cả → chọn một dòng | Hiện đúng kết quả đã chọn đã lưu |
+| QR → Cấp quyền → quét URL → Kiểm tra URL | Xem trước nội dung, chuyển sang phân tích, không tự mở |
+| Tài khoản → Đăng nhập → Quên mật khẩu | Hiển thị khung đặt lại mật khẩu |
+| Bật Dark theme và tăng cỡ chữ trong Settings của máy ảo | Kiểm tra độ tương phản, khả năng cuộn và chữ có bị cắt |
+
+Chạy kiểm thử Kotlin và tạo APK trong Terminal PowerShell ở thư mục dự án khi JDK đã được thiết lập.
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+```
+
+APK nằm tại app/build/outputs/apk/debug/app-debug.apk. Unit test thuộc app/src/test/java/vn/scamshield/domain. Các bài này kiểm tra luật Kotlin, chưa kiểm tra thao tác UI.
+
+## Kết nối Firebase Authentication
+
+1. Truy cập [Firebase Console](https://console.firebase.google.com/), chọn tạo dự án, đặt tên ScamShieldVN, có thể bỏ qua Analytics. Trong Project Overview chọn thêm ứng dụng Android.
+2. Đăng ký chính xác package `vn.scamshield`. Tải google-services.json và đặt vào `D:\Mobile\ScamShieldAndroid\app\google-services.json`. Không dùng tệp khóa service account. Git đã bỏ qua cấu hình này.
+3. Vào Build → Authentication → Get started → Sign-in method → Email/Password. Bật Email/Password, lưu lại.
+4. Trong Android Studio chọn File → Sync Project with Gradle Files rồi chạy lại app. Nếu thiếu tệp ở bước 2, app vẫn quét được, các nút gửi yêu cầu tài khoản bị vô hiệu hóa.
+5. Dùng email thử nghiệm do bạn quản lý. Đăng ký → mở thư → bấm liên kết → quay lại ứng dụng → Kiểm tra xác minh. Kiểm tra đăng xuất, đăng nhập lại và quên mật khẩu. Kiểm tra UID trong Authentication → Users. Không chia sẻ mật khẩu, OTP hay liên kết xác minh.
+6. Khi chưa có Firebase, vẫn có thể build và chạy kiểm thử cục bộ. Để tạo lại project, đối chiếu cả AndroidManifest.xml, app/build.gradle.kts và các package data/local, feature/history, feature/auth, feature/qr với mã nguồn hiện tại.
+
+## Tiếng Việt và URL
+
+Khi UniKey trên Windows không chuyển đúng ký tự sang máy ảo, thử bật Gboard tiếng Việt trên Android hoặc gõ vào Notepad, sao chép rồi nhấn Dán. Nút Dán thay thế toàn bộ ô nhập. Ứng dụng giữ trạng thái soạn thảo và chuẩn hóa NFC trên bản sao khi phân tích.
+
+Nhập www.shoppe.vn để thử cảnh báo 45 điểm. URL thiếu giao thức được giả định là HTTPS. Với danh sách mẫu Shopee, Lazada và Vietcombank, luật LOOKALIKE tìm nhãn khác một ký tự hoặc tên miền đánh lạc hướng, có thể báo nhầm. Luật MISLEADING_USER cộng 45 khi thương hiệu xuất hiện trong phần định danh trước @, SHORT_LINK cộng 15 khi dùng dịch vụ rút gọn mẫu, APK cộng 35 khi đường dẫn kết thúc bằng .apk. Mỗi luật chỉ cộng một lần. Ứng dụng không truy cập URL, không xác minh chủ sở hữu hoặc danh tiếng trực tuyến.
+
+## Giới hạn
+
+CameraX và ML Kit đọc QR trên thiết bị. Nên thử trên điện thoại có camera thật. Lịch sử được lưu cục bộ bằng Room, tách theo khách và UID Firebase. Bill OCR dùng ML Kit để đọc ảnh trên thiết bị và lưu kết quả đối chiếu vào Room. Firestore và gửi báo cáo đang chờ tích hợp. Điểm thấp không đảm bảo an toàn.
+
+## Kiểm thử lịch sử Room
+
+Cập nhật bằng Run trên cùng thiết bị. Không gỡ ứng dụng hoặc xóa dữ liệu khi kiểm tra khả năng lưu. Các lượt của phiên bản chỉ lưu RAM không chuyển sang Room. Dùng dữ liệu giả và tài khoản thử. Lịch sử khách được dùng chung bởi mọi người ở chế độ khách trên cùng bản cài đặt.
+
+| ID | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| H01 | Đăng xuất, mở Tin nhắn → Dùng mẫu → Phân tích | 80/100, Nguy hiểm. Gần đây hiển thị lượt mới |
+| H02 | Kiểm tra www.shoppe.vn, sau đó https://example.org | 45/100 Đáng ngờ, 0/100 Thấp. Mới nhất ở đầu |
+| H03 | Bấm Phân tích khi ô trống | Có lỗi, số bản ghi giữ nguyên |
+| H04 | Mở Lịch sử, chọn URL và Đáng ngờ | Chỉ hiện URL 45 điểm trong ba mẫu trên. Mở chi tiết rồi Back, bộ lọc vẫn còn |
+| H05 | Chọn Tin nhắn và Đáng ngờ, sau đó Đặt lại bộ lọc | Khi chỉ có ba mẫu thì thấy trạng thái không khớp, sau khi đặt lại thấy cả ba |
+| H06 | Bật máy bay, buộc dừng app trong Cài đặt Android, mở lại và xem chi tiết | Vẫn có thời gian, điểm, mức, tín hiệu và lời khuyên. Quét mới vẫn lưu được |
+| H07 | Chạm thùng rác → Hủy, sau đó thử lại → Xóa | Hủy giữ nguyên, xác nhận chỉ xóa đúng một dòng. Gần đây cập nhật |
+| H08 | Bật lại mạng, đăng nhập A, quét mẫu, đăng xuất, đăng nhập B | Khách, A, B có danh sách riêng. Quay về A vẫn thấy lịch sử A |
+| H09 | Trên hồ sơ thử, chọn bộ lọc rồi Xóa tất cả → Hủy. Thử lại và xác nhận nếu chấp nhận mất dữ liệu thử | Hộp thoại nêu số lượt của toàn hồ sơ, gồm cả dòng ngoài bộ lọc. Hủy không xóa. Sau xác nhận, hồ sơ khác giữ nguyên |
+| H10 | Quét QR chứa URL hoặc văn bản rồi phân tích mà không sửa nội dung | Bộ lọc QR hiển thị đúng nguồn. Khi sửa nội dung, lượt mới được tính là nhập tay |
+| H11 | Mở App Inspection → Database Inspector → scan-history.db → scans | Không có nội dung gốc, OTP, URL hay ảnh. Không đưa UID thật vào ảnh báo cáo |
+
+Có thể chạy RoomHistoryTest trong app/src/androidTest trên máy ảo. Bộ test tạo cơ sở dữ liệu riêng với tên ngẫu nhiên, không xóa dữ liệu thật của app. Phiên bản schema ban đầu được lưu ở app/schemas. Khi đổi schema cần tăng version và viết migration.
+
+## Kiểm thử QR và bill trên điện thoại Android
+
+Cài APK debug 0.3 đè lên bản debug trước. Giữ nguyên ứng dụng và dữ liệu để kiểm tra Room tự nâng cơ sở dữ liệu từ phiên bản 1 lên 2. Hồ sơ khách và từng UID Firebase giữ lịch sử riêng trên mỗi thiết bị.
+
+| Ca | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| QR URL | Mở ảnh qr-url.png trong test-fixtures trên máy tính. Trên điện thoại vào Quét QR, cấp quyền, hướng camera vào ảnh, chọn Kiểm tra URL rồi Phân tích | Xem trước https://example.org, không tự mở trình duyệt. Bộ lọc QR có lượt QR · URL |
+| QR tin nhắn | Quét ảnh qr-tin-nhan.png, chọn Kiểm tra tin nhắn rồi Phân tích | Nội dung “Gửi mã OTP ngay” giữ đủ dấu, kết quả 60/100, có lượt QR · Tin nhắn |
+| Bill khớp | Sao chép bill-mau-100000.png trong test-fixtures vào thư viện. Mở Đối chiếu bill, nhập dự kiến 100000, chọn ảnh, chọn gợi ý 100.000 ₫ rồi bấm Xác nhận và đối chiếu | Khớp số tiền |
+| Bill lệch | Dùng lại ảnh trên và nhập dự kiến 90000 | Sai lệch số tiền, chênh lệch 10.000 ₫ |
+| Bill thiếu dữ liệu | Chọn ảnh không có số tiền, nhập dự kiến 100000, để trống số trên ảnh rồi chọn Lưu là không đủ dữ liệu | Không đủ dữ liệu, lịch sử không có điểm rủi ro |
+| Lịch sử | Lọc Bill, mở chi tiết. Buộc dừng app rồi mở lại và kiểm tra thêm lần nữa | Trạng thái và số tiền vẫn còn. Dữ liệu quét cũ giữ nguyên |
+
+Nếu OCR đọc sai hoặc không gợi ý số tiền, hãy đối chiếu với ảnh và tự nhập vào ô Số tiền trên ảnh. OCR chỉ đọc ảnh người dùng chọn và Room lưu hai số tiền cùng bản tóm tắt kết quả. Ứng dụng không lưu ảnh hoặc văn bản OCR vào Room. Kết quả bill chỉ phản ánh số tiền trên ảnh. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng.
