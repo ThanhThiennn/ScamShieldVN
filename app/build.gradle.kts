@@ -11,7 +11,10 @@ val mode = providers.gradleProperty("firebaseMode").orNull ?: if (legacyEmulator
 require(mode in setOf("guest", "demo", "cloud") && (!legacyEmulator || mode == "demo"))
 val localFirebase = mode == "demo"
 val cloud = mode == "cloud"
-val onlineFeatures = localFirebase || (cloud && providers.gradleProperty("firestoreReady").orNull == "true")
+// The default database has the reviewed Rules. Keep an explicit Auth-only fallback.
+val firestoreReady = providers.gradleProperty("firestoreReady").orNull ?: "true"
+require(firestoreReady in setOf("true", "false"))
+val onlineFeatures = localFirebase || (cloud && firestoreReady == "true")
 // Spark distribution uses in-app and foreground alerts only.
 require(providers.gradleProperty("enableFamilyPush").orNull != "true") { "Family push is unavailable on Spark" }
 val push = false
@@ -55,6 +58,10 @@ android {
     if (localFirebase) sourceSets.getByName("debug") {
         manifest.srcFile("src/localFirebase/AndroidManifest.xml")
         res.directories.add(file("src/localFirebase/res").absolutePath)
+    }
+    if (providers.gradleProperty("cloudQa").orNull == "true") {
+        require(cloud && onlineFeatures)
+        sourceSets.getByName("androidTest").kotlin.directories.add(file("src/cloudQa/java").absolutePath)
     }
     sourceSets.getByName("androidTest").assets.directories.add(rootProject.file("test-fixtures").absolutePath)
     buildFeatures { compose = true; buildConfig = true }

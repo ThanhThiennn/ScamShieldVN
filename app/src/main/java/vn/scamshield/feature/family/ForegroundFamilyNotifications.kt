@@ -37,6 +37,10 @@ internal object LocalNotification {
             manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
+    fun cancel(context: Context) {
+        context.getSystemService(NotificationManager::class.java).cancel(ID)
+    }
+
     fun show(context: Context, uid: String) {
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED) return
@@ -84,7 +88,8 @@ internal fun ForegroundFamilyNotifications(vm: FamilyViewModel) {
                 val online = !feed.loading && !feed.offline && feed.error == null
                 val new = changes.update(feed.rows, online)
                 if (online && feed.rows.none { !it.read }) manager.cancel(LocalNotification.ID)
-                if (new != null && vm.stillLinked(new) && vm.localAlerts &&
+                if (new != null && LocalNotification.allowed(context) && vm.stillLinked(new) && vm.localAlerts &&
+                    !vm.alerts.value.offline && vm.alerts.value.error == null &&
                     vm.alerts.value.rows.any { it.id == new.id && !it.read }) {
                     LocalNotification.show(context, vm.uid)
                 }

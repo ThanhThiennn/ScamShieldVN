@@ -77,8 +77,11 @@ class CommunityViewModel(private val repository: CommunityRepository) : ViewMode
         val normalized = withContext(Dispatchers.Default) {
             runCatching { CommunityTarget.normalize(currentType, raw) }.getOrNull()
         }
-        if (normalized == null) {
+        val key = normalized?.let { withContext(Dispatchers.Default) { CommunityTarget.key(currentType, it) } }
+        if (normalized == null || key == null) {
             notice = "Dữ liệu chưa hợp lệ. Kiểm tra định dạng và độ dài."
+        } else if (submit && requests.alreadyReported(key)) {
+            notice = "Bạn đã báo cáo mục này trước đó."
         } else if (submit && !requests.canReport(elapsedRealtime())) {
             notice = "Vui lòng đợi đủ một phút sau báo cáo gần nhất."
         } else if (submit) {
@@ -90,6 +93,7 @@ class CommunityViewModel(private val repository: CommunityRepository) : ViewMode
                 is DuplicateReport -> "Bạn đã báo cáo mục này trước đó."
                 else -> cloudError(result.exceptionOrNull())
             }
+            if (result.isSuccess || result.exceptionOrNull() is DuplicateReport) requests.rememberReport(key)
             if (result.isSuccess) {
                 requests.submitted(elapsedRealtime())
                 stats = null
@@ -100,7 +104,6 @@ class CommunityViewModel(private val repository: CommunityRepository) : ViewMode
             }
         } else {
             delay(350)
-            val key = withContext(Dispatchers.Default) { CommunityTarget.key(currentType, normalized) }
             val cached = requests.cached(key, elapsedRealtime())
             val result = if (cached != null) Result.success(cached) else
                 withContext(Dispatchers.Default) { repository.lookup(currentType, raw) }

@@ -50,6 +50,13 @@ class CommunityRequests {
     private var lastLookup = 0
     private var expires = 0L
     private var nextReport = 0L
+    private val reported = linkedSetOf<String>()
+
+    fun alreadyReported(key: String) = key in reported
+    fun rememberReport(key: String) {
+        reported.add(key)
+        if (reported.size > 20) reported.remove(reported.first())
+    }
 
     fun cached(key: String, now: Long) = lastLookup.takeIf { key == lookupKey && now < expires }
     fun save(key: String, count: Int, now: Long) {

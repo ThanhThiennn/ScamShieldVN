@@ -229,6 +229,7 @@ class LocalFirebaseTest {
                         LocalNotification.show(context, uid)
                         delay(350)
                         assertEquals(1, manager.activeNotifications.count { it.id == LocalNotification.ID })
+                        verifyNotificationLogout(ApplicationProvider.getApplicationContext(), uid)
                     } else {
                         delay(350)
                         assertFalse(posted())

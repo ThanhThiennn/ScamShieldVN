@@ -11,6 +11,7 @@ import kotlinx.coroutines.tasks.await
 import vn.scamshield.core.navigation.Screen
 import vn.scamshield.domain.Account
 import vn.scamshield.domain.AuthRepository
+import vn.scamshield.feature.family.LocalNotification
 import kotlinx.coroutines.flow.MutableStateFlow
 
 private suspend fun <T> authResult(action: suspend () -> T): Result<T> = try {
@@ -72,7 +73,10 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             repo?.session?.collect { updated ->
-                if (account?.uid != updated?.uid) notice = ""
+                if (account?.uid != updated?.uid) {
+                    notice = ""
+                    LocalNotification.cancel(getApplication())
+                }
                 account = updated
             }
         }
@@ -92,7 +96,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             catch (_: com.google.firebase.FirebaseTooManyRequestsException) { notice = "Quá nhiều yêu cầu. Vui lòng thử lại sau." }
             catch (_: Exception) { notice = "Không thể thực hiện. Kiểm tra thông tin và kết nối rồi thử lại." }
             finally {
-                account = backend.session.value
+                // The session collector owns account changes and their cleanup.
                 busy = false
             }
         }
@@ -115,6 +119,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     fun signOut() = runAction {
         account?.let { vn.scamshield.data.push.FamilyPush.remove(getApplication(), it.uid) }
         logout().getOrThrow()
+        LocalNotification.cancel(getApplication())
         cooldownJob?.cancel()
         cooldown = 0
         target = Screen.Home

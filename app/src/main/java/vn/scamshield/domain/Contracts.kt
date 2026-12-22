@@ -44,3 +44,15 @@ interface AuthRepository {
     suspend fun resetPassword(email: String): Result<Unit>
     suspend fun logout(): Result<Unit>
 }
+
+// Only local rule IDs and the final decision may be passed to an explanation provider.
+data class ExplanationInput(val level: Level, val score: Int, val ruleIds: List<String>)
+
+fun ScanResult.explanationInput(): ExplanationInput? {
+    if (type == ScanType.BILL || score == null || level == Level.UNKNOWN) return null
+    return ExplanationInput(level, score, signals.map { it.id }.distinct())
+}
+
+fun interface ExplanationProvider {
+    suspend fun explain(input: ExplanationInput): Result<String>
+}

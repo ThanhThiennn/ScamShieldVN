@@ -40,4 +40,24 @@ class SparkTest {
         assertNull(stream.update(listOf(row(3)), true))
         assertEquals(row(5), stream.update(listOf(row(5), row(4)), true))
     }
+
+    @Test fun duplicateGuardHasBoundedScreenLifetime() {
+        val requests = CommunityRequests()
+        repeat(21) { requests.rememberReport("id-$it") }
+        assertFalse(requests.alreadyReported("id-0"))
+        assertTrue(requests.alreadyReported("id-20"))
+        assertFalse(CommunityRequests().alreadyReported("id-20"))
+    }
+
+    @Test fun explanationContainsOnlyRuleEvidenceAndNeverBillFields() {
+        val engine = RuleEngine()
+        assertEquals(listOf(Level.LOW, Level.LOW, Level.SUSPICIOUS, Level.SUSPICIOUS, Level.HIGH, Level.HIGH),
+            listOf(0, 34, 35, 69, 70, 100).map(engine::level))
+        val result = engine.analyzeText("Gửi OTP ngay").getOrThrow()
+        val input = requireNotNull(result.explanationInput())
+        assertEquals(result.score, input.score)
+        assertEquals(result.level, input.level)
+        assertEquals(result.signals.map { it.id }, input.ruleIds)
+        assertNull(result.copy(type = ScanType.BILL).explanationInput())
+    }
 }

@@ -65,6 +65,14 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
     var selected by mutableStateOf<ScanResult?>(null)
     var warning by mutableStateOf<String?>(null)
 
+    // Shared text and QR must be reviewed by the user before analysis.
+    fun prepareDraft(text: String, isUrl: Boolean, fromQr: Boolean = false): Boolean {
+        if (text.isBlank() || text.length > (if (isUrl) 4096 else 5000)) return false
+        if (isUrl && runCatching { UrlRules.parse(text) }.isFailure) return false
+        edit(TextFieldValue(text, androidx.compose.ui.text.TextRange(text.length)), isUrl, fromQr)
+        return true
+    }
+
     fun analyze(isUrl: Boolean): Boolean {
         val result = if (isUrl) engine.analyzeUrl(url.text) else engine.analyzeText(message.text)
         val scan = result.getOrNull()?.copy(fromQr = if (isUrl) urlQr else messageQr) ?: return false

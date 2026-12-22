@@ -30,8 +30,6 @@ import vn.scamshield.feature.auth.*
 import vn.scamshield.feature.community.CommunityScreen
 import vn.scamshield.feature.family.*
 import vn.scamshield.data.remote.FirestoreFamily
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.TextRange
 
 @Composable
 fun ScamShieldApp(auth: AuthViewModel = viewModel(), openFamily: Boolean = false, consumed: () -> Unit = {}) {
@@ -144,9 +142,9 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
                 }
                 composable(Screen.Qr.name) {
                     QrScreen { text, isUrl ->
-                        val draft = TextFieldValue(text, TextRange(text.length))
-                        vm.edit(draft, isUrl, fromQr = true)
-                        go(if (isUrl) Screen.Url else Screen.Message)
+                        if (vm.prepareDraft(text, isUrl, fromQr = true)) {
+                            go(if (isUrl) Screen.Url else Screen.Message)
+                        } else vm.warning = "Nội dung QR không hợp lệ."
                     }
                 }
                 composable(Screen.Bill.name) {
