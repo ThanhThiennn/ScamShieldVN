@@ -1,4 +1,64 @@
-# Kiểm thử sau khi mở Firestore cloud
+# Nghiệm thu 0.5 · ngày 22/12/2026
+
+Source **e66b8be** trên integration/final-scamshield-vn. Các con số dưới đây thay thế kết quả bản 0.3. Không thay đổi app hoặc Gradle sau khi kiểm thử.
+
+| Phép thử | Kết quả cuối | Môi trường |
+|---|---|---|
+| :app:assembleDebug, :app:testDebugUnitTest và :app:lintDebug | Thành công, **63/63** JVM và 0 lỗi, 17 cảnh báo cho mỗi chế độ | Guest, Demo và Cloud, AGP 9.4.1, Gradle 9.6.0 |
+| :app:assembleRelease và :app:lintRelease | Thành công, 0 lỗi, 17 cảnh báo. Release chưa ký | Cloud, cờ Gemini và push tắt |
+| :app:assembleDebugAndroidTest và AndroidJUnitRunner | Guest 18/18 ngoại tuyến trong 34,46 giây. Demo **24/24** trong 40,692 giây, chạy riêng thêm 1/1 khi từ chối thông báo | Medium Phone API 36, Auth + Firestore Emulator cho Demo |
+| CloudPairTest | **1/1** qua tất cả mốc, bỏ mạng SDK và kết nối lại, HIGH, quyền, chặn trùng, thông báo và hủy liên kết | Android SDK trên AVD với Auth và Firestore thật |
+| Firestore Rules | **18/18** | Local Emulator Suite, không deploy |
+| Backend push | **3/3** | Logic và giao dịch emulator, thay thế thao tác gửi FCM |
+
+Các cảnh báo lint là 1 AndroidGradlePluginVersion, 13 GradleDependency, 3 NewerVersionAvailable. Máy có thêm metadata phiên bản kotlinx-serialization-json sau lần build online, nên số cảnh báo bản Guest và Demo cuối tăng từ 16 lên 17. Không đổi toolchain hoặc tắt kiểm tra. Không chạy testReleaseUnitTest.
+
+Trong cloud, tạo mới hai danh tính @example.test và kiểm soát cờ xác minh bằng IAM cho đúng cặp mới. Guest bị từ chối. Đăng nhập lại, chuyển UID, kiểm tra tra cứu, chấp thuận hai chiều, gọi phân tích HIGH, từ chối gửi lặp, xác minh thông báo xuất hiện và bị gỡ lúc logout, đánh dấu đã đọc và chặn sau hủy liên kết. Hai tài khoản và hai tài liệu riêng còn lại đã được thu hồi, kiểm tra theo khóa. Không gửi email hay phiếu thử vào cộng đồng thật. LocalNotification.show được gọi trực tiếp với sự kiện đã kiểm tra, chưa xác minh luồng UI đồng thời hai máy.
+
+## Hiệu năng và UI của bản tích hợp
+
+Đo Cloud Debug trên AVD Medium Phone API 36 đã đăng xuất, 2 lõi và RAM 2.048 MiB, không chạy đồng thời Gradle. Dùng am start -W, trạng thái COLD với -S lần lượt 2.743, 2.841 và 2.768 ms. Trung vị 2.768 ms. HOT 115 ms và WARM 803 ms là một lần mỗi loại. dumpsys meminfo ghi nhận PSS 173.884 KB, RSS 294.732 KB trong một ảnh chụp. Không dùng để kết luận rò rỉ bộ nhớ, so sánh hiệu năng release hoặc dự đoán trên máy thật.
+
+UI Automator trên Guest xác nhận Tin nhắn → Dùng mẫu → Phân tích 80/100 và giải thích cục bộ, Liên kết URL → Dùng mẫu 30/100, trả lời đúng câu đầu và sang câu 2/9. Script đầu không lấy được cây giao diện từ /dev/tty. Chuyển sang file XML riêng trên máy ảo và đọc lại thành công. Đã lặp lại ba luồng này với chế độ tối và font_scale 1.3, kiểm tra được các nhãn và chuyển bước. Đây không phải phép đo tỷ lệ tương phản. Không truy cập website. Chưa thử TalkBack hoặc toàn bộ tổ hợp kích thước màn hình.
+
+## Ma trận nghiệm thu
+
+Dấu — là chưa chạy hoặc không áp dụng. Không có kiểm thử điện thoại vật lý trong đợt tích hợp. Android dưới đây là AVD API 36, dùng thiết bị tạm, không có tài khoản cá nhân. Không cộng dồn số ca giữa các lần chạy lại.
+
+| Chức năng và mã | Triển khai | JVM hoặc Guest ngoại tuyến | Demo và Emulator | Cloud thật | Việc còn lại |
+|---|---|---|---|---|---|
+| Rule Engine và URL · 789b26b | Có | 48 mẫu hồi quy, ngưỡng, Unicode, IDN, IPv4 | Fixture QR, HIGH | Kích hoạt HIGH qua ViewModel | Đo trên tập độc lập |
+| QR · 789b26b | Có | ML Kit đọc URL, văn bản và từ chối payload sai | Fixture | — | Camera thật, kiểm tra quyền, sao chép và hộp thoại mở đích |
+| SharedContent và MainActivity · e66b8be | Có | Gửi ảnh, text, URL, thay ảnh, tái tạo Activity | AndroidTest | — | Chia sẻ từ ứng dụng khác trên máy thật |
+| OCR · 2f673bd, e66b8be | Có | Parser, ảnh hỏng/lớn/quá giới hạn, OCR thật, tiền và phí | AndroidTest | Không gửi | Kiểm tra thêm mẫu có quyền sử dụng |
+| Room · 2f673bd | Có | Tách owner, lưu/mở lại, migration, bill | Cập nhật cùng ID sau tra cứu | — | Chưa có mã hóa DB riêng |
+| Auth · b505c74 | Có | — | Đăng ký, xác minh giả lập, lỗi đăng nhập | Hai tài khoản, xác minh bằng IAM | Email thật, đặt lại mật khẩu |
+| Community · b505c74, 789b26b | Có | Khóa băm, ngưỡng và chống cộng lặp | Ghi, trùng, đếm, nâng 60→70, Rules và phân trang | Tra cứu âm, đọc riêng, từ chối trái quyền | Không ghi thử vào thống kê thật |
+| Family · b505c74, 47294f8 | Có | Policy | Đồng thuận, nhiều người nhận, đọc và hủy | Mời, chấp thuận, HIGH, đọc, hủy và chặn | Thử hai thiết bị vật lý |
+| Cảnh báo cục bộ · 4db83f4 | Có | — | Kiểm tra quyền và logout | Đăng và gỡ khi logout qua hàm hiển thị | Không có FCM nền |
+| Giải thích · 85c0492, 5a0578f | Offline có, SDK tùy chọn | Prompt, JSON, lỗi, fallback, quota và giới hạn | — | Chưa bật | Cần Console, App Check và QA với model |
+| Luyện phản xạ · 198a631 | 9 câu | Chấm, khóa đáp án, khôi phục và tổng kết | — | — | Chưa có đối thoại AI |
+| Safe Browsing, LiteRT và push nền | Hoãn | — | Chỉ kiểm tra backend push cục bộ | — | Xem FREE_TIER_LIMITATIONS.md |
+
+## Nhật ký tích hợp theo trình tự mới nhất trước
+
+### Tích hợp 0.5 · N · hồi quy sau sửa Share
+
+Rules 18/18 và backend 3/3 trên Emulator. Lượt đầu Guest 16/18 và Demo 22/24 do hai ca lifecycle PRE_ON_CREATE. Sửa Intent xong Guest 17/18. Từ ảnh chụp AVD xác định test cuộn tới cuối trang, bỏ qua kết quả OCR. Đã cho phép cuộn ngược trong test, giữ các assertion. Guest cuối 18/18 trong 34,46 giây, không có mạng mặc định trước và sau. Gồm 6 OCR, 4 Room, 3 Share, 3 QR và 2 fixture. Guest và Demo JVM 63/63 mỗi chế độ. Lint sau build lại 0 lỗi, 17 cảnh báo phiên bản trên mỗi bản.
+
+### Tích hợp 0.5 · G–M
+
+Đã build Cloud Debug với geminiReady=true, 63/63 JVM. Các ca AI dùng dữ liệu giả lập và không gọi API. Kiểm tra Console và máy thật còn thiếu. Chờ ma trận APK mặc định và AVD.
+
+### Tích hợp 0.5 · C–F
+
+Guest ban đầu 55/55. Sau bổ sung 59/59, assembleDebug và assembleDebugAndroidTest thành công sau sửa normalizeMimeType nullable. Corpus 48 mẫu, TP 19, FP 3, TN 21, FN 5 ở ngưỡng 35. Chờ kiểm thử trên AVD.
+
+### Tích hợp 0.5 · A–B
+
+Đối chiếu API chỉ đọc. Android khớp, Email/Password bật, (default) asia-southeast1 freeTier true, billing false. Rules khớp SHA-256 DC7E507EC8BA7604CF25D3DE22428EFCBF1EE77E0AEAEC8A6EBEE5108913B579. AI Logic, Gemini Developer API, App Check và Functions đều tắt.
+
+## Lưu trữ kết quả phiên 0.3 trước mã Sơn
 
 Ngày 22/12/2026. Kiểm tra trên Windows với AGP 9.4.1, Gradle 9.6.0, compileSdk và targetSdk 37, minSdk 26. Môi trường Android là AVD Medium Phone API 36 tạm, không dùng tài khoản có sẵn. Các con số dưới đây là kết quả lần chạy riêng, không cộng dồn bản build hoặc các lần thử lại.
 

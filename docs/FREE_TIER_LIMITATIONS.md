@@ -10,6 +10,7 @@ Theo [bảng giá Firestore](https://firebase.google.com/docs/firestore/pricing)
 |---|---|
 | Mở màn cộng đồng | Không tự đọc báo cáo và thống kê |
 | Tra cứu | Một get theo khóa khi nhấn, đợi 350 ms, giữ một kết quả theo mã băm trong RAM tối đa 10 giây của màn hiện tại |
+| Tra cứu từ kết quả | Tối đa 3 get khi nhấn, mỗi loại một khóa. Không đọc thêm sau khi thành công trên cùng kết quả. Không suy luận không có phiếu khi lỗi |
 | Báo cáo | Giao dịch đọc phiếu rồi ghi phiếu, hạn mức, đếm mục tiêu và đếm loại. Giới hạn 60 giây ở giao diện và Rules. Nhớ tối đa 20 mã băm đã báo trong phiên màn hình để tránh truy vấn lặp. Không tự tải lại 6 bộ đếm |
 | Thống kê | Sáu get khi người dùng yêu cầu. Chờ 30 giây sau thành công, 5 giây sau lỗi. Cho phép làm mới sau khi gửi |
 | Lịch sử báo cáo cá nhân | Tối đa 10 mục/trang. Dùng con trỏ thời gian và ID tài liệu, không offset, không công khai người báo |
@@ -25,3 +26,9 @@ Theo [bảng giá Firestore](https://firebase.google.com/docs/firestore/pricing)
 1. Hộp thư Firestore lưu sự kiện HIGH tối thiểu, hiển thị trong app. Demo dùng Auth và Firestore Emulator. Cloud sử dụng Rules phát hành ngày 22/12/2026.
 2. Thông báo Android cục bộ là tùy chọn theo phiên trong Quản lý người thân. Cần ứng dụng đang mở, quyền thông báo, dữ liệu mới từ server và liên kết còn hiệu lực. Không phát bù cho dữ liệu cũ hoặc snapshot đầu tiên. Không bảo đảm hiện khi mất mạng, sau xoay hoặc khi Android chặn. Người dùng vẫn xem hộp thư.
 3. FCM có source Android và backend để học kiến trúc. Client bị khóa trong bản Spark. [Triển khai Firebase Functions cần Blaze](https://firebase.google.com/docs/functions/get-started), nằm ngoài ngân sách. Không chạy backend thật, không gửi push nền, không có server key trong APK. Test gateway dùng hàm thay thế trong test cục bộ.
+
+## AI, dịch vụ URL và mô hình
+
+- [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/pricing?api=dev) và [bản phát hành SDK](https://firebase.google.com/support/releases) cho phép dùng Gemini Developer API với model ổn định gemini-3.5-flash-lite trên Spark theo [bảng giá hiện hành](https://ai.google.dev/gemini-api/docs/pricing). Chỉ cân nhắc tạo văn bản. Phải kiểm tra lại tại thời điểm bật. Không tự chuyển provider hoặc model. Cần [App Check](https://firebase.google.com/docs/app-check) và xác nhận Console. Các API liên quan đang tắt. Phần mềm giới hạn 15 giây giữa hai lượt và tối đa hai lượt mỗi kết quả mỗi phút trong tiến trình. Đây là giới hạn phía ứng dụng, không thay thế quota máy chủ.
+- Đồ án phi thương mại phù hợp phạm vi xem xét [điều khoản Safe Browsing](https://developers.google.com/safe-browsing/terms). Chưa có backend miễn phí tin cậy để giữ credential, kiểm soát quota và đảm bảo thông báo nguồn, độ mới, quyền riêng tư. Không tích hợp hoặc gọi thử, không gỡ link ngắn. UI chỉ nêu dấu hiệu luật và phiếu cộng đồng.
+- 48 mẫu hồi quy không đủ huấn luyện hay đánh giá độc lập LiteRT. Chưa có mô hình có license, dữ liệu đại diện có quyền sử dụng và quy trình tách tập. Chỉ xem xét khi đánh giá được sai số theo nhóm, độ trễ, RAM và kích thước APK trên thiết bị thật.

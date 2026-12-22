@@ -1,5 +1,13 @@
 # Rà soát bảo mật ngày 22/12/2026
 
+## Rà soát tích hợp 0.5
+
+- Không ghi nội dung dán, QR, URI, mã người nhận hay ảnh vào signal. Room vẫn lưu hai số tiền đã xác nhận. Hạn chế chia sẻ thiết bị và xóa lịch sử sau demo. Room không có mã hóa cấp ứng dụng. SHA-256 của số điện thoại có thể bị dò theo miền giá trị nhỏ. Chỉ tra cứu khi nhấn và có tài khoản đã xác minh.
+- ACTION_SEND chấp nhận một URI content có cờ đọc, từ chối file, ClipData mâu thuẫn và nhiều ảnh. Thử giải mã thật, không tin kích thước tự khai báo, đọc lại từ bản chụp trong RAM. Không xin READ_SMS. Provider vẫn có thể treo luồng I/O, cần thử thêm với bộ sưu tập ảnh và thiết bị thật. Clipboard QR là hành động chủ động, đánh dấu nhạy cảm trên Android 13+.
+- Không điều hướng QR tự động. Không có kiểm tra nội dung web hoặc chuỗi redirect. Ngay cả khi điểm 0, mở trình duyệt ngoài vẫn có rủi ro. Không nhập thông tin bí mật.
+- AI tắt mặc định. Debug/Play Integrity tách theo source set. Cần token App Check, project đúng, thao tác người dùng và cờ build riêng. Không đưa đầu vào thô, ID phiên, danh tính, mô tả hoặc bill vào prompt. JSON sai, thừa trường, có số, liên kết hoặc ký tự điều khiển bị loại theo bộ lọc. Bộ lọc không bảo đảm tính đúng đắn ngữ nghĩa. Không dùng AI để thực hiện hành động.
+- Quyền truy cập và giao dịch giữ Rules hiện hành. Không có thay đổi hạn mức server. Không thể loại bỏ hoàn toàn báo cáo sai hoặc nhiều tài khoản phối hợp. Tránh dùng điểm làm kết luận. Chưa kiểm định độc lập hoặc kiểm thử xâm nhập.
+
 ## Phạm vi và giới hạn
 
 Đọc mã nguồn Android, manifest, tài nguyên build, dependency, Rules, backend và cấu hình dự án ở mức metadata. Không đọc dữ liệu cá nhân của người dùng thật. Kiểm thử cloud giới hạn ở cặp tài khoản QA và khóa tổng hợp. Dữ liệu trong bộ kiểm thử được tổng hợp. Quy tắc mặc định từ chối toàn bộ đã được bổ sung quyền hẹp tại lần phát hành 07:08 UTC. Xem [diff](FIRESTORE_RULES_DIFF.md). Tài liệu này không thay thế kiểm tra môi trường vận hành.

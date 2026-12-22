@@ -1,5 +1,9 @@
 # Firebase Spark • kiểm tra lại ngày 22/12/2026
 
+## Đối chiếu 0.5
+
+Kiểm tra chỉ đọc xác nhận project và Android app khớp, một database Native (default) asia-southeast1, freeTier=true, billingEnabled=false. Email/Password và Firestore bật. Rules phát hành lúc 07:08:41 UTC ngày 22/12/2026 khớp từng byte. Không cần đổi Rules, index hay deploy lại. Firebase AI Logic, Generative Language, App Check và Cloud Functions đều DISABLED khi kiểm tra. FCM API có sẵn nhưng không gửi push. Xem [các bước Console](MANUAL_SETUP.md). Cờ geminiReady độc lập với firestoreReady, mặc định false. Sau lần chạy CloudPairTest của 0.5, kiểm tra lại billing vẫn false, freeTier true và Rules không đổi. Đã thu hồi hai tài khoản cùng dữ liệu riêng của lượt thử.
+
 ## Xác minh metadata và phát hành
 
 - Firebase CLI đã đăng nhập, trả về sáu dự án. Khớp duy nhất ScamShieldVN, ID **scamshieldvn-mmb**, trạng thái ACTIVE. Đã đối chiếu project number trong app/google-services.json và Android App ID qua Firebase API, package vn.scamshield. Không lưu khóa hoặc JSON vào Git.

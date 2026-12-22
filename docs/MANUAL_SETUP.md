@@ -1,5 +1,24 @@
 # Thiết lập thủ công
 
+## 0.5 · Gemini tùy chọn, chưa hoạt động trên APK bàn giao
+
+Mặc định dùng giải thích cục bộ. Không cần AI để chạy các luồng chấm điểm hay demo ngoại tuyến. Dùng đúng project `scamshieldvn-mmb`. Chưa chạy wizard hay thay đổi thiết lập dịch vụ. Cần chủ dự án hoàn tất các bước có giao diện Console và đăng ký chính thiết bị kiểm thử. Không gửi mã xác thực cho người khác.
+
+1. Firebase Console → chọn ScamShieldVN → Project settings → General. Đối chiếu Project ID, ứng dụng Android vn.scamshield và gói Spark trong Usage and billing. Dừng nếu xuất hiện yêu cầu thanh toán, nâng gói hoặc liên kết thẻ.
+2. Đọc [hướng dẫn AI Logic](https://firebase.google.com/docs/ai-logic/get-started?api=dev) và [điều kiện miễn phí](https://firebase.google.com/docs/ai-logic/pricing?api=dev). Vào **AI Services → AI Logic → Get started → Gemini Developer API**. Xác nhận phạm vi các API, giữ App Check bắt buộc cho AI Logic. Không chọn Agent Platform/Vertex AI. Không chép khóa Gemini vào ứng dụng. Không thay đổi enforcement cho Auth hay Firestore trong thao tác này.
+3. Trong **Security → App Check → Apps**, chọn vn.scamshield. Debug trên thiết bị riêng bằng `.\gradlew.bat -PfirebaseMode=cloud -PgeminiReady=true :app:assembleDebug`. Dùng Logcat cục bộ lọc DebugAppCheckProvider. Chỉ nhập mã của máy này vào **⋮ → Manage debug tokens → Add → Save** theo [hướng dẫn Debug](https://firebase.google.com/docs/app-check/android/debug-provider). Không chụp màn hình hoặc lưu mã vào Git. Gỡ token khi xong.
+4. **App Check → APIs → Firebase AI Logic** phải ở trạng thái Enforced. Thử một mẫu tổng hợp bằng nút Giải thích bằng Gemini sau khi xem thông báo dữ liệu. Kiểm tra bốn mục, điểm giữ nguyên. Mất mạng phải thấy giải thích cục bộ. Không thử làm cạn quota. Hủy cờ build nếu có lỗi. Kiểm tra lại billing và Spark.
+5. Release chỉ dùng [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider). Xác nhận khả năng phân phối, chứng chỉ SHA-256, liên kết project và cấu hình attestation trước khi bật. Nếu cần đăng ký tài khoản có phí, giữ nguyên bản phát hành không AI.
+
+## Nghiệm thu thiết bị
+
+- [Checklist P0](P0_CHECKLIST.md) gồm quyền camera, hai QR, chia sẻ ảnh và đổi ảnh. Kiểm tra thêm Hủy ở hộp thoại mở đích. Không bấm mở URL không rõ nguồn.
+- Bật chữ lớn, TalkBack, giao diện tối và xoay máy ở màn hình kết quả, OCR, câu hỏi đang trả lời. Thử từ chối quyền thông báo, đăng xuất rồi đăng nhập người thứ hai. Không được thấy ảnh, lịch sử riêng hoặc cảnh báo của người trước.
+- Thử Guest khi tắt mạng, Demo với dữ liệu tổng hợp và hai máy cùng kết nối Emulator. Thiết bị USB dùng `adb reverse tcp:8080 tcp:8080` và `adb reverse tcp:9099 tcp:9099` cùng bản tự build `-PfirebaseMode=demo -PdemoHost=127.0.0.1`. APK Demo bàn giao dùng 10.0.2.2 trên AVD.
+- Ghi lại model máy, API, checksum APK và kết quả từng bước. Dùng [kịch bản hiện hành](DEMO_GUIDE.md) và [ký APK](RELEASE_GUIDE.md).
+
+## Tham khảo quy trình trước tích hợp
+
 Đã xác nhận dự án scamshieldvn-mmb. Đã xác minh database (default) miễn phí ở asia-southeast1. Đã phát hành và xác minh Rules riêng cho database này. Functions và billing tắt. Xem [cấu hình mới](FIREBASE_SETUP.md) trước khi build. Không đưa cấu hình riêng hoặc liên kết xác minh vào Git.
 
 ## Chạy thử cục bộ trên Windows

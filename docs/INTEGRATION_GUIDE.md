@@ -1,5 +1,17 @@
 # Tích hợp với Sơn
 
+## Nhánh cuối integration/final-scamshield-vn
+
+- Thiên đưa OCR và chế độ build vào 2f673bd, Firestore và người thân vào b505c74, push tham khảo 8b51a1e, hồi quy eaca165, Spark 4db83f4, Rules test c297153, Cloud 47294f8. Tài liệu c5825a9, 3420aa2 và 1524230.
+- Sơn phát triển quét và luyện tập ở 0b2c968, merge 2ec3740 với nhánh Thiên, nối luồng f4fd321, ADB loopback 72a2fb1, P0 43d9050, Gemini và fallback 85c0492. Đã có ac9cc8b của main. Không cherry-pick lại.
+- Sau 85c0492, 198a631 hoàn thiện luyện tập, 5a0578f giới hạn AI và kiểm tra JSON, 789b26b nối tín hiệu, QR và cộng đồng, e66b8be sửa chia sẻ và giải mã bill. Bốn commit gồm 30 tệp mã và cấu hình. Commit tài liệu không thay đổi APK.
+- Giữ [PR #2](https://github.com/ThanhThiennn/ScamShieldVN/pull/2) và [PR #3](https://github.com/ThanhThiennn/ScamShieldVN/pull/3) để đối chiếu. Chỉ xem xét merge nhánh cuối sau duyệt. Ưu tiên merge commit để giữ tác giả. Không merge riêng các PR cũ sau đó.
+- Kiểm tra `git fetch origin --prune`, `git log --oneline 85c0492..HEAD`, `git diff --name-status origin/main...HEAD`, và `git merge-tree --write-tree --name-only origin/main HEAD`. Nếu nhánh gốc tiến thêm, đối chiếu phần chênh trước khi hợp nhất, chạy lại kiểm thử liên quan. Chưa có lệnh merge vào main.
+
+## Lưu trữ hướng dẫn PR #2 trước khi Sơn tích hợp
+
+Các số liệu tệp, trạng thái thiếu module và đề xuất dưới đây chỉ áp dụng tại 1524230. Xem [bảng hiện tại](FULL_PROJECT_AUDIT.md).
+
 Nhánh feat/thien-bill-community-family tách từ e32d948. Đã xác nhận GitHub CLI, origin https://github.com/ThanhThiennn/ScamShieldVN.git và quyền của phiên hiện tại. Trong quá trình QA, main cập nhật từ e32d948 sang ac9cc8b, chỉ đổi tiêu đề README. Giữ nguyên tiêu đề nhóm và lớp. Không merge main. Lúc đối chiếu còn thấy feat/bill-ocr và import/scamshield-vn, không thấy nhánh tính năng mới của Sơn trên origin. Không kết luận về mã chưa push hoặc repo khác.
 
 ## Đối chiếu đề xuất đồ án

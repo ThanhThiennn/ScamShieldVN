@@ -1,4 +1,30 @@
-# Firestore cloud • 22/12/2026
+# Tiến độ 0.5 · nhánh integration/final-scamshield-vn
+
+## Q · bàn giao review
+
+Đã cập nhật README, FULL_PROJECT_AUDIT, tài liệu kiến trúc, kiểm thử, cấu hình, phát hành và demo 5/10 phút. Nhánh đích review là integration/final-scamshield-vn vào main, giữ nguyên PR #2 và #3. Xác định commit tài liệu và URL PR bằng git log -1 và gh pr view integration/final-scamshield-vn. Chưa có phê duyệt merge. Chưa thử máy thật, email thật, Gemini, FCM nền, Safe Browsing hoặc LiteRT. Không có khóa ký release trong Git.
+
+## N–P · mốc e66b8be
+
+Đóng gói lại cả bốn APK sau sửa Intent. JVM 63/63 từng chế độ, lint 0 lỗi và 17 cảnh báo phiên bản mỗi bản. Guest ngoại tuyến 18/18, Demo 24/24 và 1/1 khi từ chối thông báo, CloudPairTest 1/1. Đã thu hồi đúng hai tài khoản tổng hợp và hai tài liệu còn lại. Không ghi báo cáo vào cộng đồng thật. SHA-256 cuối ở RELEASE_GUIDE.md. Xem TEST_REPORT.md để phân biệt cloud và emulator.
+
+### Tích hợp 0.5 · N · hồi quy sau sửa Share
+
+Mốc source e66b8be gồm 198a631, 5a0578f, 789b26b và e66b8be. Giữ action và MIME khi xóa extras và ClipData sau khi đọc. Kiểm thử accessibility có thể cuộn hai chiều để tìm nội dung xuất hiện sau xử lý OCR. Chờ chạy lại Demo và Cloud trước đóng gói.
+
+### Tích hợp 0.5 · G–M
+
+Đã xác minh model bằng tài liệu Firebase và sửa API Schema.string() theo Kotlin SDK. Gemini tắt mặc định, muốn thử cần hoàn tất wizard và App Check. Luyện phản xạ có 9 câu. Bổ sung thao tác mở HTTPS từ QR có xác nhận sau phân tích. Không dùng Safe Browsing, LiteRT hoặc push nền. Xem FULL_PROJECT_AUDIT.md.
+
+### Tích hợp 0.5 · C–F
+
+Thêm tín hiệu định danh, giả danh, tài khoản mới, URL IPv4 và tên miền dễ nhầm. Nối tín hiệu cộng đồng theo yêu cầu, cập nhật cùng ID Room, chặn cộng lặp. Đọc ảnh một lần, chặn quá 12 MiB. QR hiển thị máy chủ và cho phép sao chép. Chưa mở liên kết ngoài.
+
+### Tích hợp 0.5 · A–B
+
+Từ 85c0492 (Sơn), tạo integration/final-scamshield-vn. Đã chứa 1524230 và ac9cc8b theo rev-list. PR #2 và #3 giữ nguyên. Đối chiếu đề xuất Word. Tiếp theo là Rule Engine, QR, chia sẻ và AI.
+
+## Lịch sử phiên 0.3 trước khi nhận code Sơn
 
 - A. Đã đối chiếu dự án, quyền IAM, config, billing và nội dung diff. Sao lưu deny-all trước triển khai. Chạy Emulator 18/18 nhóm Rules và 3/3 test backend. Chỉ phát hành firestore:rules vào (default) của scamshieldvn-mmb. Đọc lại lúc release 07:08:41 UTC, nội dung khớp file, billing vẫn tắt, freeTier=true, không thay đổi Functions hay index.
 - B–C. Chế độ cloud bật Firestore mặc định, có cờ tắt khẩn cấp. Đã tách source kiểm thử hai tài khoản tổng hợp khỏi APK phân phối. Không gửi báo cáo thử lên thống kê chung. Lần đầu trên AVD sạch, SDK đã qua đăng ký hai tài khoản tổng hợp, kiểm tra từ chối, đăng nhập, tra cứu và khôi phục mạng, liên kết, HIGH, chống trùng, đọc rồi hủy. Lượt chạy thất bại ở bước thông báo cuối. Đã thu hồi đúng hai tài khoản và hai document còn lại của phiên, xác nhận không còn theo khóa.

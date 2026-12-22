@@ -1,5 +1,15 @@
 # Kế hoạch triển khai của Thiện
 
+## Tích hợp toàn nhóm 0.5
+
+1. A–B đã nhận lịch sử của hai phía từ 85c0492, xem [kiểm toán](FULL_PROJECT_AUDIT.md).
+2. C–F đã nối điểm cộng đồng, tăng kiểm tra URL, quyền chia sẻ, QR và giới hạn bộ nhớ ảnh.
+3. G–I giữ giải thích cục bộ, thêm kiểm tra App Check, cấu trúc JSON, giới hạn lượt và chín ca luyện tập. Hoãn AI thật và danh tiếng URL tới khi đủ điều kiện. LiteRT thiếu tập dữ liệu có căn cứ.
+4. J–N kiểm tra theo [ma trận QA](TEST_REPORT.md), ưu tiên tác động chuyển tài khoản, sự kiện HIGH, phân vùng dữ liệu và mạng.
+5. O–Q dùng nhánh tích hợp, chờ chủ dự án xác nhận merge. [Ký và bàn giao](RELEASE_GUIDE.md) sau khi kiểm tra máy thật.
+
+## Các mốc phát triển nền từ nhánh Thiên
+
 Nhánh feat/thien-bill-community-family, gốc e32d948. Đối chiếu đề xuất ScamShield_VN (1).docx mục 3, 4.4, 5 và 7. Giữ nguyên toolchain và các feature của Sơn.
 
 1. Bill dùng Photo Picker, ảnh giảm mẫu có xoay EXIF, OCR Latin, parser Kotlin và biểu mẫu xác nhận. Chỉ lưu số tiền trong schema Room 2. Dữ liệu thiếu, định dạng lạ và EXIF được giải thích độc lập với chênh lệch và thời gian tương lai.

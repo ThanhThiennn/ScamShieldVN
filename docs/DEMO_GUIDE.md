@@ -2,7 +2,7 @@
 
 ## Chọn môi trường
 
-- **Cloud** là lựa chọn chính cho đăng nhập và liên kết nếu có Internet ổn định và hai tài khoản trình diễn của nhóm đã xác minh, chưa liên kết với người thật. CloudPairTest đã qua trên thiết bị ảo. Hai tài khoản QA đã thu hồi. Không dùng cloud cho thao tác tạo báo cáo mẫu.
+- **Cloud** là lựa chọn chính cho đăng nhập và liên kết nếu có Internet ổn định và hai tài khoản trình diễn của nhóm đã xác minh, chưa liên kết với người thật. CloudPairTest 0.5 đã qua trên thiết bị ảo với Firebase thật. Phải chọn APK Cloud Debug có checksum trong RELEASE_GUIDE.md. Gemini và push nền đều tắt. Hai tài khoản QA đã thu hồi. Không dùng cloud cho thao tác tạo báo cáo mẫu.
 - **Demo** dùng cho toàn bộ phần ghi phiếu tổng hợp. Có thể chạy toàn bộ kịch bản trên Demo để tránh chuyển bản cài khi trình diễn. Nếu chọn cả hai, chuẩn bị sẵn hai bản cài song song, chỉ rõ app đang mở cho giảng viên, trở lại Cloud trước đoạn liên kết. Không có đồng bộ chéo.
 - **Khách** dùng khi không có mạng và máy tính không chạy được Local Emulator Suite. Chỉ trình bày phần cục bộ.
 
@@ -17,6 +17,8 @@ Giới thiệu ngắn với giảng viên rằng OCR, Room và bộ luật chạ
 
 ## Bản rút gọn 5 phút
 
+Trong 15 giây đầu nêu rủi ro giao hàng chỉ dựa trên ảnh giao dịch và mục đích hỗ trợ kiểm tra.
+
 1. Phút đầu tiên. Mở Đối chiếu bill, nhập 90000, chọn ảnh 100.000 đồng. Chọn gợi ý đúng, chỉ ra phí 2.000 đồng đã được loại. Sửa thời gian sang ngày mai để xem nhắc nhở. Đối chiếu và kiểm tra chênh 10.000 đồng. Vào lịch sử, lọc Bill rồi mở chi tiết. Giải thích vì sao kiểm tra số dư vẫn bắt buộc.
 2. Phút thứ hai. Tra cứu example.org/demo, chọn hình thức, gửi một lượt rồi chọn Xem thống kê và Xem báo cáo của tôi. Thử gửi lặp. Nêu giới hạn một phiếu mỗi tài khoản trên một đối tượng và 60 giây giữa hai mục.
 3. Phút thứ ba. Trên cùng một môi trường, A nhập mã B, đọc nội dung đồng thuận, gửi. B đối chiếu đúng UID rồi đồng ý trong Quản lý người thân. Mở lại màn cảnh báo. Đợi liên kết được xác nhận trên cả hai phía. Nếu có hai AVD, B bật thông báo cục bộ trong Quản lý người thân, cho phép thông báo, giữ ứng dụng ở phía trước và đợi hộp thư tải xong.
@@ -27,7 +29,7 @@ Giới thiệu ngắn với giảng viên rằng OCR, Room và bộ luật chạ
 
 Nếu không chạy được Local Emulator Suite, dùng APK Khách trên điện thoại thật cho bill, tin nhắn, URL, QR và lịch sử. Trình bày kết quả test đã ghi trong báo cáo. Không thay thế số liệu bằng báo cáo tự sinh hoặc dùng cloud thật làm nơi thử.
 
-## Bản 9 phút cho giảng viên
+## Bản 10 phút cho giảng viên
 
 | Thời gian | Thao tác và lời giải thích |
 |---|---|
@@ -35,10 +37,11 @@ Nếu không chạy được Local Emulator Suite, dùng APK Khách trên điệ
 | 1–2 phút | Tin nhắn → Dùng mẫu → Phân tích. Mẫu có yêu cầu OTP, áp lực thời gian và hứa thưởng. Giải thích ngưỡng 35 và 70, không đọc điểm như xác suất |
 | 2–3 phút | Liên kết URL → Dùng mẫu. Cho thấy các tín hiệu khác với tin nhắn. Với camera đã thử trước, quét test-fixtures/qr-url.png, kiểm tra bản xem trước rồi mới chọn phân tích. Nếu camera chưa được xác minh, dùng URL mẫu và trình bày riêng kết quả giải mã PNG trong test tự động |
 | 3–4 phút | Thử OCR như phút đầu của bản rút gọn. Nêu giới hạn của ảnh và việc kiểm tra số dư |
-| 4–5 phút | Trên Demo, tra cứu và gửi một phiếu tổng hợp. Xem lịch sử cá nhân, thống kê và kiểm tra gửi trùng. Không thực hiện bước ghi trên Cloud |
+| 4–5 phút | Trên Demo, tra cứu và gửi một phiếu tổng hợp. Xem thống kê và kiểm tra gửi trùng. Phân tích cùng đường dẫn rồi nhấn Tra cứu báo cáo, chỉ ra điểm cập nhật. Không thực hiện bước ghi trên Cloud |
 | 5–6 phút | Hai tài khoản trong cùng môi trường mời, xác minh mã và đồng ý. Nếu hai AVD hoạt động, bật thông báo cục bộ ở B. Giữ ứng dụng B đang mở |
 | 6–7 phút | A phân tích lại SMS HIGH. B xem hộp thư, đánh dấu đã đọc, kiểm tra không có nội dung riêng tư. Thử hủy liên kết. Không giới thiệu push khi ứng dụng đóng |
 | 7–8 phút | Mở lịch sử trên A, phân biệt lịch sử Room với báo cáo Firestore. Nói về quyền chủ sở hữu, giới hạn truy vấn và chống lặp. Sau 60 giây có thể quét lại để xác nhận đã hủy |
-| 8–9 phút | Dùng bảng TEST_REPORT.md trình bày JVM, Android, Rules và phạm vi cloud. Nêu giới hạn OCR, chưa đánh giá độ chính xác, chưa triển khai push nền và các phần đang chờ tích hợp với Sơn |
+| 8–9 phút | Dùng bảng TEST_REPORT.md trình bày JVM, Android, Rules và phạm vi cloud. Nêu giới hạn OCR, 48 mẫu chỉ dùng cho hồi quy, chưa có push nền hoặc Gemini thật |
+| 9–10 phút | Trả lời một câu trong Luyện phản xạ và chỉ ra giải thích. Kết thúc bằng giới hạn và kế hoạch kiểm thử thiết bị thật. Không giới thiệu dữ liệu tự tạo là dữ liệu thống kê thực tế |
 
 Không đưa tài khoản QA tạm lên slide hoặc dựa vào chúng sau khi đã thu hồi. Nếu dùng Cloud, chỉ dùng tài khoản nhóm kiểm soát đã xác minh và không gửi báo cáo mẫu. Với một máy ảo, đăng xuất A rồi đăng nhập B để xem hộp thư, không hứa hiện thông báo cục bộ cho sự kiện cũ. Không có Internet vẫn có thể dùng Demo khi SDK, APK và Emulator Suite đã cài đủ trên máy. Nếu máy tính thiếu RAM, chuyển sang Khách.
