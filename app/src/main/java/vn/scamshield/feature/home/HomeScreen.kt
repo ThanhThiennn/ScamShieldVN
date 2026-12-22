@@ -76,7 +76,7 @@ fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> 
                     Icon(Screen.Practice.icon, null, tint = MaterialTheme.colorScheme.primary)
                     Column {
                         Text(Screen.Practice.title, style = MaterialTheme.typography.titleMedium)
-                        Text("Thử 5 tình huống lừa đảo thường gặp.", style = MaterialTheme.typography.bodyMedium)
+                        Text("Tập xử lý các tình huống đáng ngờ, kể cả khi ngoại tuyến.", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
