@@ -53,10 +53,26 @@ class GeminiRequestTest {
     }
 
     @Test fun handlesSuccessAndUnknownErrors() = runBlocking {
-        assertEquals(GeminiOutcome.Explained("Hãy xác minh người gửi."),
-            requestGemini(scan, { true }) { " Hãy xác minh người gửi. " })
+        val json = """{"summary":"Có yêu cầu lạ.","signs":"Xin mã xác minh.","reason":"Có thể lộ bí mật.","advice":"Hãy xác minh người gửi."}"""
+        val success = requestGemini(scan, { true }) { json } as GeminiOutcome.Explained
+        assertTrue(success.text.contains("Hãy xác minh người gửi."))
+        for (bad in listOf(" Hãy xác minh người gửi. ", "{}", json.replace("Có thể", "https://example.org"),
+            json.replace("Có thể", "123456"), json.replace("reason", "extra"), json.repeat(25))) {
+            assertEquals(GeminiOutcome.Failed(GeminiFailure.INVALID), requestGemini(scan, { true }) { bad })
+        }
         assertEquals(GeminiOutcome.Failed(GeminiFailure.UNAVAILABLE),
             requestGemini(scan, { true }) { throw IllegalStateException("Configuration unavailable") })
+    }
+
+    @Test fun gatesBillAndThrottlesRetries() = runBlocking {
+        val bill = scan.copy(type = vn.scamshield.domain.ScanType.BILL)
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.INVALID), requestGemini(bill, { true }) { error("blocked") })
+        val limit = ExplanationLimit()
+        assertTrue(limit.acquire("a", 0))
+        assertFalse(limit.acquire("b", 14_999))
+        assertTrue(limit.acquire("a", 15_000))
+        assertFalse(limit.acquire("a", 30_000))
+        assertTrue(limit.acquire("a", 60_000))
     }
 
     // The SDK exposes these error types, but their Kotlin constructors are internal.

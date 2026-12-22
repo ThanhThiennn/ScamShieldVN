@@ -18,18 +18,26 @@ import kotlinx.coroutines.launch
 import vn.scamshield.BuildConfig
 import vn.scamshield.core.components.ShieldCard
 import vn.scamshield.domain.ScanResult
-import vn.scamshield.platform.aiAppCheckProvider
+import com.google.firebase.ai.type.Schema
+import com.google.firebase.ai.type.generationConfig
+import kotlinx.coroutines.tasks.await
+import vn.scamshield.domain.explanationInput
 
 private val supportedSignals = setOf(
+    "IDENTITY", "AUTHORITY", "NEW_ACCOUNT", "COMMUNITY",
     "OTP_REQUEST", "PRESSURE", "REWARD", "ADVANCE_PAYMENT", "REMOTE_ACCESS",
     "BRAND_LINK", "LOOKALIKE", "URL_SIGNAL", "SHORT_LINK", "APK", "MISLEADING_USER"
 )
 
 internal fun explanationPrompt(result: ScanResult): String {
-    val signals = result.signals.map { it.id }.filter { it in supportedSignals }.joinToString(", ")
+    val signals = requireNotNull(result.explanationInput()).ruleIds.filter { it in supportedSignals }.joinToString(", ")
     return """
         Giải thích kết quả bộ luật phát hiện lừa đảo bằng tiếng Việt, tối đa 90 từ.
-        Nêu dấu hiệu chính và 2 hành động an toàn cụ thể. Điểm chỉ là điểm luật, không phải xác suất.
+        Trả JSON với summary (tóm tắt), signs (dấu hiệu), reason (lý do), advice (khuyến nghị).
+        Mỗi trường là một câu ngắn. Không đưa số, tên riêng, địa chỉ hay yêu cầu nhập dữ liệu.
+        IDENTITY là xin thông tin định danh, AUTHORITY là tự xưng đại diện tổ chức,
+        NEW_ACCOUNT là yêu cầu chuyển sang tài khoản mới, COMMUNITY là báo cáo chưa được xác minh.
+        Điểm chỉ là điểm luật, không phải xác suất.
         Nếu không có dấu hiệu, giải thích rằng các luật hiện tại có thể bỏ sót.
         Không bịa dữ kiện, không khẳng định nội dung an toàn hoặc là lừa đảo, không đưa liên kết.
         Mã dấu hiệu OTP_REQUEST: xin mã bí mật; PRESSURE: thúc giục; REWARD: hứa thưởng;
@@ -43,11 +51,23 @@ internal fun explanationPrompt(result: ScanResult): String {
 
 private object GeminiExplanation {
     private val model by lazy {
-        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(aiAppCheckProvider())
-        Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel("gemini-3.5-flash-lite")
+        Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+            "gemini-3.5-flash-lite",
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = Schema.obj(explanationSections.keys.associateWith { Schema.string() })
+                maxOutputTokens = 1024
+            }
+        )
     }
 
-    suspend fun generate(prompt: String): String? = model.generateContent(prompt).text
+    val limit = ExplanationLimit()
+
+    suspend fun generate(prompt: String): String? {
+        check(BuildConfig.GEMINI_ENABLED && FirebaseApp.getInstance().options.projectId == "scamshieldvn-mmb")
+        check(FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token.isNotBlank())
+        return model.generateContent(prompt).text
+    }
 }
 
 private fun Context.hasInternet(): Boolean {
@@ -77,14 +97,19 @@ internal fun GeminiExplanationCard(result: ScanResult) {
         if (failure != null) Text(failure.notice, color = MaterialTheme.colorScheme.error)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (!configured) {
-            Text("Gemini khả dụng trên bản Cloud đã cấu hình Firebase.", style = MaterialTheme.typography.bodySmall)
+            Text("Bản này dùng giải thích cục bộ. Gemini đang tắt.", style = MaterialTheme.typography.bodySmall)
         } else if (explanation == null) {
-            Text("Gemini chỉ nhận loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu khi bạn yêu cầu.",
+            Text("Gemini chỉ nhận loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu khi bạn yêu cầu. Google có thể dùng dữ liệu của gói miễn phí để cải thiện sản phẩm.",
                 style = MaterialTheme.typography.bodySmall)
             Button(
                 enabled = !busy,
                 modifier = Modifier.heightIn(min = 48.dp),
                 onClick = {
+                    if (busy) return@Button
+                    if (!GeminiExplanation.limit.acquire(result.id, android.os.SystemClock.elapsedRealtime())) {
+                        outcome = GeminiOutcome.Failed(GeminiFailure.LIMIT)
+                        return@Button
+                    }
                     busy = true
                     outcome = null
                     scope.launch {

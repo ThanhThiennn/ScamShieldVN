@@ -42,3 +42,4 @@ lifecycleRuntime = { module = "androidx.lifecycle:lifecycle-runtime-compose", ve
 firebaseAi = { module = "com.google.firebase:firebase-ai" }
 appcheckDebug = { module = "com.google.firebase:firebase-appcheck-debug" }
 appcheckPlayIntegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
+serializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.8.1" }

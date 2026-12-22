@@ -21,6 +21,9 @@ require(localFirebase || (demoAuthPort == 9099 && demoFirestorePort == 8080)) {
     "Custom emulator ports require firebaseMode=demo"
 }
 val cloud = mode == "cloud"
+// Opt in only after the Console wizard and App Check registration for this installation.
+val geminiReady = providers.gradleProperty("geminiReady").orNull == "true"
+require(!geminiReady || cloud) { "Gemini requires firebaseMode=cloud" }
 // The default database has the reviewed Rules. Keep an explicit Auth-only fallback.
 val firestoreReady = providers.gradleProperty("firestoreReady").orNull ?: "true"
 require(firestoreReady in setOf("true", "false"))
@@ -54,7 +57,7 @@ android {
         buildConfigField("String", "DEMO_HOST", "\"$demoHost\"")
         buildConfigField("int", "DEMO_AUTH_PORT", demoAuthPort.toString())
         buildConfigField("int", "DEMO_FIRESTORE_PORT", demoFirestorePort.toString())
-        buildConfigField("boolean", "GEMINI_ENABLED", cloud.toString())
+        buildConfigField("boolean", "GEMINI_ENABLED", geminiReady.toString())
         buildConfigField("boolean", "FIRESTORE_ENABLED", onlineFeatures.toString())
         buildConfigField("boolean", "PUSH_ENABLED", push.toString())
         manifestPlaceholders["familyPush"] = push.toString()
@@ -121,6 +124,7 @@ dependencies {
     implementation(libs.functions)
     implementation(libs.auth)
     implementation(libs.firebaseAi)
+    implementation(libs.serializationJson)
     debugImplementation(libs.appcheckDebug)
     releaseImplementation(libs.appcheckPlayIntegrity)
     implementation(libs.firestore)
