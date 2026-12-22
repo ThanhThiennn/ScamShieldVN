@@ -88,3 +88,27 @@ test("family queries must be bounded even for the owner", async () => {
   await assertFails(getDocs(query(links,limit(26))));
   await assertSucceeds(getDocs(query(links,limit(25))));
 });
+test("unauthenticated users cannot query links, read alerts, or send invitations", async () => {
+  const guest = db(null);
+  await assertFails(getDocs(query(collection(guest,"links"),where("members","array-contains",a),limit(25))));
+  await assertFails(getDocs(query(collection(guest,"inbox",b,"alerts"),limit(20))));
+  await assertFails(setDoc(doc(guest,"links",key),invite()));
+});
+
+test("an alert cannot accompany unlink in the same atomic commit", async () => {
+  const sender = "simultaneousUser", recipient = "simultaneousPeer";
+  const id = sender + "~" + recipient;
+  const client = db(sender);
+  const relationship = doc(client, "links", id);
+  await assertSucceeds(setDoc(relationship, {...invite(),members:[sender,recipient]}));
+  await assertSucceeds(updateDoc(doc(db(recipient),"links",id),{state:"active"}));
+  const batch = writeBatch(client);
+  const event = doc(collection(client,"inbox",recipient,"alerts"));
+  batch.delete(relationship);
+  batch.set(event,{link:id, sender, read:false, at:serverTimestamp()});
+  batch.set(doc(client,"inbox",recipient,"limits",sender),{event:event.id,at:serverTimestamp()});
+  await assertFails(batch.commit());
+  await assertSucceeds(deleteDoc(relationship));
+  await assertFails(send(sender,recipient,{link:id}));
+  await assertFails(send(recipient,sender,{link:id}));
+});

@@ -83,3 +83,23 @@ test("cursor handles equal timestamps across private pages", async () => {
   assert.equal(second.length,2);
   assert.equal(new Set([...first,...second].map(d=>d.id)).size,12);
 });
+test("concurrent submits by the same owner create exactly one vote", async () => {
+  const user = "concurrentReporter";
+  const target = "PHONE_" + "c".repeat(64);
+  const attempts = await Promise.allSettled([1, 2].map(() => report(db(user), user, target, "INVESTMENT")));
+  assert.equal(attempts.filter(x => x.status === "fulfilled").length, 1);
+  assert.equal(attempts.find(x => x.status === "rejected").reason.code, "permission-denied");
+  for (const [collection, id] of [["targets", target], ["trends", "INVESTMENT"]]) {
+    assert.equal((await getDoc(doc(db(user), collection, id))).data().count, 1);
+  }
+});
+
+test("unpaired or malformed counters never grant write access", async () => {
+  const user = "counterCheck";
+  const client = db(user);
+  await assertFails(report(client, user, key, reason, 0));
+  await assertFails(report(client, user, key, reason, 1.5));
+  await assertFails(setDoc(doc(client, "trends", reason), {count: increment(1)}));
+  await assertFails(setDoc(doc(client, "other", "value"), {count: 1}));
+  await assertFails(getDoc(doc(client, "other", "value")));
+});

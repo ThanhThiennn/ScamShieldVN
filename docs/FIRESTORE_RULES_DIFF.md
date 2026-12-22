@@ -1,8 +1,8 @@
-# Đề nghị duyệt thay đổi Firestore
+# Diff đã phát hành ngày 22/12/2026
 
-Dự án scamshieldvn-mmb, database (default), asia-southeast1. Bản đối chiếu lấy từ release cloud.firestore qua API chỉ đọc. Chỉ đề nghị thay đổi Rules. Không có Functions, index, database mới, tài khoản, billing hoặc ghi document trong đề nghị. Chưa deploy. Nếu Rules hiện hành khác lúc duyệt, phải dừng, ghép thủ công rồi kiểm thử lại.
+Dự án scamshieldvn-mmb, database (default), asia-southeast1. Bản trước triển khai lấy từ release cloud.firestore lúc 03:03:26 UTC. Đã phát hành đúng nội dung diff này lúc 07:08:41 UTC sau phê duyệt của Thiên và 18 nhóm test Rules. Không triển khai tài nguyên khác. Đã đối chiếu nội dung tải về với firestore.rules. Xem FIREBASE_SETUP.md để rollback.
 
-Bản hiện hành từ chối mọi quyền. Giữ quy tắc đó và bổ sung các quyền hẹp theo đường dẫn. Nhiều match áp dụng theo phép OR. Email xác minh là điều kiện bắt buộc. Quyền quản trị Admin SDK nằm ngoài các Rules. Không dùng dự án thật để chạy test.
+Bản cũ từ chối mọi quyền. Bản mới giữ quy tắc mặc định đó và bổ sung các quyền hẹp theo đường dẫn. Nhiều match áp dụng theo phép OR. Email xác minh là điều kiện bắt buộc. Quyền quản trị Admin SDK nằm ngoài các Rules. Không dùng dự án thật để chạy test.
 
 ```diff
 diff --git a/build/qa/deployed.rules b/firestore.rules
