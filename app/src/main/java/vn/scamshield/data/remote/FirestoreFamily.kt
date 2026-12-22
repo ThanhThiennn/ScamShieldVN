@@ -24,7 +24,9 @@ class FirestoreFamily(private val uid: String, private val db: FirebaseFirestore
         FamilyFeed(snapshot.documents.map(decode), snapshot.metadata.isFromCache)
     }.flowOn(Dispatchers.Default)
 
-    override fun links() = pairs.whereArrayContains("members", uid).observe { row ->
+    override fun links(after: String?) = pairs.whereArrayContains("members", uid)
+        .orderBy(FieldPath.documentId()).limit(25)
+        .let { if (after == null) it else it.startAfter(after) }.observe { row ->
         val members = requireNotNull(row.get("members") as? List<*>)
         require(members.size == 2 && uid in members)
         val incoming = members[1] == uid
@@ -33,14 +35,23 @@ class FirestoreFamily(private val uid: String, private val db: FirebaseFirestore
     }
 
     override fun alerts() = inbox(uid).collection("alerts").orderBy("at", Query.Direction.DESCENDING)
-        .limit(50).observe {
+        .limit(20).observe {
             FamilyAlert(it.id, requireNotNull(it.getString("sender")), requireNotNull(it.getBoolean("read")),
-                requireNotNull(it.getTimestamp("at")).toDate().time)
+                requireNotNull(it.getTimestamp("at")).toDate().time, requireNotNull(it.getString("link")))
         }
+
+    override suspend fun stillLinked(alert: FamilyAlert) = cloudResult {
+        Cloud.requireUser(uid)
+        require(alert.link in setOf("$uid~${alert.sender}", "${alert.sender}~$uid"))
+        val pair = pairs.document(alert.link).get(Source.SERVER).await()
+        Cloud.requireUser(uid)
+        PushPolicy.active(uid, alert.sender, alert.link, pair.get("members") as? List<*> ?: emptyList<Any>(),
+            pair.getString("state"), pair.getTimestamp("at")?.toDate()?.time ?: 0L, alert.at)
+    }
 
     // Transactions fail offline. Consent changes must not be queued for an old session.
     private suspend fun write(block: (Transaction) -> Unit) = cloudResult {
-        db.runTransaction { tx -> Cloud.requireUser(uid); block(tx); true }.await()
+        db.runTransaction(TransactionOptions.Builder().setMaxAttempts(3).build()) { tx -> Cloud.requireUser(uid); block(tx); true }.await()
         Unit
     }
 

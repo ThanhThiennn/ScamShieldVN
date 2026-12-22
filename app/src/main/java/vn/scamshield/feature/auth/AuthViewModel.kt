@@ -88,6 +88,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try { backend.block() }
             catch (e: CancellationException) { throw e }
+            catch (_: com.google.firebase.FirebaseNetworkException) { notice = "Không kết nối được. Kiểm tra mạng rồi thử lại." }
+            catch (_: com.google.firebase.FirebaseTooManyRequestsException) { notice = "Quá nhiều yêu cầu. Vui lòng thử lại sau." }
             catch (_: Exception) { notice = "Không thể thực hiện. Kiểm tra thông tin và kết nối rồi thử lại." }
             finally {
                 account = backend.session.value

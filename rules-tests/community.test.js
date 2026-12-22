@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, collection, getDocs, getDoc, setDoc, deleteDoc, serverTimestamp, increment, writeBatch } from "firebase/firestore";
-import { db } from "./support.js";
+import { doc, query, limit, orderBy, startAfter, documentId, collection, getDocs, getDoc, setDoc, deleteDoc, serverTimestamp, increment, writeBatch } from "firebase/firestore";
+import { db, seedLocal } from "./support.js";
 
 const key = "URL_" + "a".repeat(64);
 const reason = "JOBS";
@@ -10,7 +10,7 @@ function report(store, user, target = key, category = reason, by = 1) {
   const batch = writeBatch(store);
   const vote = { reason: category, at: serverTimestamp() };
   batch.set(doc(store, "reportLimits", user), { target, ...vote });
-  batch.set(doc(store, "targets", target, "votes", user), vote);
+  batch.set(doc(store, "reportLimits", user, "votes", target), vote);
   batch.set(doc(store, "targets", target), {count: increment(by)}, {merge:true});
   batch.set(doc(store, "trends", category), {count: increment(1)}, {merge:true});
   return batch.commit();
@@ -30,7 +30,7 @@ test("duplicate, cooldown and private voter identity", async () => {
   const alice = db("alice");
   await assertFails(report(alice, "alice"));
   await assertFails(report(alice, "alice", "PHONE_" + "b".repeat(64)));
-  await assertFails(getDoc(doc(alice,"targets", key, "votes", "bob")));
+  await assertFails(getDoc(doc(alice,"reportLimits", "bob", "votes", key)));
   await assertFails(getDocs(collection(alice, "targets")));
   await assertFails(deleteDoc(doc(alice,"reportLimits","alice")));
 });
@@ -42,7 +42,7 @@ test("no spoofed owner, invalid fields, partial write or manipulated counts", as
   await assertFails(report(eve, "eve", key, reason, 500));
   await assertFails(setDoc(doc(eve,"targets",key), {count: 3}));
   await assertFails(setDoc(doc(eve,"trends",reason), {count: 3}));
-  await assertFails(setDoc(doc(eve,"targets",key,"votes","eve"), {reason, at:serverTimestamp()}));
+  await assertFails(setDoc(doc(eve,"reportLimits", "eve", "votes", key), {reason, at:serverTimestamp()}));
 });
 test("phone and account votes stay separate, no writes outside the paired transaction", async () => {
   for (const [user,type] of [["casePhone","PHONE"],["caseBank","BANK_ACCOUNT"]]) {
@@ -50,9 +50,36 @@ test("phone and account votes stay separate, no writes outside the paired transa
     const id = type + "_" + "e".repeat(64);
     await assertSucceeds(report(store,user,id,"PHISHING"));
     assert.equal((await getDoc(doc(store,"targets",id))).data().count,1);
-    await assertFails(setDoc(doc(store,"targets",id,"votes",user),{reason:"OTHER",at:serverTimestamp()}));
+    await assertFails(setDoc(doc(store,"reportLimits", user, "votes", id),{reason:"OTHER",at:serverTimestamp()}));
     await assertFails(deleteDoc(doc(store,"targets",id)));
-    await assertFails(deleteDoc(doc(store,"targets",id,"votes",user)));
+    await assertFails(deleteDoc(doc(store,"reportLimits", user, "votes", id)));
     await assertFails(getDoc(doc(db("another"),"reportLimits",user)));
   }
+});
+test("private report pages require owner and a limit of at most ten", async () => {
+  const votes = user => collection(db(user), "reportLimits","alice","votes");
+  const page = await assertSucceeds(getDocs(query(votes("alice"),limit(10))));
+  assert.equal(page.size, 1);
+  await assertFails(getDocs(votes("alice")));
+  await assertFails(getDocs(query(votes("alice"),limit(11))));
+  await assertFails(getDocs(query(votes("bob"),limit(10))));
+  await assertFails(getDocs(query(votes(null),limit(10))));
+  await assertFails(setDoc(doc(db("alice"),"targets",key,"votes","alice"),{reason,at:serverTimestamp()}));
+});
+test("cursor handles equal timestamps across private pages", async () => {
+  const path = "reportLimits/pagedUser/votes";
+  await seedLocal(async store => {
+    const batch = writeBatch(store);
+    for (let i = 0; i < 12; i++) {
+      batch.set(doc(store, path, "URL_" + i.toString(16).padStart(64,"0")), {reason,at:serverTimestamp()});
+    }
+    await batch.commit();
+  });
+  const base = query(collection(db("pagedUser"),path),orderBy("at","desc"),orderBy(documentId(),"desc"),limit(10));
+  const first = (await assertSucceeds(getDocs(base))).docs;
+  assert.equal(first.length,10);
+  const last = first.at(-1);
+  const second = (await assertSucceeds(getDocs(query(base,startAfter(last.data().at,last.id))))).docs;
+  assert.equal(second.length,2);
+  assert.equal(new Set([...first,...second].map(d=>d.id)).size,12);
 });

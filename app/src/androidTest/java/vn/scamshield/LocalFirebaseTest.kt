@@ -10,6 +10,10 @@ import vn.scamshield.data.local.RoomHistory
 import vn.scamshield.feature.ScanViewModel
 import vn.scamshield.feature.family.FamilyViewModel
 import com.google.firebase.auth.FirebaseAuth
+import android.app.NotificationManager
+import android.content.Context
+import vn.scamshield.feature.family.LocalNotification
+import com.google.firebase.firestore.FirebaseFirestoreException
 import java.net.URL
 import java.util.UUID
 import kotlinx.coroutines.*
@@ -95,10 +99,12 @@ class LocalFirebaseTest {
                     login(b)
                     val alert = second.alerts().first { !it.offline }.rows.single()
                     assertFalse(alert.read)
+                    assertTrue(second.stillLinked(alert).getOrThrow())
                     assertEquals(a, alert.sender)
                     second.markRead(alert.id).getOrThrow()
                     assertTrue(second.alerts().first { !it.offline }.rows.single().read)
                     second.respond(second.links().first { !it.offline }.rows.single(), false).getOrThrow()
+                    assertFalse(second.stillLinked(alert).getOrDefault(false))
                     login(a)
                     assertTrue(first.links().first { !it.offline }.rows.isEmpty())
                     assertTrue(first.notify(active).isFailure)
@@ -153,8 +159,83 @@ class LocalFirebaseTest {
                 repo.submitReport(input).getOrThrow()
                 assertEquals(1, repo.lookup(input.type, input.normalizedValue).getOrThrow())
                 assertEquals(before + 1, repo.trends().getOrThrow().getValue(ReportReason.JOBS))
+                val page = repo.reports().getOrThrow()
+                assertEquals(ReportReason.JOBS, page.rows.single().reason)
+                assertEquals(Target.URL, page.rows.single().type)
+                assertNull(page.next)
                 assertTrue(repo.submitReport(input).exceptionOrNull() is DuplicateReport)
             } finally {
+                auth.signOut()
+            }
+        }
+    }
+
+    @Test fun authErrorsSessionAndConsentRevocation() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        runBlocking {
+            try {
+                withTimeout(55_000) {
+                    val a = register()
+                    val b = register()
+                    auth.signOut()
+                    assertNull(auth.currentUser)
+                    val badLogin = runCatching {
+                        auth.signInWithEmailAndPassword(credentials.getValue(a).first, UUID.randomUUID().toString()).await()
+                    }
+                    assertTrue(badLogin.isFailure)
+                    assertNull(auth.currentUser)
+                    login(a)
+                    assertEquals(a, auth.currentUser?.uid)
+                    val repo = FirestoreFamily(a)
+                    repo.invite(b).getOrThrow()
+                    val link = repo.links().first { !it.offline }.rows.single()
+                    assertTrue(repo.links(link.id).first { !it.offline }.rows.isEmpty())
+                    repo.respond(link, false).getOrThrow()
+                    repo.invite(b).getOrThrow()
+                    login(b)
+                    assertTrue(FirestoreCommunity(a).reports().isFailure)
+                    val other = FirestoreFamily(b)
+                    val pending = other.links().first { !it.offline }.rows.single()
+                    other.respond(pending, false).getOrThrow()
+                    assertTrue(other.links().first { !it.offline }.rows.isEmpty())
+                }
+            } finally { auth.signOut() }
+        }
+    }
+
+    @Test fun quotaAndPermissionMessagesAreDistinct() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE)
+        fun message(code: FirebaseFirestoreException.Code) = cloudError(FirebaseFirestoreException("test", code))
+        assertTrue(message(FirebaseFirestoreException.Code.RESOURCE_EXHAUSTED).contains("giới hạn dịch vụ"))
+        assertTrue(message(FirebaseFirestoreException.Code.PERMISSION_DENIED).contains("bị từ chối"))
+    }
+
+    @Test fun localNotificationHonorsSessionAndPermission() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        fun posted() = manager.activeNotifications.any { it.id == LocalNotification.ID }
+        runBlocking {
+            try {
+                withTimeout(35_000) {
+                    val uid = register()
+                    LocalNotification.show(context, "unrelated")
+                    delay(350)
+                    assertFalse(posted())
+                    val allowed = LocalNotification.allowed(context)
+                    LocalNotification.show(context, uid)
+                    if (allowed) {
+                        while (!posted()) delay(100)
+                        LocalNotification.show(context, uid)
+                        delay(350)
+                        assertEquals(1, manager.activeNotifications.count { it.id == LocalNotification.ID })
+                    } else {
+                        delay(350)
+                        assertFalse(posted())
+                    }
+                }
+            } finally {
+                manager.cancel(LocalNotification.ID)
                 auth.signOut()
             }
         }

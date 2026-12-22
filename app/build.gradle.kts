@@ -12,7 +12,9 @@ require(mode in setOf("guest", "demo", "cloud") && (!legacyEmulator || mode == "
 val localFirebase = mode == "demo"
 val cloud = mode == "cloud"
 val onlineFeatures = localFirebase || (cloud && providers.gradleProperty("firestoreReady").orNull == "true")
-val push = cloud && onlineFeatures && providers.gradleProperty("enableFamilyPush").orNull == "true"
+// Spark distribution uses in-app and foreground alerts only.
+require(providers.gradleProperty("enableFamilyPush").orNull != "true") { "Family push is unavailable on Spark" }
+val push = false
 if (cloud) {
     val config = file("google-services.json")
     require(config.isFile && fileTree("src").matching { include("**/google-services.json") }.isEmpty) {

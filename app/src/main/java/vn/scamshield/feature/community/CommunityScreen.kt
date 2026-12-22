@@ -12,6 +12,8 @@ import vn.scamshield.data.remote.FirestoreCommunity
 import vn.scamshield.domain.ReportReason
 import vn.scamshield.domain.Target
 
+private val reportDate = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+
 @Composable
 fun CommunityScreen(uid: String) {
     val vm: CommunityViewModel = viewModel(key = uid) { CommunityViewModel(FirestoreCommunity(uid)) }
@@ -50,7 +52,29 @@ fun CommunityScreen(uid: String) {
                 Text(it.key.label + " · " + it.value)
             }
             if (vm.statsError.isNotBlank()) Text(vm.statsError)
-            TextButton(vm::refresh, Modifier.heightIn(min = 48.dp), enabled = !vm.busy) { Text("Tải lại thống kê") }
+            TextButton(vm::refresh, Modifier.heightIn(min = 48.dp), enabled = !vm.busy) { Text(if (vm.stats == null) "Xem thống kê" else "Tải lại thống kê") }
+        }
+        ShieldCard {
+            Text("Báo cáo của tôi", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Text("Tối đa 10 báo cáo mỗi trang. Chỉ bạn xem được danh sách này.")
+            val page = vm.page
+            if (page != null && page.rows.isEmpty()) Text("Không có báo cáo trên trang này.")
+            page?.rows?.forEach {
+                val label = when (it.type) {
+                    Target.URL -> "Liên kết"
+                    Target.PHONE -> "Điện thoại"
+                    Target.BANK_ACCOUNT -> "Số tài khoản"
+                }
+                val time = java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.systemDefault())
+                Text(time.format(reportDate) + " · " + label + " · " + it.reason.label)
+            }
+            if (vm.pageError.isNotEmpty()) Text(vm.pageError, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            TextButton({ vm.history(false) }, enabled = !vm.busy) {
+                Text(if (page == null) "Xem báo cáo của tôi" else "Tải lại trang đầu")
+            }
+            if (page?.next != null) TextButton({ vm.history(true) }, enabled = !vm.busy) {
+                Text("Trang tiếp theo")
+            }
         }
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Gửi báo cáo?") },

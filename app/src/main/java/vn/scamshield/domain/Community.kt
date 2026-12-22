@@ -39,3 +39,27 @@ object CommunityTarget {
         return type.name + "_" + digest.joinToString("") { "%02x".format(Locale.ROOT, it) }
     }
 }
+
+data class ReportCursor(val seconds: Long, val nanos: Int, val key: String)
+data class ReportRow(val type: Target, val reason: ReportReason, val at: Long)
+data class ReportPage(val rows: List<ReportRow>, val next: ReportCursor?)
+
+// Memory only. Time comes from elapsedRealtime, independent of wall-clock adjustments.
+class CommunityRequests {
+    private var lookupKey = ""
+    private var lastLookup = 0
+    private var expires = 0L
+    private var nextReport = 0L
+
+    fun cached(key: String, now: Long) = lastLookup.takeIf { key == lookupKey && now < expires }
+    fun save(key: String, count: Int, now: Long) {
+        lookupKey = key
+        lastLookup = count
+        expires = now + 10_000
+    }
+    fun canReport(now: Long) = now >= nextReport
+    fun submitted(now: Long) {
+        expires = 0
+        nextReport = now + 60_000
+    }
+}

@@ -67,8 +67,7 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
         if (family != null) vn.scamshield.data.push.FamilyPush.refresh(family.uid)
     }
     val unread = family?.alerts?.collectAsStateWithLifecycle()?.value?.rows?.count { !it.read } ?: 0
-    // Keep consent up to date while this verified profile is visible.
-    family?.links?.collectAsStateWithLifecycle()
+    if (family != null && !BuildConfig.PUSH_ENABLED) ForegroundFamilyNotifications(family)
     LaunchedEffect(vm, family) {
         if (family != null) vm.highRiskEvents.collect {
             family.highRisk()?.let { vm.warning = it }

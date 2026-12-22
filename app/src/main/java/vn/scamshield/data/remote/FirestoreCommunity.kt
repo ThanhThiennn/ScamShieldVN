@@ -10,6 +10,28 @@ class FirestoreCommunity(private val uid: String, private val db: FirebaseFirest
     private fun target(type: Target, normalized: String) =
         db.collection("targets").document(CommunityTarget.key(type, normalized))
 
+    private val votes get() = db.collection("reportLimits").document(uid).collection("votes")
+
+    override suspend fun reports(after: ReportCursor?) = cloudResult {
+        Cloud.requireUser(uid)
+        val order = Query.Direction.DESCENDING
+        val base = votes.orderBy("at", order).orderBy(FieldPath.documentId(), order).limit(10)
+        val query = if (after == null) base else
+            base.startAfter(com.google.firebase.Timestamp(after.seconds, after.nanos), after.key)
+        val docs = query.get(Source.SERVER).await().documents
+        Cloud.requireUser(uid)
+        val rows = docs.map {
+            ReportRow(Target.valueOf(it.id.substringBeforeLast('_')),
+                ReportReason.valueOf(requireNotNull(it.getString("reason"))),
+                requireNotNull(it.getTimestamp("at")).toDate().time)
+        }
+        val cursor = if (rows.size < 10) null else docs.last().let {
+            val time = requireNotNull(it.getTimestamp("at"))
+            ReportCursor(time.seconds, time.nanoseconds, it.id)
+        }
+        ReportPage(rows, cursor)
+    }
+
     override suspend fun lookup(type: Target, value: String) = cloudResult {
         Cloud.requireUser(uid)
         (target(type, CommunityTarget.normalize(type, value)).get(Source.SERVER).await().getLong("count") ?: 0L).toInt()
@@ -19,10 +41,10 @@ class FirestoreCommunity(private val uid: String, private val db: FirebaseFirest
         Cloud.requireUser(uid)
         val reason = ReportReason.valueOf(input.reasonCode).name
         val ref = target(input.type, input.normalizedValue)
-        val vote = ref.collection("votes").document(uid)
+        val vote = votes.document(ref.id)
         val trend = db.collection("trends").document(reason)
         val limit = db.collection("reportLimits").document(uid)
-        db.runTransaction { tx ->
+        db.runTransaction(TransactionOptions.Builder().setMaxAttempts(3).build()) { tx ->
             Cloud.requireUser(uid)
             if (tx.get(vote).exists()) false else {
                 val data = mapOf("at" to FieldValue.serverTimestamp(), "reason" to reason)

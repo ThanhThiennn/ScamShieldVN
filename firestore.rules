@@ -1,6 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Keep the project's default deny. Only the specific grants below are additive.
+    match /{document=**} {
+      allow read, write: if false;
+    }
     function verified() {
       return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string;
     }
@@ -15,7 +19,7 @@ service cloud.firestore {
       return getAfter(/databases/$(database)/documents/reportLimits/$(uid())).data;
     }
     function freshVote(id, reason) {
-      let path = /databases/$(database)/documents/targets/$(id)/votes/$(uid());
+      let path = /databases/$(database)/documents/reportLimits/$(uid())/votes/$(id);
       return !exists(path) && getAfter(path).data.reason == reason;
     }
     function paired(id, reason) {
@@ -45,12 +49,9 @@ service cloud.firestore {
         && (resource == null || request.time >= resource.data.at + duration.value(60, 's'))
         && validTarget(request.resource.data.target) && validReason(request.resource.data.reason)
         && freshVote(request.resource.data.target, request.resource.data.reason);
-    }
-    match /targets/{target} {
-      allow get: if verified() && validTarget(target);
-      allow create, update: if verified() && counter() && paired(target, rate().reason);
-      match /votes/{user} {
+      match /votes/{target} {
         allow get: if verified() && user == uid();
+        allow list: if verified() && user == uid() && request.query.limit <= 10;
         allow create: if verified() && user == uid() && validTarget(target)
           && request.resource.data.keys().hasOnly(['reason','at'])
           && request.resource.data.at == request.time && validReason(request.resource.data.reason)
@@ -58,6 +59,10 @@ service cloud.firestore {
           && advanced(/databases/$(database)/documents/targets/$(target))
           && advanced(/databases/$(database)/documents/trends/$(request.resource.data.reason));
       }
+    }
+    match /targets/{target} {
+      allow get: if verified() && validTarget(target);
+      allow create, update: if verified() && counter() && paired(target, rate().reason);
     }
     match /trends/{reason} {
       allow get: if verified() && validReason(reason);
@@ -74,7 +79,8 @@ service cloud.firestore {
       return link.state == 'active' && uid() in link.members && other in link.members && other != uid();
     }
     match /links/{id} {
-      allow get, list: if member(resource.data);
+      allow get: if member(resource.data);
+      allow list: if member(resource.data) && request.query.limit <= 25;
       allow create: if verified() && validInvitation(request.resource.data);
       function validInvitation(d) {
         let to = d.members[1];
@@ -90,7 +96,8 @@ service cloud.firestore {
       allow delete: if member(resource.data);
     }
     match /inbox/{recipient}/alerts/{event} {
-      allow get, list: if verified() && recipient == uid();
+      allow get: if verified() && recipient == uid();
+      allow list: if verified() && recipient == uid() && request.query.limit <= 20;
       allow create: if verified() && alert(request.resource.data);
       function alert(d) {
         let stamp = getAfter(/databases/$(database)/documents/inbox/$(recipient)/limits/$(uid())).data;

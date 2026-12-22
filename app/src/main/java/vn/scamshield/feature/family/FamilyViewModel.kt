@@ -13,6 +13,7 @@ data class FeedState<T>(
 )
 
 class FamilyViewModel(val uid: String, private val repository: FamilyRepository) : ViewModel() {
+    var localAlerts by mutableStateOf(false)
     private val refresh = MutableStateFlow(0)
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <T> observe(source: () -> Flow<FamilyFeed<T>>) = refresh.flatMapLatest {
@@ -20,7 +21,14 @@ class FamilyViewModel(val uid: String, private val repository: FamilyRepository)
             .catch { emit(FeedState(loading = false, error = cloudError(it))) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), FeedState())
 
-    val links = observe(repository::links)
+    private val after = MutableStateFlow<String?>(null)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val links = observe {
+        after.flatMapLatest { cursor -> repository.links(cursor) }
+    }
+    fun page(cursor: String?) { after.value = cursor }
+    val cursor = after.asStateFlow()
+    suspend fun stillLinked(alert: FamilyAlert) = repository.stillLinked(alert).getOrDefault(false)
     val alerts = observe(repository::alerts)
     var busy by mutableStateOf(false)
         private set
@@ -48,14 +56,33 @@ class FamilyViewModel(val uid: String, private val repository: FamilyRepository)
         change(if (accept) "Đã bật cảnh báo hai chiều." else "Đã gỡ liên kết hoặc lời mời.") {
             repository.respond(link, accept)
         }
-    fun read(id: String) = change("Đã đánh dấu đã đọc.") { repository.markRead(id) }
+    fun read(id: String) {
+        if (alerts.value.rows.any { it.id == id && !it.read }) {
+            change("Đã đánh dấu đã đọc.") { repository.markRead(id) }
+        }
+    }
 
     suspend fun highRisk(): String? {
-        val feed = withTimeoutOrNull(5000) {
-            links.first { !it.loading && (!it.offline || it.error != null) }
-        }
-        if (feed == null || feed.error != null || feed.offline) return "Chưa thể kiểm tra liên kết. Cảnh báo gia đình chưa gửi."
-        val active = FamilyPolicy.recipients(feed.rows)
+        val rows = try {
+            withTimeoutOrNull(10_000) {
+                val result = mutableListOf<FamilyLink>()
+                var cursor: String? = null
+                do {
+                    val cached = links.value
+                    val page = if (cursor == null && after.value == null && !cached.loading &&
+                        cached.error == null && !cached.offline) cached.rows
+                    else repository.links(cursor).first { !it.offline }.rows
+                    result.addAll(page)
+                    cursor = page.lastOrNull()?.id
+                } while (page.size == 25)
+                result
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return cloudError(e) + " Cảnh báo gia đình chưa gửi."
+        } ?: return "Chưa thể kiểm tra liên kết. Cảnh báo gia đình chưa gửi."
+        val active = FamilyPolicy.recipients(rows)
         if (active.isEmpty()) return null
         val sent = withTimeoutOrNull(20_000) {
             coroutineScope {

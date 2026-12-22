@@ -29,6 +29,7 @@ interface HistoryRepository {
     suspend fun clearHistory(): Result<Unit>
 }
 interface CommunityRepository {
+    suspend fun reports(after: ReportCursor? = null): Result<ReportPage>
     suspend fun trends(): Result<Map<ReportReason, Long>>
     suspend fun submitReport(input: ReportInput): Result<Unit>
     suspend fun lookup(type: Target, value: String): Result<Int>

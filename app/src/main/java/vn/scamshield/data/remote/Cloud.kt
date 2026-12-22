@@ -52,6 +52,10 @@ internal suspend fun <T> cloudResult(block: suspend () -> T): Result<T> = try {
 fun cloudError(error: Throwable?): String = when {
     error is TimeoutCancellationException -> "Hết thời gian chờ. Hãy tải lại để kiểm tra kết quả trước khi thử lại."
     error is FirebaseFirestoreException -> when (error.code) {
+        FirebaseFirestoreException.Code.RESOURCE_EXHAUSTED ->
+            "Đã chạm giới hạn dịch vụ. Vui lòng thử lại sau, tránh gửi liên tục."
+        FirebaseFirestoreException.Code.DEADLINE_EXCEEDED ->
+            "Yêu cầu quá hạn. Hãy kiểm tra lại kết quả trước khi gửi lại."
         FirebaseFirestoreException.Code.UNAVAILABLE -> "Đang ngoại tuyến hoặc máy chủ không phản hồi. Kết nối lại và thử lại."
         FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Yêu cầu bị từ chối. Kiểm tra xác minh email, quyền truy cập và giới hạn tần suất."
         else -> "Chưa hoàn tất yêu cầu. Hãy kiểm tra kết nối và thử lại."

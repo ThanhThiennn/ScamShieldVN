@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, query, where, serverTimestamp, writeBatch } from "firebase/firestore";
+import { collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, query, limit, where, serverTimestamp, writeBatch } from "firebase/firestore";
 import { db } from "./support.js";
 
 const a = "sampleAlice", b = "sampleBob", c = "sampleEve";
@@ -34,7 +34,7 @@ test("only recipient accepts, pending grants no alerts, no reverse pair", async 
   await assertFails(updateDoc(link(b),{state:"active",members:[a,c]}));
   await assertFails(send(a));
   await assertFails(getDocs(collection(db(c),"links")));
-  await assertSucceeds(getDocs(query(collection(db(b),"links"),where("members","array-contains",b))));
+  await assertSucceeds(getDocs(query(collection(db(b),"links"),where("members","array-contains",b),limit(25))));
   await assertSucceeds(updateDoc(link(b),{state:"active"}));
 });
 test("alert limited to active pair, no payload, no forged sender or spam", async () => {
@@ -73,8 +73,18 @@ test("no fabricated stamp, extra fields, cross user query or delete", async () =
   await assertFails(setDoc(doc(from,"inbox",b,"limits",a),{at:serverTimestamp(),event:"A".repeat(20)}));
   await assertFails(getDocs(collection(from,"inbox",b,"alerts")));
   const receiver = db(b);
-  const events = await getDocs(collection(receiver,"inbox",b,"alerts"));
+  const events = await getDocs(query(collection(receiver,"inbox",b,"alerts"),limit(20)));
   assert.equal(events.size,1);
   await assertFails(deleteDoc(events.docs[0].ref));
   await assertFails(updateDoc(events.docs[0].ref,{text:"synthetic"}));
+});
+test("family queries must be bounded even for the owner", async () => {
+  const alerts = collection(db(b),"inbox",b,"alerts");
+  const links = query(collection(db(b),"links"),where("members","array-contains",b));
+  await assertFails(getDocs(alerts));
+  await assertFails(getDocs(query(alerts,limit(21))));
+  await assertFails(getDocs(query(collection(db(c),"inbox",b,"alerts"),limit(20))));
+  await assertFails(getDocs(links));
+  await assertFails(getDocs(query(links,limit(26))));
+  await assertSucceeds(getDocs(query(links,limit(25))));
 });

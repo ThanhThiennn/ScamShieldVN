@@ -16,3 +16,4 @@ before(async () => {
 after(async () => env?.cleanup());
 export const db = (user, verified = true) => (user ?
   env.authenticatedContext(user, {email_verified: verified, email: user + "@example.test"}) : env.unauthenticatedContext()).firestore();
+export const seedLocal = callback => env.withSecurityRulesDisabled(ctx => callback(ctx.firestore()));

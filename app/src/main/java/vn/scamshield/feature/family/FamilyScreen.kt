@@ -19,13 +19,14 @@ private val date = DateTimeFormatter.ofPattern("HH:mm · dd/MM/yyyy")
 
 @Composable
 fun FamilyScreen(vm: FamilyViewModel) {
-    val links by vm.links.collectAsStateWithLifecycle()
     val alerts by vm.alerts.collectAsStateWithLifecycle()
     var code by remember { mutableStateOf("") }
     var question by remember { mutableStateOf("") }
     var action by remember { mutableStateOf<(() -> Unit)?>(null) }
     var manage by remember { mutableStateOf(false) }
     var unreadOnly by remember { mutableStateOf(false) }
+    val cursor by vm.cursor.collectAsStateWithLifecycle()
+    val links = if (manage) vm.links.collectAsStateWithLifecycle().value else FeedState<FamilyLink>(loading = false)
     val online = !links.loading && !links.offline && links.error == null && !vm.busy
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
@@ -39,11 +40,10 @@ fun FamilyScreen(vm: FamilyViewModel) {
             }
             if (vm.notice.isNotEmpty()) Text(vm.notice, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             OutlinedButton({ manage = !manage }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                val pending = links.rows.count { FamilyPolicy.mayAccept(it) }
-                Text(if (manage) "Xem cảnh báo" else "Quản lý người thân · $pending lời mời")
+                Text(if (manage) "Xem cảnh báo" else "Quản lý người thân")
             }
             if (!manage) Text("Cảnh báo gần đây", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            if (!manage) Text("Tối đa 50 lượt gần nhất. Hãy gọi trực tiếp cho người thân để kiểm tra.")
+            if (!manage) Text("Tối đa 20 lượt gần nhất. Hãy gọi trực tiếp cho người thân để kiểm tra.")
             if (!manage) FilterChip(unreadOnly, { unreadOnly = !unreadOnly },
                 label = { Text("Chỉ chưa đọc · " + alerts.rows.count { !it.read }) })
         }
@@ -66,6 +66,7 @@ fun FamilyScreen(vm: FamilyViewModel) {
         } else {
             item {
                 if (vn.scamshield.BuildConfig.PUSH_ENABLED) FamilyPushSettings(vm.uid)
+                else LocalAlertSettings(vm)
                 Text("Liên kết người thân", style = MaterialTheme.typography.titleLarge)
                 Hint(consent)
                 Text("Chỉ trao đổi mã riêng với người thân và đối chiếu qua kênh khác trước khi đồng ý. Nhấn giữ để sao chép mã của bạn.")
@@ -79,7 +80,8 @@ fun FamilyScreen(vm: FamilyViewModel) {
                 }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = online && code.isNotBlank()) {
                     Text("Mời liên kết")
                 }
-                if (links.rows.isEmpty() && online) Text("Chưa có liên kết hay lời mời.")
+                if (cursor != null) TextButton({ vm.page(null) }) { Text("Về trang đầu") }
+                if (links.rows.isEmpty() && online) Text(if (cursor == null) "Chưa có liên kết hay lời mời." else "Đã hết danh sách.")
             }
             items(links.rows.sortedBy { it.active }, key = { it.id }) { link ->
                 ShieldCard {
@@ -105,6 +107,9 @@ fun FamilyScreen(vm: FamilyViewModel) {
                         action = { vm.respond(link, false) }
                     }, enabled = online) { Text(label) }
                 }
+            }
+            if (links.rows.size == 25 && online) item {
+                TextButton({ vm.page(links.rows.last().id) }) { Text("Xem trang tiếp theo") }
             }
         }
     }
