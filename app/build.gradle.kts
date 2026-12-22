@@ -5,20 +5,63 @@ plugins {
     id("com.google.gms.google-services") version "4.4.4" apply false
 }
 
-if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+// Cloud access is explicit, even on machines with a downloaded configuration.
+val legacyEmulator = providers.gradleProperty("useFirebaseEmulators").orNull == "true"
+val mode = providers.gradleProperty("firebaseMode").orNull ?: if (legacyEmulator) "demo" else "guest"
+require(mode in setOf("guest", "demo", "cloud") && (!legacyEmulator || mode == "demo"))
+val localFirebase = mode == "demo"
+val cloud = mode == "cloud"
+val onlineFeatures = localFirebase || (cloud && providers.gradleProperty("firestoreReady").orNull == "true")
+val push = cloud && onlineFeatures && providers.gradleProperty("enableFamilyPush").orNull == "true"
+if (cloud) {
+    val config = file("google-services.json")
+    require(config.isFile && fileTree("src").matching { include("**/google-services.json") }.isEmpty) {
+        "Cloud requires only app/google-services.json"
+    }
+    val json = groovy.json.JsonSlurper().parse(config) as Map<*, *>
+    require((json["project_info"] as Map<*, *>)["project_id"] == "scamshieldvn-mmb")
+    require((json["client"] as List<*>).any {
+        val info = (it as Map<*, *>)["client_info"] as Map<*, *>
+        (info["android_client_info"] as? Map<*, *>)?.get("package_name") == "vn.scamshield"
+    }) { "Firebase Android client mismatch" }
+    apply(plugin = "com.google.gms.google-services")
+}
 
 android {
     namespace = "vn.scamshield"
     compileSdk = 37
     defaultConfig {
-        applicationId = "vn.scamshield"
+        applicationId = when (mode) {
+            "demo" -> "vn.scamshield.demo"
+            "guest" -> "vn.scamshield.guest"
+            else -> "vn.scamshield"
+        }
+        buildConfigField("boolean", "FIRESTORE_ENABLED", onlineFeatures.toString())
+        buildConfigField("boolean", "PUSH_ENABLED", push.toString())
+        manifestPlaceholders["familyPush"] = push.toString()
+        manifestPlaceholders["appLabel"] = when (mode) {
+            "demo" -> "ScamShield VN Demo"
+            "guest" -> "ScamShield VN Khách"
+            else -> "ScamShield VN"
+        }
         minSdk = 26
         targetSdk = 37
         versionCode = 2
         versionName = "0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    buildFeatures { compose = true }
+    if (localFirebase) sourceSets.getByName("debug") {
+        manifest.srcFile("src/localFirebase/AndroidManifest.xml")
+        res.directories.add(file("src/localFirebase/res").absolutePath)
+    }
+    sourceSets.getByName("androidTest").assets.directories.add(rootProject.file("test-fixtures").absolutePath)
+    buildFeatures { compose = true; buildConfig = true }
+    buildTypes {
+        debug {
+            buildConfigField("boolean", "LOCAL_FIREBASE", localFirebase.toString())
+        }
+        release { buildConfigField("boolean", "LOCAL_FIREBASE", "false") }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -27,12 +70,16 @@ android {
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { if (localFirebase) it.enable = false }
+}
+
 dependencies {
-    val room = "2.8.4"
-    implementation("androidx.room:room-runtime:$room")
-    ksp("androidx.room:room-compiler:$room")
-    androidTestImplementation("androidx.test:runner:1.7.0")
-    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    implementation(libs.exif)
+    implementation(libs.room)
+    ksp(libs.roomCompiler)
+    androidTestImplementation(libs.testRunner)
+    androidTestImplementation(libs.testExt)
     implementation(platform(libs.compose.bom))
     implementation(libs.material3)
     implementation(libs.icons)
@@ -40,15 +87,18 @@ dependencies {
     implementation(libs.navigation)
     implementation(libs.viewmodel)
     implementation(libs.preview)
-    val camera = "1.5.1"
-    implementation("androidx.camera:camera-camera2:$camera")
-    implementation("androidx.camera:camera-lifecycle:$camera")
-    implementation("androidx.camera:camera-view:$camera")
-    implementation("com.google.mlkit:barcode-scanning:17.3.0")
-    implementation("com.google.mlkit:text-recognition:16.0.1")
-    implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+    implementation(libs.cameraBackend)
+    implementation(libs.cameraLife)
+    implementation(libs.cameraPreview)
+    implementation(libs.barcode)
+    implementation(libs.ocr)
+    implementation(platform(libs.firebaseBom))
+    implementation(libs.lifecycleRuntime)
+    implementation(libs.messaging)
+    implementation(libs.functions)
+    implementation(libs.auth)
+    implementation(libs.firestore)
+    implementation(libs.tasks)
     debugImplementation(libs.tooling)
     testImplementation(libs.junit)
 }
