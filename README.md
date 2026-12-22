@@ -6,15 +6,17 @@
 
 - Chế độ khách dùng phân tích, QR, lịch sử Room và đối chiếu biên lai cục bộ. Ảnh, tên, thời gian và mã giao dịch không gửi lên Firestore. Lịch sử khách trên cùng bản cài dùng chung, gồm hai số tiền nếu có.
 - Sau khi xác minh email, người dùng có thể tra cứu và báo cáo qua Firestore, liên kết gia đình và nhận cảnh báo chung trong ứng dụng. Xem hướng dẫn chạy Local Emulator Suite trước khi thử. Code FCM được chuẩn bị riêng, mặc định tắt và chưa kiểm thử gửi nhận thật.
-- Bản mặc định là Khách (vn.scamshield.guest). Dùng `-PfirebaseMode=demo` với Local Emulator Suite hoặc `-PfirebaseMode=cloud` cho vn.scamshield khi có JSON đúng dự án. Cloud đang bật cấu hình Auth, khóa Firestore cho đến khi Rules được duyệt và phát hành. Cờ FCM bị khóa trong bản Spark.
+- Bản mặc định là Khách (vn.scamshield.guest). Dùng `-PfirebaseMode=demo` với Local Emulator Suite hoặc `-PfirebaseMode=cloud` cho vn.scamshield khi có JSON đúng dự án. Cloud dùng Auth và Firestore với Rules đã phát hành, có thể tắt riêng Firestore bằng -PfirestoreReady=false. Cờ FCM bị khóa trong bản Spark.
 
 ## Bản bàn giao Spark
 
-Ngân sách 0 đồng. Firestore (default) tại asia-southeast1 đã có, Rules cloud đang từ chối mọi truy cập phía client. Dùng APK Demo cùng Auth và Firestore Emulator cho báo cáo, thống kê, lịch sử phiếu riêng và liên kết có đồng thuận. APK Khách dùng được ngoại tuyến. Không thử báo cáo trên dữ liệu thật.
+Rules đã phát hành riêng cho (default) ngày 22/12/2026. Kiểm thử Android với Firebase thật đã xác nhận đăng ký, đăng nhập, tra cứu, liên kết hai chiều, HIGH, đánh dấu đã đọc, hủy liên kết và đăng xuất với hai danh tính thử tạm thời. Trạng thái email xác minh do quản trị viên thiết lập cho tài khoản tổng hợp. Không thử gửi email thật. Gửi phiếu, phân trang nhiều phiếu và chống trùng báo cáo chạy trên Emulator để tránh ảnh hưởng số liệu công khai.
+
+Ngân sách 0 đồng. Firestore (default) tại asia-southeast1 đã có, Rules cloud đã phát hành với quyền theo từng hồ sơ. Dùng APK Demo cùng Auth và Firestore Emulator cho báo cáo, thống kê, lịch sử phiếu riêng và liên kết có đồng thuận. APK Khách dùng được ngoại tuyến. Không thử báo cáo trên dữ liệu thật.
 
 Hộp thư trong ứng dụng nhận sự kiện HIGH qua Firestore. Có thể bật thông báo Android cục bộ ở Quản lý người thân khi app đang mở. Khi đã đóng app, xem hộp thư ở lần mở tiếp theo. Source backend FCM chỉ dùng minh họa và kiểm thử cục bộ. Không có push nền đã triển khai.
 
-[Kiến trúc](docs/ARCHITECTURE.md) · [Spark và hạn mức](docs/FREE_TIER_LIMITATIONS.md) · [Diff Rules chờ duyệt](docs/FIRESTORE_RULES_DIFF.md) · [APK và ký bản phát hành](docs/RELEASE_GUIDE.md).
+[Kiến trúc](docs/ARCHITECTURE.md) · [Spark và hạn mức](docs/FREE_TIER_LIMITATIONS.md) · [Diff Rules đã phát hành](docs/FIRESTORE_RULES_DIFF.md) · [APK và ký bản phát hành](docs/RELEASE_GUIDE.md).
 
 ## Hướng dẫn thực hành Compose
 

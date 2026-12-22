@@ -17,3 +17,11 @@ Một module app. Kotlin, Compose Material 3, Navigation và MVVM. Các đườn
 ## Ranh giới kiểm thử
 
 Unit test kiểm tra quy tắc, parser, cache và chính sách sự kiện. Android instrumentation dùng SDK thật với dịch vụ giả lập, camera vật lý cần kiểm tra riêng. Rules chạy trên Local Emulator Suite, backend dùng Admin SDK hướng vào emulator cùng hàm gửi thay thế. [Kết quả](TEST_REPORT.md) và [việc phối hợp với Sơn](INTEGRATION_GUIDE.md).
+
+## Hợp đồng giữa các module
+
+Thiên phụ trách OCR, Room, cộng đồng, bảo vệ gia đình, Firebase, QA và phát hành. Sơn phụ trách nguồn phân tích và các module AI. Luồng văn bản có bước duyệt. QrScreen chuyển văn bản đã kiểm tra sang ScanViewModel.prepareDraft, từ chối trống, URL không hợp lệ hoặc quá giới hạn. Chỉ khi người dùng chọn Phân tích mới tạo ScanResult. Khi thêm Share Intent, Sơn có thể dùng lại prepareDraft với fromQr=false và chuyển ảnh đã xác nhận quyền content:// sang BillOcrViewModel.read. Chưa đăng ký ACTION_SEND.
+
+Kết quả duy nhất đến từ RuleEngine. Quyết định và điểm trong ScanResult được dùng cho Room và giao diện, HIGH kích hoạt luồng cảnh báo. Hợp đồng ExplanationProvider chỉ nhận mức rủi ro, điểm và mã quy tắc qua explanationInput(), trả văn bản. Bill, kết quả thiếu điểm và UNKNOWN bị loại. Chưa có lệnh gọi Gemini. Cộng đồng là kênh tra cứu theo yêu cầu với CommunityRepository.lookup, không tự gửi URL vừa quét hoặc cộng điểm lần thứ hai.
+
+Guest không khởi tạo app Firebase mặc định, Demo dùng project demo-scamshield-vn, Cloud dùng JSON đã kiểm tra và Rules đã phát hành ngày 22/12/2026. Mặc định chạy Khách nếu không chỉ rõ chế độ.

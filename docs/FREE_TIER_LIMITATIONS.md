@@ -10,7 +10,7 @@ Theo [bảng giá Firestore](https://firebase.google.com/docs/firestore/pricing)
 |---|---|
 | Mở màn cộng đồng | Không tự đọc báo cáo và thống kê |
 | Tra cứu | Một get theo khóa khi nhấn, đợi 350 ms, giữ một kết quả theo mã băm trong RAM tối đa 10 giây của màn hiện tại |
-| Báo cáo | Giao dịch đọc phiếu rồi ghi phiếu, hạn mức, đếm mục tiêu và đếm loại. Giới hạn 60 giây ở giao diện và Rules. Không tự tải lại 6 bộ đếm |
+| Báo cáo | Giao dịch đọc phiếu rồi ghi phiếu, hạn mức, đếm mục tiêu và đếm loại. Giới hạn 60 giây ở giao diện và Rules. Nhớ tối đa 20 mã băm đã báo trong phiên màn hình để tránh truy vấn lặp. Không tự tải lại 6 bộ đếm |
 | Thống kê | Sáu get khi người dùng yêu cầu. Chờ 30 giây sau thành công, 5 giây sau lỗi. Cho phép làm mới sau khi gửi |
 | Lịch sử báo cáo cá nhân | Tối đa 10 mục/trang. Dùng con trỏ thời gian và ID tài liệu, không offset, không công khai người báo |
 | Hộp thư | Một listener dùng chung cho hồ sơ đã xác minh khi có màn hình hoạt động, 20 cảnh báo gần nhất. Số chưa đọc chỉ tính trong cửa sổ này |
@@ -22,6 +22,6 @@ Theo [bảng giá Firestore](https://firebase.google.com/docs/firestore/pricing)
 
 ## Ba cách thông báo
 
-1. Hộp thư Firestore lưu sự kiện HIGH tối thiểu, hiển thị trong app. Demo dùng Auth và Firestore Emulator. Cloud đang bị khóa bởi Rules.
+1. Hộp thư Firestore lưu sự kiện HIGH tối thiểu, hiển thị trong app. Demo dùng Auth và Firestore Emulator. Cloud sử dụng Rules phát hành ngày 22/12/2026.
 2. Thông báo Android cục bộ là tùy chọn theo phiên trong Quản lý người thân. Cần ứng dụng đang mở, quyền thông báo, dữ liệu mới từ server và liên kết còn hiệu lực. Không phát bù cho dữ liệu cũ hoặc snapshot đầu tiên. Không bảo đảm hiện khi mất mạng, sau xoay hoặc khi Android chặn. Người dùng vẫn xem hộp thư.
 3. FCM có source Android và backend để học kiến trúc. Client bị khóa trong bản Spark. [Triển khai Firebase Functions cần Blaze](https://firebase.google.com/docs/functions/get-started), nằm ngoài ngân sách. Không chạy backend thật, không gửi push nền, không có server key trong APK. Test gateway dùng hàm thay thế trong test cục bộ.

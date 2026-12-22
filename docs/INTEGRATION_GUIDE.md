@@ -14,10 +14,10 @@ Tham chiếu tài liệu DOCX đặt cục bộ trong docs, không đưa file g�
 | QR | Có CameraX, ML Kit và test ảnh QR | Sơn, feature/qr/QrScreen.kt. Chưa thử camera máy thật |
 | Bill | Có OCR và đối chiếu ngoại tuyến | Thiên, feature/bill và data/ocr. Không gửi ảnh sang AI |
 | Room | Có lịch sử, migration và lọc chủ sở hữu | data/local và feature/history. Thử nâng cấp trên máy thật |
-| Cộng đồng | Đã triển khai, cloud đang khóa | Thiên, feature/community, data/remote/FirestoreCommunity.kt, firestore.rules |
-| Gia đình | Có mời, đồng ý, hủy, cảnh báo và hộp thư | Thiên, feature/family và data/remote/FirestoreFamily.kt. Kiểm thử emulator, chưa thử cloud |
-| Share Intent | Chưa thấy ACTION_SEND trong manifest | Sơn, app/src/main/AndroidManifest.xml và MainActivity.kt. Tách text/plain và image, kiểm tra URI và quyền trước khi chuyển màn |
-| Gemini | Chưa thấy tích hợp trong source hiện có | Sơn, feature/scan/ScanScreens.kt. Bảo vệ nội dung, không nhúng secret, chỉ cân nhắc khi phù hợp ngân sách |
+| Cộng đồng | Đã triển khai, đã phát hành Rules | Thiên, feature/community, data/remote/FirestoreCommunity.kt, firestore.rules |
+| Gia đình | Có mời, đồng ý, hủy, cảnh báo và hộp thư | Thiên, feature/family và data/remote/FirestoreFamily.kt. Đã thử liên kết, HIGH, đánh dấu đã đọc và hủy trên Emulator và cloud |
+| Share Intent | Chưa thấy ACTION_SEND trong manifest, đã có prepareDraft và BillOcrViewModel.read | Sơn, app/src/main/AndroidManifest.xml và MainActivity.kt. Tách text/plain và image, kiểm tra URI và quyền trước khi chuyển màn |
+| Gemini | Mới có hợp đồng ExplanationProvider, chưa có triển khai Gemini | Sơn, feature/scan/ScanScreens.kt. Bảo vệ nội dung, không nhúng secret, chỉ cân nhắc khi phù hợp ngân sách |
 | Luyện phản xạ | Thiếu màn hình và route | Sơn, core/navigation/Screen.kt, ScamShieldApp.kt và feature/home/HomeScreen.kt. Có thể dùng kịch bản soạn sẵn ngoại tuyến |
 | Safe Browsing | Chưa thấy SDK hay yêu cầu mạng tương ứng | Sơn, cân nhắc lớp riêng cho URL, không gửi URL riêng tư khi chưa được phép |
 | LiteRT/TFLite | Chưa thấy model hoặc pipeline suy luận | Sơn, cần bộ dữ liệu đánh giá trước khi kết hợp điểm |
@@ -36,8 +36,15 @@ Tham chiếu tài liệu DOCX đặt cục bộ trong docs, không đưa file g�
 
 - Đọc ảnh trên thiết bị, kiểm soát bộ nhớ, cho sửa kết quả và lưu lịch sử theo hồ sơ.
 - Báo cáo theo giao dịch, lịch sử riêng có phân trang, quản lý liên kết đồng thuận, nhận cảnh báo trong ứng dụng và tùy chọn thông báo cục bộ.
-- Tách bản khách, demo và cloud. Giữ push ở mức mã tham khảo. Không thay đổi billing, không phát hành Rules trong PR.
-- Nhờ Sơn review luồng HIGH, navigation, cờ Gradle, dữ liệu cá nhân và [diff Rules](FIRESTORE_RULES_DIFF.md). Chưa được xác minh trên cloud thật hay máy vật lý. Kiểm tra [báo cáo](TEST_REPORT.md) và [kịch bản](DEMO_GUIDE.md).
+- Tách bản khách, demo và cloud. Giữ push ở mức mã tham khảo. Không thay đổi billing. Đã phát hành Rules riêng sau khi được phép, không deploy tự động khi merge.
+- Nhờ Sơn review luồng HIGH, navigation, cờ Gradle, dữ liệu cá nhân và [diff Rules](FIRESTORE_RULES_DIFF.md). Phạm vi thử cloud được ghi trong TEST_REPORT.md, chưa thử máy vật lý. Kiểm tra [báo cáo](TEST_REPORT.md) và [kịch bản](DEMO_GUIDE.md).
+
+## Hợp đồng để ghép tính năng mới
+
+- Text và QR → ScanViewModel.prepareDraft rồi chờ thao tác Phân tích. Hình ảnh từ nguồn ngoài cần kiểm tra MIME, URI content và quyền tạm thời trước khi chuyển tới BillOcrViewModel.read. Chưa thêm intent-filter của Sơn.
+- ScanResult từ RuleEngine là nguồn điểm duy nhất của SMS, URL và QR. Không sửa mốc 35 và 70. Room lưu kết quả theo chủ sở hữu. HIGH chỉ phát ra từ lượt phân tích mới, không phát từ bill hoặc mở lịch sử.
+- CommunityRepository.lookup gọi theo yêu cầu, hiển thị tín hiệu tách biệt. Không đồng bộ hàng loạt nội dung người dùng hay tự thay đổi điểm. ExplanationProvider trả văn bản cho ExplanationInput từ ScanResult, không giao cho AI quyền xác định điểm hoặc nhận ảnh. Chưa nối UI Gemini.
+- AuthViewModel theo dõi thay đổi hồ sơ qua một collector, dọn thông báo khi đổi tài khoản và sau đăng xuất. Không tạo thêm FirebaseApp mặc định trong luồng mới. Đóng màn hình cũ khi chuyển hồ sơ.
 
 ## Nhóm commit
 
@@ -46,9 +53,11 @@ Tham chiếu tài liệu DOCX đặt cục bộ trong docs, không đưa file g�
 - 8b51a1e — mã backend push tham khảo và kiểm thử.
 - eaca165 — kiểm thử Android, JVM, Rules và QR.
 - 4db83f4 — tối ưu truy vấn, phân quyền phiếu, giới hạn tần suất, thông báo cục bộ và kiểm thử hồi quy.
+- c297153 — kiểm thử thêm cho Rules đã phát hành.
+- 47294f8 — bật Firestore cloud sau triển khai, kiểm thử tài khoản tạm, bổ sung hợp đồng dùng chung, dọn thông báo khi đăng xuất.
 - Tài liệu — hướng dẫn tích hợp, release và demo. Lấy mã commit hiện tại qua git log --oneline e32d948..HEAD.
 
-## Danh sách 76 tệp của nhánh so với e32d948
+## Danh sách 78 tệp của nhánh so với e32d948
 
 Không có JSON cấu hình thật, file DOCX, khóa ký, log hoặc APK trong danh sách. Tệp docs/FIRESTORE_RULES_DIFF.md chứa diff của quy tắc deny-all đã xác minh, không chứa thông tin đăng nhập.
 
@@ -58,8 +67,10 @@ README.md
 app/build.gradle.kts
 app/src/androidTest/java/vn/scamshield/FixtureRegressionTest.kt
 app/src/androidTest/java/vn/scamshield/LocalFirebaseTest.kt
+app/src/androidTest/java/vn/scamshield/NotificationChecks.kt
 app/src/androidTest/java/vn/scamshield/data/local/BillOcrTest.kt
 app/src/androidTest/java/vn/scamshield/data/local/RoomHistoryTest.kt
+app/src/cloudQa/java/vn/scamshield/CloudPairTest.kt
 app/src/localFirebase/AndroidManifest.xml
 app/src/localFirebase/res/xml/local_firebase_network.xml
 app/src/main/AndroidManifest.xml

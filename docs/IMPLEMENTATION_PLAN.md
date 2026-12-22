@@ -6,7 +6,7 @@ Nhánh feat/thien-bill-community-family, gốc e32d948. Đối chiếu đề xu�
 2. Cộng đồng chỉ cho email xác minh. Chuẩn hóa và băm mục tiêu trước khi tra cứu. Giao dịch Firestore ghi báo cáo duy nhất, giới hạn tần suất và cập nhật bộ đếm có Rules kiểm chứng. Kiểm thử riêng bằng project demo.
 3. Liên kết gia đình hai chiều qua lời mời đích danh, xác nhận, từ chối, thu hồi và cảnh báo trong ứng dụng khi quét HIGH. Chỉ truyền sự kiện chung. FCM ban đầu nằm ngoài phạm vi, giữ backend làm tài liệu tham khảo, khóa cờ push trên Spark.
 
-Mỗi mốc chạy assembleDebug, testDebugUnitTest, lintDebug, kiểm tra lại sai lệch và ghi kết quả. Không triển khai cloud, không thay đổi dự án của Sơn.
+Mỗi mốc chạy assembleDebug, testDebugUnitTest, lintDebug, kiểm tra lại sai lệch và ghi kết quả. Đã triển khai riêng Firestore Rules theo phê duyệt ngày 22/12/2026, không thay đổi hạ tầng khác.
 
 ## Hợp đồng dữ liệu cộng đồng
 
@@ -22,7 +22,7 @@ Mỗi người chỉ chia sẻ mã UID qua kênh tin cậy. Không tìm kiếm q
 - `links/{from}~{to}` chứa members theo thứ tự gửi và nhận, state, at. Bên gửi xác nhận khi mời. Chỉ bên nhận chuyển pending sang active. Hai phía đều có thể xóa. Chặn cặp ngược, mời chính mình, thay thành viên hoặc tự kích hoạt.
 - Luồng chỉ phát sự kiện Unit khi có phân tích mới mức HIGH ngoài BILL. Thông báo tự động trong app chỉ cho liên kết active. Không phát khi đọc lại lịch sử, không chia sẻ nội dung, điểm chi tiết, số tiền, email hoặc vị trí.
 - `inbox/{recipient}/alerts/{event}` chỉ có sender, link, at, read. Rules kiểm tra quan hệ sau giao dịch và chỉ người nhận đọc hoặc chuyển sang đã đọc. `inbox/{recipient}/limits/{sender}` giới hạn mỗi cặp theo chiều gửi trong 60 giây. Cảnh báo cũ vẫn còn sau hủy. Cảnh báo trong app hoạt động độc lập với dịch vụ push. App chỉ nhận cập nhật khi đang kết nối, không gửi bù khi mất mạng.
-- Query dùng array-contains trên members và orderBy at cho 20 cảnh báo gần nhất. Dự kiến dùng index đơn mặc định. Chưa thử trên cloud. Số chưa đọc chỉ tính trong 20 mục này. Chưa có tác vụ xóa theo thời hạn hay chống lạm dụng bằng nhiều tài khoản. Rules không thể xác minh trên server thiết bị có thật sự quét dữ liệu HIGH. Đối tượng có liên kết có thể gửi tín hiệu chung trong giới hạn.
+- Query dùng array-contains trên members và orderBy at cho 20 cảnh báo gần nhất. Dự kiến dùng index đơn mặc định. Tra cứu theo khóa, trang phiếu rỗng, links và inbox được gọi trong bài test cloud. Chưa thử trang sau trên cloud. Số chưa đọc chỉ tính trong 20 mục này. Chưa có tác vụ xóa theo thời hạn hay chống lạm dụng bằng nhiều tài khoản. Rules không thể xác minh trên server thiết bị có thật sự quét dữ liệu HIGH. Đối tượng có liên kết có thể gửi tín hiệu chung trong giới hạn.
 - Tài liệu tham chiếu gồm [Firestore Rules và getAfter](https://firebase.google.com/docs/firestore/security/rules-conditions), [giao dịch và hành vi ngoại tuyến](https://firebase.google.com/docs/firestore/manage-data/transactions), [Auth Emulator](https://firebase.google.com/docs/emulator-suite/connect_auth), [Firestore Emulator](https://firebase.google.com/docs/emulator-suite/connect_firestore), [ML Kit Text Recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) và [giảm mẫu bitmap Android](https://developer.android.com/topic/performance/graphics/load-bitmap).
 
 ## Quyết định sau QA
@@ -41,6 +41,10 @@ Không có thay đổi schema Room. Không dùng destructive migration. Còn r�
 
 ## Bổ sung Spark
 
-Các quyết định này áp dụng cho bản bàn giao hiện tại. Tra cứu theo yêu cầu, hạn chế nhấn lặp và cache ngắn theo mã băm. Lịch sử báo cáo riêng của người gửi có 10 mục/trang. Phiếu mới chuyển từ đường dẫn thử nghiệm targets/{key}/votes/{uid} sang reportLimits/{uid}/votes/{key}. Cloud đang khóa và chưa thấy collection. Không tự chuyển dữ liệu demo cũ. Chạy phiên emulator trống. Không mở quyền đọc đường dẫn cũ. Không tăng số lần ghi. Chỉ đọc thống kê khi người dùng chọn.
+Các quyết định này áp dụng cho bản bàn giao hiện tại. Tra cứu theo yêu cầu, hạn chế nhấn lặp và cache ngắn theo mã băm. Lịch sử báo cáo riêng của người gửi có 10 mục/trang. Phiếu mới chuyển từ đường dẫn thử nghiệm targets/{key}/votes/{uid} sang reportLimits/{uid}/votes/{key}. Khi đối chiếu trước phát hành chưa thấy collection cấp gốc. Rules cloud đã được triển khai. Không tự chuyển dữ liệu demo cũ. Chạy phiên emulator trống. Không mở quyền đọc đường dẫn cũ. Không tăng số lần ghi. Chỉ đọc thống kê khi người dùng chọn.
 
-Quản lý người thân theo trang 25 mục. Quét HIGH đọc đủ trang trong thời hạn chờ trước khi gửi. Hộp thư 20 mục gần nhất. Luồng StateFlow dùng chung cho giao diện và thông báo trong phiên, ngừng khi mất subscriber. FCM không thuộc bản chạy. Không deploy hoặc thay đổi billing. Xem [hạn mức](FREE_TIER_LIMITATIONS.md).
+Quản lý người thân theo trang 25 mục. Quét HIGH đọc đủ trang trong thời hạn chờ trước khi gửi. Hộp thư 20 mục gần nhất. Luồng StateFlow dùng chung cho giao diện và thông báo trong phiên, ngừng khi mất subscriber. FCM không thuộc bản chạy. Không triển khai Functions hoặc thay đổi billing. Xem [hạn mức](FREE_TIER_LIMITATIONS.md).
+
+## Bản Cloud sau phê duyệt
+
+Đã phát hành Rules của commit b505c74 với cập nhật quyền và giới hạn truy vấn ở 4db83f4. Nội dung cuối đối chiếu theo SHA-256 trong FIREBASE_SETUP.md. Không có thay đổi Rules khi bổ sung kiểm thử tranh chấp. Cấu hình Cloud mở Firestore, Guest và Demo giữ đường dữ liệu cũ. Tách bài kiểm thử ghi cloud sang source app/src/cloudQa chỉ dùng khi bật cờ riêng, trên thiết bị thử sạch với hai tài khoản tạm. Không tạo phiếu hợp lệ tác động bộ đếm chung. Ghi báo cáo đầy đủ chạy qua Emulator Suite. Giữ FCM khóa theo ngân sách.

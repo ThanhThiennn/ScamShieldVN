@@ -1,8 +1,54 @@
-# Kiểm thử bản Spark ngày 22/12/2026
+# Kiểm thử sau khi mở Firestore cloud
+
+Ngày 22/12/2026. Kiểm tra trên Windows với AGP 9.4.1, Gradle 9.6.0, compileSdk và targetSdk 37, minSdk 26. Môi trường Android là AVD Medium Phone API 36 tạm, không dùng tài khoản có sẵn. Các con số dưới đây là kết quả lần chạy riêng, không cộng dồn bản build hoặc các lần thử lại.
+
+## Bản bàn giao
+
+| Phạm vi | Kết quả |
+|---|---|
+| Guest Debug | assembleDebug, assembleDebugAndroidTest, 39/39 testDebugUnitTest, lintDebug 0 lỗi và 16 cảnh báo |
+| Demo Debug | assembleDebug, assembleDebugAndroidTest, 39/39 testDebugUnitTest, lintDebug 0 lỗi và 16 cảnh báo |
+| Cloud | assembleDebug và assembleRelease qua. 39/39 testDebugUnitTest. lintDebug và lintRelease mỗi bản 0 lỗi và 16 cảnh báo. Release chưa ký |
+| Firestore Rules | 18/18 nhóm trên Local Emulator Suite trước deploy, gồm thêm hai báo cáo đồng thời, bộ đếm sai, truy vấn gia đình không đăng nhập và hủy liên kết cùng giao dịch với gửi cảnh báo |
+| Backend | 3/3 với Firestore Emulator và hàm gửi thay thế. Không dùng FCM thật hoặc deploy Functions |
+| Android Demo | 17/17 trong 73,569 giây trên API 36 với 6 LocalFirebaseTest, 2 QR, 5 OCR và 4 Room. Kiểm tra riêng quyền thông báo bị từ chối 1/1, sau đó cấp quyền rồi chạy đủ bộ |
+| Android Guest | 9/9 OCR và Room trong 11,68 giây, xác minh Active default network none cả trước và sau rồi khôi phục mạng |
+| Android Cloud | 1/1 CloudPairTest trên SDK Android với Firebase thật sau sửa đăng xuất. Kiểm thử giới hạn trong cặp tạm và tra cứu tổng hợp, không tạo phiếu công khai |
+
+Task đã kiểm tra với :app:tasks --all. Mỗi chế độ chạy qua -PfirebaseMode tương ứng và cache Gradle offline. Bài riêng cloud nằm ngoài source test mặc định. Cần -PcloudQa=true để tạo APK kiểm thử riêng và mã phiên mới để chạy đúng lớp. Lần cấu hình đầu dùng thư mục Java, Kotlin tích hợp của AGP không biên dịch CloudPairTest. Đã đổi sang thư mục Kotlin và kiểm tra DEX. Kiểm tra aapt và apksigner, cờ build, checksum của các APK tại [RELEASE_GUIDE.md](RELEASE_GUIDE.md).
+
+JVM gồm 3 BillAmounts, 9 BillParser, 5 CommunityTarget, 4 FamilyPolicy, 2 PushPolicy, 5 RuleEngine, 6 SparkTest và 5 UrlRules. Hai bài mới bao phủ giới hạn giữ các khóa đã báo, điểm biên 0/34/35/69/70/100, dữ liệu đầu vào giải thích và chặn bill. Không có đánh giá độ chính xác ML. Còn 13 GradleDependency, 2 NewerVersionAvailable, 1 AndroidGradlePluginVersion. Không tắt detector hay đổi toolchain.
+
+ADB và UI Automator trên bản khách cuối mở hai màn phân tích, chọn mẫu và kiểm tra kết quả 80/100 cho tin nhắn và 30/100 cho URL. Đã thấy nút chọn ảnh bill. Action mở Family khi chưa đăng nhập dẫn đến yêu cầu xác minh. Lượt này không lặp lại toàn bộ thao tác Photo Picker, xem kết quả bản trước phía dưới.
+
+## Bằng chứng cloud và phạm vi cách ly
+
+- Chỉ phát hành Rules cho (default) tại asia-southeast1 trên scamshieldvn-mmb sau khi so khớp bản trước và diff. Tải lại và kiểm tra từng byte. Xem [sao lưu và rollback](FIREBASE_SETUP.md).
+- Dùng SDK Android trên AVD mới với hai tài khoản ngẫu nhiên mỗi lượt. Đăng ký bằng SDK, kiểm tra không đăng nhập và email chưa xác minh bị từ chối. Quản trị viên chỉ đặt trạng thái email đã xác minh cho đúng cặp mới của phiên qua IAM. Không thử gửi thư, đường dẫn xác minh email thực, đặt lại mật khẩu hay tài khoản người dùng thật.
+- Sau đăng nhập, tra cứu khóa ngẫu nhiên không có phiếu, đọc trang cá nhân rỗng, kiểm tra đọc chéo bị từ chối, thử ngắt và mở lại kết nối Firestore SDK. Không tạo phiếu thật vì sẽ thay đổi thống kê công khai. Tạo báo cáo, chống trùng phiếu, tăng bộ đếm, tranh chấp và lịch sử nhiều trang chỉ xác nhận bằng emulator. Không làm cạn quota thật. Kiểm tra thông báo RESOURCE_EXHAUSTED bằng lỗi SDK tạo trong test.
+- A gửi lời mời, tự kích hoạt bị từ chối. B xác nhận. Cả hai thấy liên kết. ScanViewModel dùng mẫu tổng hợp và RuleEngine thật với Room trong RAM, phát HIGH qua FamilyViewModel. Quan hệ được kiểm tra trên server. Gửi trùng bị từ chối. B đánh dấu đã đọc rồi hủy. A không đọc được hộp thư của B, không thể gửi theo liên kết cũ.
+- Lượt cloud đầu đã tới bước kiểm tra sau hủy nhưng hết thời gian khi kiểm tra thông báo và đăng xuất. Hai lần chờ ban đầu chưa tách nhãn nên không kết luận chính xác lần chờ nào bị trễ. Review phát hiện hai nơi cập nhật account có thể làm mất tín hiệu đổi UID. Đã giao collector cập nhật hồ sơ, gọi hủy thông báo trực tiếp sau đăng xuất và kiểm tra riêng từng mốc trong NotificationChecks.kt. Lần thử mới dùng người nhận B khi liên kết còn hiệu lực. Chỉ mô phỏng phần gọi hiển thị sau khi đã nhận sự kiện và xác minh quan hệ, chưa phải luồng click xuyên suốt hai máy.
+- Lượt cuối báo đủ các mốc thông báo xuất hiện, UID đã đăng xuất, thông báo bị xóa, không hiện lại khi đã đăng xuất, chuyển lại tài khoản B, đánh dấu đã đọc và hủy liên kết. Đã dọn mỗi lượt hai tài khoản thử và hai document còn lại gồm cảnh báo và stamp của cặp. Chính ứng dụng đã xóa liên kết trong luồng hủy. Kiểm tra lại đúng các khóa của phiên và metadata dự án sau khi dọn. Billing vẫn tắt, một database freeTier=true và nội dung Rules đúng bản đã duyệt. Không gửi FCM thật.
+
+## Hiệu năng và giới hạn
+
+Bản Cloud Debug sau sửa (47294f8), AVD API 36 2 CPU và 2 GB RAM, sau khi đăng xuất. Ba lần am start -S -W trả COLD với TotalTime 2.930, 3.074 và 3.388 ms, trung vị 3.074 ms. Sau khi bấm Home rồi mở lại, LaunchState HOT là 138 ms. Đóng Activity bằng Back rồi mở lại cho WARM 805 ms. Khoảng 2 giây sau lượt mở lạnh thứ ba, dumpsys meminfo ghi TOTAL PSS 169.114 KB và RSS 293.344 KB. Đây là quan sát debug, không phải số liệu máy vật lý, peak RAM hay thước đo mức cải thiện. Phiên trước sửa từng ghi nhận trung vị mở lạnh 5.637 ms, HOT 197 và WARM 1.340 ms trên AVD khác trạng thái tải. Không suy luận tốc độ tăng từ chênh lệch này.
+
+Rà soát tĩnh cho thấy Room truy vấn gần nhất có LIMIT, ML Kit giải mã ảnh có giới hạn và đóng recognizer, CameraX giải phóng khung và tháo analyzer khi dispose, listener dùng StateFlow và awaitClose. Giới hạn còn lại gồm truy vấn đầy đủ lịch sử nếu mở màn danh sách, kết quả khi hoạt động bị hủy giữa lần quét, bộ nhớ dài hạn, lời mời không giới hạn theo nhiều tài khoản và việc không thể chứng minh một sự kiện HIGH do máy khách tạo. Không dùng đánh giá tĩnh thay cho thử nghiệm bộ nhớ.
+
+Chưa thử điện thoại thật, camera vật lý, TalkBack, release đã ký, stress test hoặc profiler tìm leak dài hạn. Không có FCM nền, chưa có Share Intent, Gemini, luyện phản xạ, Safe Browsing hay LiteRT trên nhánh. Không dùng dữ liệu tài chính cá nhân khi thử.
+
+---
+
+## Lịch sử trước khi mở Firestore
+
+Các kết quả và ghi chú khóa Firestore bên dưới thuộc các bản cũ, không phải trạng thái của bản bàn giao hiện tại.
+
+### Kiểm thử bản Spark ngày 22/12/2026
 
 Áp dụng cho source đến commit 4db83f4. Chạy lại sau thay đổi Firestore, quyền và thông báo. Các số liệu QA ở cuối là lịch sử của bản cũ. Không cộng chung số test giữa các chế độ hoặc lần chạy.
 
-## Kết quả hiện tại
+### Kết quả trước phát hành Rules
 
 | Chế độ | Task và kết quả |
 |---|---|

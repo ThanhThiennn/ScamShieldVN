@@ -1,4 +1,24 @@
-# Bàn giao Spark • ngân sách 0 đồng
+# Firestore cloud • 22/12/2026
+
+- A. Đã đối chiếu dự án, quyền IAM, config, billing và nội dung diff. Sao lưu deny-all trước triển khai. Chạy Emulator 18/18 nhóm Rules và 3/3 test backend. Chỉ phát hành firestore:rules vào (default) của scamshieldvn-mmb. Đọc lại lúc release 07:08:41 UTC, nội dung khớp file, billing vẫn tắt, freeTier=true, không thay đổi Functions hay index.
+- B–C. Chế độ cloud bật Firestore mặc định, có cờ tắt khẩn cấp. Đã tách source kiểm thử hai tài khoản tổng hợp khỏi APK phân phối. Không gửi báo cáo thử lên thống kê chung. Lần đầu trên AVD sạch, SDK đã qua đăng ký hai tài khoản tổng hợp, kiểm tra từ chối, đăng nhập, tra cứu và khôi phục mạng, liên kết, HIGH, chống trùng, đọc rồi hủy. Lượt chạy thất bại ở bước thông báo cuối. Đã thu hồi đúng hai tài khoản và hai document còn lại của phiên, xác nhận không còn theo khóa.
+- D–F. Giới hạn bộ nhớ phiếu đã gửi, kiểm tra quyền thông báo trước truy vấn, hủy thông báo khi UID đổi. Thêm hợp đồng giải thích giới hạn đầu vào và bước duyệt bản nháp văn bản trước phân tích. Không có nhánh mới của Sơn tại lần fetch đầu.
+
+- G. Commit c297153 lưu kiểm thử Rules mới và thông tin phát hành. Chưa phát hiện module mới của Sơn trên origin.
+- H–I. Khắc phục nguy cơ thay đổi UID bị bỏ lỡ trong AuthViewModel. NotificationChecks.kt xác minh riêng lúc hiện, đăng xuất, xóa và chặn phát lại. Đã chạy lại sau khi sửa. Bản QA riêng cần cấu hình source Kotlin của AGP 9. Đã sửa cấu hình sau khi phát hiện APK test thiếu CloudPairTest và kiểm tra DEX trước khi chạy.
+- J–L. Bản cloud đã có đúng cờ, bốn APK được đóng gói lại sau sửa lỗi. Kịch bản demo 5 và 9 phút nằm ở DEMO_GUIDE.md. Ký phát hành, TalkBack, camera thật và hai điện thoại vẫn chờ thử thủ công.
+
+## Nghiệm thu source 47294f8
+
+- B–C. Lượt mới qua CloudPairTest trên AVD API 36 với cặp QA mới. Đã thử kiểm tra email chưa xác minh, đăng nhập sau khi thiết lập tài khoản thử qua IAM, chuyển tài khoản, tra cứu khóa trống, kết nối lại, phân quyền, tạo và hủy liên kết, HIGH và đã đọc. Không kiểm tra thư xác minh thực hoặc ghi phiếu chung trên cloud.
+- D–E. Thông báo được đăng, đăng xuất qua AuthViewModel, Android xác nhận không còn thông báo và không hiện lại khi không có phiên. Đã dọn và kiểm tra tài khoản, sự kiện và stamp của cả hai lượt cloud. Sau thử API trả về billingEnabled=false, một database freeTier=true, Rules khớp, Functions tắt.
+- F–G. Hợp đồng bản nháp, ngưỡng điểm và dữ liệu giải thích được ghi ở ARCHITECTURE.md và INTEGRATION_GUIDE.md. Không có thay đổi module mới của Sơn trên GitHub, main ở ac9cc8b. Giữ [Draft PR #2](https://github.com/ThanhThiennn/ScamShieldVN/pull/2). Không merge. Danh sách 78 file trong INTEGRATION_GUIDE.md.
+- H–J. Đã build và kiểm tra lại 4 APK, 39/39 JVM mỗi chế độ debug, 0 lỗi/16 cảnh báo lint mỗi bản, demo 17/17 và ca từ chối quyền riêng, khách 9/9 khi không có mạng. Đã dừng phiên AVD tạm và Emulator Suite. Các con số và phạm vi mới nhất xem TEST_REPORT.md. Đã cập nhật SHA-256 sau khi sửa lỗi.
+- K–L. Có kịch bản demo 5 và 9 phút, hướng dẫn rollback và ký APK. Cần máy vật lý để kết luận về camera, trợ năng và hiệu năng release. Cần nhóm xác nhận trước khi merge. Không deploy FCM.
+
+## Lịch sử trước khi triển khai
+
+### Bàn giao Spark • ngân sách 0 đồng
 
 **[Draft PR #2](https://github.com/ThanhThiennn/ScamShieldVN/pull/2)** từ feat/thien-bill-community-family vào main. Đã đẩy 6 commit đầu đến c5825a9. GitHub báo OPEN, isDraft=true và MERGEABLE khi so với main ở ac9cc8b. Không merge, không force push. Commit ghi nhận PR chỉ sửa tài liệu. Trước khi review lại, kiểm tra đầu nhánh nếu main đã thay đổi.
 

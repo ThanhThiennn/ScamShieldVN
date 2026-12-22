@@ -1,6 +1,6 @@
 # Thiết lập thủ công
 
-Đã xác nhận dự án scamshieldvn-mmb. Đã xác minh database (default) miễn phí ở asia-southeast1. Rules hiện khóa toàn bộ. Functions và billing tắt. Xem [cấu hình mới](FIREBASE_SETUP.md) trước khi build. Không đưa cấu hình riêng hoặc liên kết xác minh vào Git.
+Đã xác nhận dự án scamshieldvn-mmb. Đã xác minh database (default) miễn phí ở asia-southeast1. Đã phát hành và xác minh Rules riêng cho database này. Functions và billing tắt. Xem [cấu hình mới](FIREBASE_SETUP.md) trước khi build. Không đưa cấu hình riêng hoặc liên kết xác minh vào Git.
 
 ## Chạy thử cục bộ trên Windows
 
@@ -61,7 +61,7 @@ Xem [danh sách file, nhóm commit và nội dung PR](INTEGRATION_GUIDE.md). Gi�
 
 - app/build/outputs/handoff/ScamShieldVN-guest-debug.apk dùng trên điện thoại và máy ảo cho phần cục bộ.
 - app/build/outputs/handoff/ScamShieldVN-demo-debug.apk dành cho máy ảo kết nối Auth và Firestore Emulator.
-- app/build/outputs/handoff/ScamShieldVN-cloud-debug.apk dùng cấu hình Auth thật, chưa bật Firestore hoặc push. Không cài đè vn.scamshield trên máy đang dùng.
+- app/build/outputs/handoff/ScamShieldVN-cloud-debug.apk dùng Auth và Firestore thật, push tắt. Không cài đè vn.scamshield trên máy đang dùng.
 - app/build/outputs/handoff/ScamShieldVN-cloud-release-unsigned.apk chưa ký. Chỉ dùng để kiểm tra đóng gói.
 - Các bản đã có nhãn riêng. Có thể mở chính xác bản demo bằng `adb -s emulator-5554 shell am start -n vn.scamshield.demo/vn.scamshield.MainActivity` hoặc bản khách bằng `adb -s emulator-5554 shell am start -n vn.scamshield.guest/vn.scamshield.MainActivity`.
 - APK trong handoff là bản sao lúc bàn giao. Gradle clean có thể xóa chúng. Mỗi lần tự build, lấy file mới ở app/build/outputs/apk/debug/app-debug.apk, xem applicationId ở output-metadata.json cùng thư mục để phân biệt.
@@ -76,9 +76,9 @@ Xem [danh sách file, nhóm commit và nội dung PR](INTEGRATION_GUIDE.md). Gi�
 - [ ] Trên hai AVD cùng kết nối emulator, B mở Quản lý người thân, bật thông báo cục bộ. Từ chối quyền rồi thử cấp lại. B giữ app đang mở, chờ hộp thư đồng bộ. A quét HIGH. Kiểm tra nội dung chung, tap vào Family, không có thông báo lặp khi xoay. Đăng xuất và đổi tài khoản. Khi app đã đóng, chỉ kiểm tra lại hộp thư lần mở sau. Backend FCM không triển khai.
 - [ ] Ghi kết quả từng ca, không đánh dấu đạt trước khi thao tác. Xem [demo](DEMO_GUIDE.md) và [PR](INTEGRATION_GUIDE.md).
 
-## Phần chờ xác nhận
+## Sau khi mở Firestore
 
-1. Không cần tạo database nữa. Đối chiếu Rules hiện hành và [diff](FIRESTORE_RULES_DIFF.md) cùng Sơn. Chưa cấp quyền triển khai. Không sử dụng bất kỳ lời mời nâng cấp hay nhập thông tin thanh toán nào.
-2. Chỉ sau khi duyệt và phát hành Rules mới build với firestoreReady. Cần tách dữ liệu thử hoàn toàn khỏi thống kê công khai. Chưa có phạm vi cách ly được duyệt, tiếp tục dùng emulator. Xem [Firebase](FIREBASE_SETUP.md).
-3. Chạy checklist điện thoại, ký theo [hướng dẫn release](RELEASE_GUIDE.md). Mật khẩu và file ký chỉ người giữ khóa quản lý.
-4. Chạy test trên AVD cài mới khi quyền POST_NOTIFICATIONS chưa cấp. Lặp lại sau khi cấp cho vn.scamshield.demo trên đúng AVD thử để kiểm tra cả hai nhánh. Không cấp quyền tự động trên máy người dùng.
+1. Rules đã triển khai đúng (default). Không chạy deploy lại. Thông tin sao lưu và khôi phục trong [Firebase](FIREBASE_SETUP.md). Kiểm tra project và Spark trước mọi buổi thử.
+2. Dùng AVD sạch hoặc máy thử riêng. Không cài đè vn.scamshield chứa dữ liệu cần giữ. Đối chiếu [SHA-256 và cách ký](RELEASE_GUIDE.md). Với thiết bị sạch, cài bằng `adb -s SERIAL install app/build/outputs/handoff/ScamShieldVN-cloud-debug.apk`. Dùng APK Cloud để thử với tài khoản do nhóm kiểm soát. Không nhập thông tin ngân hàng thật, không gửi báo cáo thử làm đổi thống kê. Dùng Demo để trình diễn trọn vẹn.
+3. Kiểm tra đăng xuất và chuyển tài khoản, tắt quyền thông báo, mở lại khi đã hủy quan hệ, tắt mạng khi tra cứu rồi kết nối lại. Không cố làm cạn hạn mức. Kiểm tra TalkBack, camera và pin trên máy vật lý. Chưa kiểm tra ký release, xem [hướng dẫn](RELEASE_GUIDE.md).
+4. Không chạy cloudQa như test thông thường. Kiểm thử này cần quy trình tạo, quản lý và dọn hai tài khoản test do người có IAM điều phối, quyền POST_NOTIFICATIONS và thiết bị tạm. Không dùng email cá nhân hoặc tài khoản sẵn có. Chạy suite mặc định với project demo-scamshield-vn theo lệnh ở trên.

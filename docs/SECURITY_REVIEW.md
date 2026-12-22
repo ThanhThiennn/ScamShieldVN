@@ -2,7 +2,7 @@
 
 ## Phạm vi và giới hạn
 
-Đọc mã nguồn Android, manifest, tài nguyên build, dependency, Rules, backend và cấu hình dự án ở mức metadata. Không đọc tài khoản thật hoặc document cloud. Dữ liệu trong bộ kiểm thử được tổng hợp. Đã đọc Rules cloud, hiện từ chối toàn bộ. Xem [diff](FIRESTORE_RULES_DIFF.md). Tài liệu này không thay thế kiểm tra môi trường vận hành.
+Đọc mã nguồn Android, manifest, tài nguyên build, dependency, Rules, backend và cấu hình dự án ở mức metadata. Không đọc dữ liệu cá nhân của người dùng thật. Kiểm thử cloud giới hạn ở cặp tài khoản QA và khóa tổng hợp. Dữ liệu trong bộ kiểm thử được tổng hợp. Quy tắc mặc định từ chối toàn bộ đã được bổ sung quyền hẹp tại lần phát hành 07:08 UTC. Xem [diff](FIRESTORE_RULES_DIFF.md). Tài liệu này không thay thế kiểm tra môi trường vận hành.
 
 ## Dữ liệu và quyền
 
@@ -17,7 +17,7 @@
 
 ## Bổ sung bản Spark
 
-Bản cloud đang khóa Firestore mặc định. Không bật API trả phí. Bản hiện hành trên cloud chỉ có deny-all. Đề xuất giữ điều kiện này và thêm các quyền cụ thể. Phiếu mới thuộc reportLimits/{uid}/votes/{target}, giới hạn 10 phiếu của người gửi mỗi truy vấn, cấm sửa và xóa. Không list targets. Danh sách báo cáo được tải theo yêu cầu, không ghi lại vào Room. Phiếu trên Firestore chưa có thời hạn xóa. Hai truy vấn danh sách gia đình giới hạn lần lượt 25 và 20 document và kiểm tra chủ thể. Dữ liệu từ cache SDK có thể cũ, hiển thị tình trạng kết nối. Client bỏ qua snapshot chờ ghi đối với hộp thư.
+Bản Cloud bật Firestore. Rules đã triển khai giữ từ chối mặc định và chỉ cấp quyền cụ thể. Không bật API trả phí. Phiếu mới thuộc reportLimits/{uid}/votes/{target}, giới hạn 10 phiếu của người gửi mỗi truy vấn, cấm sửa và xóa. Không list targets. Danh sách báo cáo được tải theo yêu cầu, không ghi lại vào Room. Phiếu trên Firestore chưa có thời hạn xóa. Hai truy vấn danh sách gia đình giới hạn lần lượt 25 và 20 document và kiểm tra chủ thể. Dữ liệu từ cache SDK có thể cũ, hiển thị tình trạng kết nối. Client bỏ qua snapshot chờ ghi đối với hộp thư.
 
 Thông báo cục bộ mặc định tắt, giới hạn phiên đang mở có đồng ý và tài khoản đã xác minh. Bỏ qua lịch sử ban đầu, dữ liệu ngoại tuyến, sự kiện đã đọc và lặp lại. Đọc lại liên kết từ server trước khi hiện thông báo chung. Vẫn có khoảng thời gian giữa kiểm tra và hiển thị. Không tin UID, token hoặc dữ liệu trong intent. Tắt và hủy thông báo khi rời hồ sơ. Cờ bật FCM bị chặn ngay trong Gradle. Các mô tả push bên dưới dành cho mã tham khảo.
 
@@ -45,3 +45,11 @@ Không có quy tắc wildcard mở trong file cục bộ. Khi ghép Rules thật
 ## Tệp và bí mật
 
 Kiểm tra theo mẫu API key, private key, token và password trong file văn bản thuộc Git hoặc chuẩn bị commit, không in giá trị phù hợp. Không thấy credential thật. Đây là kiểm tra theo mẫu, chưa quét toàn bộ lịch sử Git. app/google-services.json, local.properties, .env, khóa ký, .gradle, node_modules, APK và log phải ở ngoài commit. APK cloud có thông tin ứng dụng Firebase tiêu chuẩn do plugin tạo. Giới hạn key theo app/API phù hợp và không dùng key client để phân quyền. Không công bố APK cloud hoặc liên kết xác minh của emulator.
+
+## Kiểm soát thử nghiệm cloud
+
+Bài test thiết bị chỉ nằm trong APK androidTest khi chọn cloudQa=true và đúng cấu hình build. Cần phiên sạch, không có người dùng hiện hành, đúng ID, host Firestore chính thức và mã phiên ngẫu nhiên. Mật khẩu một lần trong bộ nhớ. Không ghi thông tin đăng nhập, mã phiên hay khóa vào Git. Tài khoản tổng hợp dùng miền thử nghiệm, xác lập cờ emailVerified qua IAM cho đúng hai tài khoản mới, không sử dụng hộp thư của người thật. Kiểm tra gửi thư, bấm liên kết email và đặt lại mật khẩu thật nằm ngoài bằng chứng này.
+
+Ứng dụng thử đọc khóa tổng hợp ngẫu nhiên, không tạo phiếu chung. Liên kết và cảnh báo chỉ có hai thành viên của phiên. Kiểm tra quyền người nhận, giới hạn gửi và trạng thái sau khi hủy. Thu hồi dữ liệu thử bằng cách kiểm tra tài khoản theo tên ngẫu nhiên, thời điểm tạo, hai UID, ID sự kiện và updateTime. Không xóa theo collection. Không ghi đè thông tin xác thực hiện hành. Không dùng Admin SDK thay cho thao tác đọc và ghi của client khi đánh giá Rules.
+
+Phát hiện rủi ro khi gán account từ cả khối finally lẫn collector, khiến việc dọn thông báo có thể mất tín hiệu chuyển UID. Chuyển về một nguồn cập nhật, hủy trực tiếp sau đăng xuất. Cơ chế hủy khi dispose vẫn giữ lại. Đã bổ sung bài test đăng xuất sử dụng AuthViewModel và kiểm tra Android NotificationManager, gồm thao tác thử hiện lại sau khi thoát.
