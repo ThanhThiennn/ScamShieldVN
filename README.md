@@ -173,3 +173,7 @@ Dùng bản Cloud (`.\gradlew.bat -PfirebaseMode=cloud :app:assembleDebug`) đ�
 3. Bản release sử dụng **Play Integrity**. Cấu hình nhà cung cấp và xác minh từ bản phân phối thử trên Google Play trước khi dùng Gemini trong bản phát hành.
 
 Yêu cầu Gemini chỉ chứa loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu từ danh sách cố định. Ứng dụng hiển thị lời giải thích dưới kết quả Rule Engine và giữ nguyên điểm cục bộ khi không có mạng, hết thời gian chờ hoặc dịch vụ chưa được cấu hình.
+
+## Kiểm thử bản 0.5
+
+Xem [bộ dữ liệu và kết quả Rule Engine](docs/RULE_ENGINE_EVALUATION.md) và [checklist QR, chia sẻ ảnh và tra cứu URL](docs/P0_CHECKLIST.md).

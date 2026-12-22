@@ -24,7 +24,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vn.scamshield.feature.scan.*
 import vn.scamshield.domain.ScanResult
-import vn.scamshield.domain.ScanInput
+import vn.scamshield.platform.SharedContent
+import vn.scamshield.feature.bill.BillOcrViewModel
 import vn.scamshield.domain.ScanType
 import vn.scamshield.feature.practice.PracticeScreen
 import vn.scamshield.feature.qr.QrScreen
@@ -35,11 +36,11 @@ import vn.scamshield.feature.family.*
 import vn.scamshield.data.remote.FirestoreFamily
 
 @Composable
-fun ScamShieldApp(
+internal fun ScamShieldApp(
     auth: AuthViewModel = viewModel(),
     openFamily: Boolean = false,
     consumed: () -> Unit = {},
-    shared: ScanInput? = null,
+    shared: SharedContent? = null,
     onSharedHandled: () -> Unit = {}
 ) {
     LaunchedEffect(openFamily) {
@@ -64,7 +65,7 @@ fun ScamShieldApp(
 
 @Composable
 private fun ProfileApp(
-    auth: AuthViewModel, vm: ScanViewModel, shared: ScanInput?, onSharedHandled: () -> Unit
+    auth: AuthViewModel, vm: ScanViewModel, shared: SharedContent?, onSharedHandled: () -> Unit
 ) {
     val account = auth.account
     val family = if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) {
@@ -109,20 +110,34 @@ private fun ProfileApp(
             auth.target = null
         }
     }
+    val incomingImage by rememberUpdatedState(if (auth.target == null) shared as? SharedContent.Image else null)
     LaunchedEffect(shared, auth.target) {
-        if (shared != null && auth.target == null) {
-            val isUrl = shared.type == ScanType.URL
-            if (vm.prepareDraft(shared.text, isUrl)) {
-                nav.navigate(if (isUrl) Screen.Url.name else Screen.Message.name) {
-                    popUpTo(Screen.Home.name)
-                    launchSingleTop = true
+        if (auth.target != null) return@LaunchedEffect
+        when (val item = shared) {
+            is SharedContent.Text -> {
+                val isUrl = item.input.type == ScanType.URL
+                if (vm.prepareDraft(item.input.text, isUrl)) {
+                    nav.navigate(if (isUrl) Screen.Url.name else Screen.Message.name) {
+                        popUpTo(Screen.Home.name)
+                        launchSingleTop = true
+                    }
+                } else vm.warning = "Nội dung chia sẻ không hợp lệ."
+                onSharedHandled()
+            }
+            is SharedContent.Image -> {
+                if (nav.currentDestination?.route != Screen.Bill.name) {
+                    nav.navigate(Screen.Bill.name) {
+                        popUpTo(Screen.Home.name)
+                        launchSingleTop = true
+                    }
                 }
-            } else vm.warning = "Nội dung chia sẻ không hợp lệ."
-            onSharedHandled()
+                // The Bill route consumes the image once its OCR ViewModel is ready.
+            }
+            null -> Unit
         }
     }
     val open: (ScanResult) -> Unit = {
-        vm.selected = it
+        vm.openHistory(it)
         go(Screen.Result)
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -151,7 +166,14 @@ private fun ProfileApp(
                 }
                 composable(Screen.Message.name) { InputScreen(vm, false) { go(Screen.Result) } }
                 composable(Screen.Url.name) { InputScreen(vm, true) { go(Screen.Result) } }
-                composable(Screen.Result.name) { ResultScreen(vm.selected, go) }
+                composable(Screen.Result.name) {
+                    val result = vm.selected
+                    ResultScreen(result, go) {
+                        if (result != null) UrlCommunityCard(
+                            result.id, vm.urlReportTarget, auth.account, BuildConfig.FIRESTORE_ENABLED
+                        )
+                    }
+                }
                 composable(Screen.History.name) {
                     val history by vm.history.collectAsStateWithLifecycle()
                     HistoryScreen(history, auth.account == null, open, vm::remove, vm::reload)
@@ -171,8 +193,16 @@ private fun ProfileApp(
                     }
                 }
                 composable(Screen.Practice.name) { PracticeScreen() }
-                composable(Screen.Bill.name) {
-                    BillScreen(onCompare = { expected, actual ->
+                composable(Screen.Bill.name) { entry ->
+                    val ocr: BillOcrViewModel = viewModel(viewModelStoreOwner = entry)
+                    val image = incomingImage
+                    LaunchedEffect(image) {
+                        if (image != null) {
+                            ocr.read(image.uri)
+                            onSharedHandled()
+                        }
+                    }
+                    BillScreen(ocr = ocr, onCompare = { expected, actual ->
                         vm.checkBill(expected, actual)
                         go(Screen.Result)
                     })

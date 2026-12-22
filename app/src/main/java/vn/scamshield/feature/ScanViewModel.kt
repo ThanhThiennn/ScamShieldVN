@@ -26,6 +26,7 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         messageQr = false
         urlQr = false
         selected = null
+        urlReportTarget = null
         warning = null
     }
 
@@ -63,6 +64,14 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
     }
 
     var selected by mutableStateOf<ScanResult?>(null)
+        private set
+    internal var urlReportTarget by mutableStateOf<UrlReportTarget?>(null)
+        private set
+
+    fun openHistory(scan: ScanResult) {
+        urlReportTarget = null
+        selected = scan
+    }
     var warning by mutableStateOf<String?>(null)
 
     // Shared text and QR must be reviewed by the user before analysis.
@@ -74,9 +83,10 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
     }
 
     fun analyze(isUrl: Boolean): Boolean {
-        val result = if (isUrl) engine.analyzeUrl(url.text) else engine.analyzeText(message.text)
+        val input = if (isUrl) url.text else message.text
+        val result = if (isUrl) engine.analyzeUrl(input) else engine.analyzeText(input)
         val scan = result.getOrNull()?.copy(fromQr = if (isUrl) urlQr else messageQr) ?: return false
-        record(scan)
+        record(scan, if (isUrl) UrlReportTarget.from(input.trim()) else null)
         if (FamilyPolicy.shouldNotify(scan.level, scan.type)) highRisk.tryEmit(Unit)
         return true
     }
@@ -96,7 +106,8 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         ))
     }
 
-    private fun record(scan: ScanResult) {
+    private fun record(scan: ScanResult, target: UrlReportTarget? = null) {
+        urlReportTarget = target
         selected = scan
         viewModelScope.launch {
             writes.withLock {
@@ -110,7 +121,10 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
             writes.withLock {
                 val result = if (id == null) repository.clearHistory() else repository.deleteScan(id)
                 if (result.isFailure) warning = "Không xóa được lịch sử. Vui lòng thử lại."
-                else if (id == null || selected?.id == id) selected = null
+                else if (id == null || selected?.id == id) {
+                    selected = null
+                    urlReportTarget = null
+                }
             }
         }
     }

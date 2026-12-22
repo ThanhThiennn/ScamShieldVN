@@ -26,15 +26,18 @@ class BillOcrViewModel(application: Application) : AndroidViewModel(application)
     var confirmed by mutableStateOf("")
     var error by mutableStateOf("")
 
+    private var reading: Job? = null
+
     fun read(uri: Uri) {
-        if (state is OcrState.Loading) return
+        reading?.cancel()
         state = OcrState.Loading
         confirmed = ""
         fields = BillFields()
         error = ""
-        viewModelScope.launch {
+        reading = viewModelScope.launch {
             state = try {
                 val data = reader.read(uri)
+                ensureActive()
                 fields = data.bill.fields
                 OcrState.Ready(data)
             } catch (e: CancellationException) {

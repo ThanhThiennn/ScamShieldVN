@@ -94,7 +94,7 @@ fun RiskBadge(result: ScanResult) {
 }
 
 @Composable
-fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit) {
+fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composable () -> Unit = {}) {
     Page {
         if (result == null) {
             Hint("Kết quả của phiên trước không còn trong bộ nhớ. Hãy kiểm tra lại.")
@@ -106,7 +106,7 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit) {
                 Hint("Kết quả chỉ đối chiếu số tiền trên ảnh. " + result.advice)
             } else {
                 RiskBadge(result)
-                Text("Đã chạy luật mẫu trên máy. Chưa kiểm tra nguồn bên ngoài.")
+                Text("Điểm rủi ro được tính bằng bộ luật trên máy.")
                 ShieldCard {
                     Text("Dấu hiệu (${result.signals.size})", style = MaterialTheme.typography.titleMedium)
                     result.signals.forEach {
@@ -118,6 +118,7 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit) {
                     }
                 }
                 Hint(result.advice + " Điểm thấp không đảm bảo an toàn.")
+                if (result.type == ScanType.URL) urlReports()
                 key(result.id) { GeminiExplanationCard(result) }
                 TextButton({ go(Screen.Community) }) { Text("Báo cáo cộng đồng") }
             }

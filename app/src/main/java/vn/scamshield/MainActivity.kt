@@ -10,14 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import vn.scamshield.core.theme.ScamShieldTheme
-import vn.scamshield.domain.ScanInput
-import vn.scamshield.domain.incomingText
+import vn.scamshield.platform.SharedContent
+import vn.scamshield.platform.sharedContent
 
 class MainActivity : ComponentActivity() {
     companion object { const val OPEN_FAMILY = "vn.scamshield.OPEN_FAMILY" }
 
     private var openFamily by mutableStateOf(false)
-    private var shared by mutableStateOf<ScanInput?>(null)
+    private var shared by mutableStateOf<SharedContent?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,11 +46,10 @@ class MainActivity : ComponentActivity() {
             openFamily = true
             return
         }
-        if (intent.action != Intent.ACTION_SEND || intent.type != "text/plain") return
-        val raw = runCatching { intent.getCharSequenceExtra(Intent.EXTRA_TEXT) }.getOrNull()
-        shared = incomingText(raw)
+        if (intent.action != Intent.ACTION_SEND) return
+        shared = intent.sharedContent()
         if (shared == null) {
-            Toast.makeText(this, "Nội dung chia sẻ phải có từ 1 đến 5.000 ký tự.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Hãy chia sẻ một ảnh hoặc văn bản từ 1 đến 5.000 ký tự.", Toast.LENGTH_LONG).show()
         }
     }
 }

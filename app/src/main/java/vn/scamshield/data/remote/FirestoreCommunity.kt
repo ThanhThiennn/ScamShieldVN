@@ -32,10 +32,18 @@ class FirestoreCommunity(private val uid: String, private val db: FirebaseFirest
         ReportPage(rows, cursor)
     }
 
-    override suspend fun lookup(type: Target, value: String) = cloudResult {
+    private suspend fun count(key: String): Int {
         Cloud.requireUser(uid)
-        (target(type, CommunityTarget.normalize(type, value)).get(Source.SERVER).await().getLong("count") ?: 0L).toInt()
+        val result = db.collection("targets").document(key).get(Source.SERVER).await()
+        Cloud.requireUser(uid)
+        return (result.getLong("count") ?: 0L).toInt()
     }
+
+    override suspend fun lookup(type: Target, value: String) = cloudResult {
+        count(CommunityTarget.key(type, CommunityTarget.normalize(type, value)))
+    }
+
+    internal suspend fun lookupUrl(target: UrlReportTarget) = cloudResult { count(target.key) }
 
     override suspend fun submitReport(input: ReportInput) = cloudResult {
         Cloud.requireUser(uid)
