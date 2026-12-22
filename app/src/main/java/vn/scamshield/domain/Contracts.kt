@@ -23,11 +23,13 @@ interface BillChecker { fun checkBill(input: BillInput): Result<BillResult> }
 // Repository scopes all operations to the active owner. Never persist ScanInput.
 interface HistoryRepository {
     suspend fun saveScan(result: ScanResult): Result<Unit>
+    fun observeRecent(): Flow<Result<List<ScanResult>>>
     fun observeHistory(): Flow<Result<List<ScanResult>>>
     suspend fun deleteScan(id: String): Result<Unit>
     suspend fun clearHistory(): Result<Unit>
 }
 interface CommunityRepository {
+    suspend fun trends(): Result<Map<ReportReason, Long>>
     suspend fun submitReport(input: ReportInput): Result<Unit>
     suspend fun lookup(type: Target, value: String): Result<Int>
 }

@@ -10,6 +10,7 @@ enum class Screen(val title: String, val icon: ImageVector) {
     Home("Trang chủ", Icons.Default.Home),
     History("Lịch sử", Icons.Default.History),
     Community("Cộng đồng", Icons.Default.Groups),
+    Family("Bảo vệ người thân", Icons.Default.Groups),
     Account("Tài khoản", Icons.Default.Person),
     Message("Tin nhắn", Icons.Default.Sms),
     Url("Liên kết URL", Icons.Default.Link),

@@ -1,7 +1,8 @@
 package vn.scamshield.feature.auth
 
 import androidx.compose.runtime.*
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -12,40 +13,51 @@ import vn.scamshield.domain.Account
 import vn.scamshield.domain.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 
+private suspend fun <T> authResult(action: suspend () -> T): Result<T> = try {
+    Result.success(action())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
+}
+
 private class FirebaseAccounts(private val auth: FirebaseAuth) : AuthRepository {
     private fun current() = auth.currentUser?.let { Account(it.uid, it.email.orEmpty(), it.isEmailVerified) }
     override val session = MutableStateFlow(current())
+    val listener = FirebaseAuth.AuthStateListener { session.value = current() }
+    init { auth.addAuthStateListener(listener) }
+    fun close() { auth.removeAuthStateListener(listener) }
     private fun publish() = requireNotNull(current()).also { session.value = it }
 
-    override suspend fun register(email: String, password: String) = runCatching {
+    override suspend fun register(email: String, password: String) = authResult {
         auth.createUserWithEmailAndPassword(email, password).await()
         publish()
     }
-    override suspend fun login(email: String, password: String) = runCatching {
+    override suspend fun login(email: String, password: String) = authResult {
         auth.signInWithEmailAndPassword(email, password).await()
         publish()
     }
-    override suspend fun sendVerification() = runCatching {
+    override suspend fun sendVerification() = authResult {
         requireNotNull(auth.currentUser).sendEmailVerification().await()
         Unit
     }
-    override suspend fun refreshAccount() = runCatching {
+    override suspend fun refreshAccount() = authResult {
         val user = requireNotNull(auth.currentUser)
         user.reload().await()
         user.getIdToken(true).await()
         publish()
     }
-    override suspend fun resetPassword(email: String) = runCatching {
+    override suspend fun resetPassword(email: String) = authResult {
         auth.sendPasswordResetEmail(email).await()
         Unit
     }
-    override suspend fun logout() = runCatching {
+    override suspend fun logout() = authResult {
         auth.signOut()
         session.value = null
     }
 }
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val repo = runCatching { FirebaseAccounts(FirebaseAuth.getInstance(FirebaseApp.getInstance())) }.getOrNull()
     val configured = repo != null
     var account by mutableStateOf(repo?.session?.value)
@@ -57,6 +69,17 @@ class AuthViewModel : ViewModel() {
     var cooldown by mutableIntStateOf(0)
         private set
 
+    init {
+        viewModelScope.launch {
+            repo?.session?.collect { updated ->
+                if (account?.uid != updated?.uid) notice = ""
+                account = updated
+            }
+        }
+    }
+    override fun onCleared() { repo?.close() }
+
+    private var cooldownJob: Job? = null
     private fun runAction(block: suspend FirebaseAccounts.() -> Unit) {
         val backend = repo ?: return
         if (busy) return
@@ -77,7 +100,7 @@ class AuthViewModel : ViewModel() {
         if (cooldown > 0) return
         notice = if (sendVerification().isSuccess) "Đã gửi liên kết. Kiểm tra cả thư rác."
             else "Chưa gửi được thư xác minh. Hãy thử lại sau."
-        viewModelScope.launch {
+        cooldownJob = viewModelScope.launch {
             cooldown = 60
             while (cooldown > 0) { delay(1000); cooldown-- }
         }
@@ -88,7 +111,10 @@ class AuthViewModel : ViewModel() {
         else notice = "Email chưa được xác minh. Mở liên kết trong thư rồi kiểm tra lại."
     }
     fun signOut() = runAction {
+        account?.let { vn.scamshield.data.push.FamilyPush.remove(getApplication(), it.uid) }
         logout().getOrThrow()
+        cooldownJob?.cancel()
+        cooldown = 0
         target = Screen.Home
     }
     fun submit(screen: Screen, email: String, password: String, confirm: String) {

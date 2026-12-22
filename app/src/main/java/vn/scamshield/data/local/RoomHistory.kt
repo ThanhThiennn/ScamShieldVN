@@ -28,7 +28,10 @@ class RoomHistory(private val dao: ScanDao, private val owner: String) : History
         return ScanResult(id, type, score, level, signals, advice, status, createdAt, fromQr, bill)
     }
 
-    override fun observeHistory(): Flow<Result<List<ScanResult>>> = dao.observe(owner)
+    override fun observeRecent() = dao.recent(owner).results()
+    override fun observeHistory() = dao.observe(owner).results()
+
+    private fun Flow<List<ScanRow>>.results(): Flow<Result<List<ScanResult>>> = distinctUntilChanged()
         .map { rows -> Result.success(rows.map { it.decode() }) }
         .catch { emit(Result.failure(it)) }
         .flowOn(Dispatchers.IO)
