@@ -1,0 +1,89 @@
+"use strict";
+const {randomBytes} = require("node:crypto");
+const {allowedUser, validRegistration, validAlert, payload, uidPattern, eventPattern} = require("./policy");
+const {HttpsError} = require("firebase-functions/v2/https");
+
+const maxAge = 30 * 86400000;
+
+// Only the Admin SDK can read these documents. Never use an alert field as a token.
+function handlers(db, send) {
+  const devices = uid => db.collection("pushRegistrations").doc(uid);
+
+  async function register(request) {
+    if (!allowedUser(request.auth)) throw new HttpsError("permission-denied", "Verify account");
+    if (!validRegistration(request.data)) throw new HttpsError("invalid-argument", "Invalid registration");
+    const {action, device, token, nonce} = request.data;
+    const ref = devices(request.auth.uid);
+    const proof = randomBytes(24).toString("hex");
+    await db.runTransaction(async tx => {
+      const current = (await tx.get(ref)).data() || {};
+      const now = Date.now();
+      const entries = Object.fromEntries(Object.entries(current.entries || {})
+        .filter(([, entry]) => entry.until > now));
+      if (action === "remove") {
+        delete entries[device];
+      } else if (action === "begin") {
+        if (current.last > now - 30000 || (!entries[device] && Object.keys(entries).length >= 5))
+          throw new HttpsError("resource-exhausted", "Try again later");
+        current.last = now;
+        entries[device] = {token, proof, until:now + 300000};
+      } else {
+        const pending = entries[device];
+        if (!pending || pending.proof !== nonce) throw new HttpsError("permission-denied", "Expired challenge");
+        for (const [key, entry] of Object.entries(entries)) {
+          if (pending.token === entry.token) delete entries[key];
+        }
+        entries[device] = {token:pending.token, until:now + maxAge};
+      }
+      tx.set(ref, {last:current.last || 0, entries});
+    });
+    if (action === "begin") {
+      // Proof goes only to the device. It is never returned by the callable.
+      await send({token, data:{kind:"confirm",device,nonce:proof}, android:{ttl:300000}});
+    }
+    return {ok:true};
+  }
+
+  async function deliver(recipient, id) {
+    if (!uidPattern.test(recipient) || !eventPattern.test(id)) return 0;
+    const box = db.collection("inbox").doc(recipient);
+    const alertRef = box.collection("alerts").doc(id);
+    const claim = box.collection("pushClaims").doc(id);
+    const registry = devices(recipient);
+    const selected = await db.runTransaction(async tx => {
+      if ((await tx.get(claim)).exists) return [];
+      const alert = (await tx.get(alertRef)).data();
+      if (!alert || !uidPattern.test(alert.sender) ||
+          ![recipient+"~"+alert.sender,alert.sender+"~"+recipient].includes(alert.link)) return [];
+      const [link, limit, registered] = await tx.getAll(db.collection("links").doc(alert.link),
+        box.collection("limits").doc(alert.sender), registry);
+      const now = Date.now();
+      if (!validAlert(recipient, id, alert, link.data(), limit.data(), now)) return [];
+      const list = Object.entries(registered.data()?.entries || {})
+        .filter(([, d]) => !d.proof && d.until > now).slice(0,5);
+      // At most once, even if the Firestore trigger is redelivered.
+      tx.create(claim, {at:alert.at});
+      return list;
+    });
+    const results = await Promise.all(selected.map(async ([device, entry]) => {
+      try {
+        await send({token:entry.token, data:payload(id, device), android:{priority:"high",ttl:300000}});
+        return 1;
+      } catch (error) {
+        if (error.code === "messaging/registration-token-not-registered") {
+          await db.runTransaction(async tx => {
+            const state = (await tx.get(registry)).data();
+            if (state?.entries?.[device]?.token === entry.token) {
+              delete state.entries[device];
+              tx.set(registry, state);
+            }
+          });
+        }
+        return 0;
+      }
+    }));
+    return results.reduce((sum, n) => sum + n, 0);
+  }
+  return {register, deliver};
+}
+module.exports = {handlers};
