@@ -1,6 +1,12 @@
 package vn.scamshield.feature.qr
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Build
+import android.os.PersistableBundle
+import android.widget.Toast
+import vn.scamshield.domain.UrlRules
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,7 +48,22 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
     Page {
         when {
             content.isNotEmpty() -> {
-                ShieldCard { Text("Nội dung QR"); Text(content) }
+                ShieldCard {
+                    Text("Nội dung QR", style = MaterialTheme.typography.titleMedium)
+                    if (url) Text("Máy chủ đích: " + remember(content) { UrlRules.parse(content).host })
+                    Text(content)
+                    OutlinedButton(onClick = {
+                        val clip = ClipData.newPlainText("QR", content)
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            clip.description.extras = PersistableBundle().apply {
+                                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+                            }
+                        }
+                        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+                        if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, "Đã sao chép", Toast.LENGTH_SHORT).show()
+                    }) { Text("Sao chép nội dung") }
+                }
+                if (url) Hint("Ứng dụng không tự mở trang web. Hãy kiểm tra địa chỉ trước khi dùng.")
                 PrimaryButton(if (url) "Kiểm tra URL" else "Kiểm tra tin nhắn") { onRead(content, url) }
                 TextButton({ content = "" }) { Text("Quét lại") }
             }

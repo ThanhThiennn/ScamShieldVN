@@ -7,6 +7,14 @@ import vn.scamshield.domain.ScanType
 private data class OfflineGuidance(val reason: String, val action: String)
 
 private val guidanceBySignal = mapOf(
+    "IDENTITY" to OfflineGuidance("Giấy tờ tùy thân có thể bị dùng để mạo danh bạn.",
+        "Không gửi ảnh giấy tờ qua cuộc trò chuyện chưa xác minh."),
+    "AUTHORITY" to OfflineGuidance("Danh xưng cơ quan có thể tạo cảm giác tin cậy.",
+        "Tự tìm số liên hệ công khai của cơ quan để xác minh."),
+    "NEW_ACCOUNT" to OfflineGuidance("Đề nghị đổi nơi nhận tiền có thể đến từ người mạo danh.",
+        "Gọi lại số đã lưu từ trước để xác nhận."),
+    "COMMUNITY" to OfflineGuidance("Có người đã báo cáo một mục trùng khớp. Báo cáo có thể sai.",
+        "Đối chiếu thêm với nguồn độc lập."),
     "OTP_REQUEST" to OfflineGuidance(
         "Yêu cầu cung cấp OTP, mật khẩu hoặc mã xác minh có thể giúp người khác truy cập tài khoản.",
         "Giữ bí mật các mã và tự kiểm tra yêu cầu trong ứng dụng chính thức."

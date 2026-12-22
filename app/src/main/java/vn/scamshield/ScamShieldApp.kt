@@ -169,8 +169,11 @@ private fun ProfileApp(
                 composable(Screen.Result.name) {
                     val result = vm.selected
                     ResultScreen(result, go) {
+                        if (result?.fromQr == true && result.type == ScanType.URL && result.score == 0 &&
+                            vm.reportTargets.isNotEmpty()) QrWebAction(vm.url.text)
                         if (result != null) UrlCommunityCard(
-                            result.id, vm.urlReportTarget, auth.account, BuildConfig.FIRESTORE_ENABLED
+                            result.id, vm.reportTargets, auth.account, BuildConfig.FIRESTORE_ENABLED,
+                            vm.checkedVotes, vm::applyVotes
                         )
                     }
                 }
@@ -198,6 +201,7 @@ private fun ProfileApp(
                     val image = incomingImage
                     LaunchedEffect(image) {
                         if (image != null) {
+                            ocr.expected = ""
                             ocr.read(image.uri)
                             onSharedHandled()
                         }

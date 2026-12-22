@@ -16,6 +16,7 @@ import vn.scamshield.core.theme.*
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 import vn.scamshield.core.components.*
 import vn.scamshield.domain.*
@@ -27,6 +28,7 @@ import vn.scamshield.feature.history.timeLabel
 @Composable
 fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
     val value = if (isUrl) vm.url else vm.message
+    var analyzing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -68,8 +70,16 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             TextButton({ replace("") }) { Text("Xóa") }
         }
         PrimaryButton("Phân tích") {
-            if (vm.analyze(isUrl)) showResult() else error = true
+            if (!analyzing) {
+                analyzing = true
+                scope.launch {
+                    try {
+                        if (vm.analyze(isUrl)) showResult() else error = true
+                    } finally { analyzing = false }
+                }
+            }
         }
+        if (analyzing) LinearProgressIndicator(Modifier.fillMaxWidth())
         Hint(if (isUrl) "Ứng dụng chỉ đọc địa chỉ và không mở liên kết."
             else "Ứng dụng phân tích trên thiết bị. Không nhập mã OTP thật.")
     }
@@ -118,11 +128,48 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composa
                     }
                 }
                 Hint(result.advice + " Điểm thấp không đảm bảo an toàn.")
-                if (result.type == ScanType.URL) urlReports()
-                key(result.id) { GeminiExplanationCard(result) }
+                urlReports()
+                key(result.id, result.score) { GeminiExplanationCard(result) }
                 TextButton({ go(Screen.Community) }) { Text("Báo cáo cộng đồng") }
             }
         }
         PrimaryButton("Về trang chủ") { go(Screen.Home) }
     }
+}
+
+@Composable
+internal fun QrWebAction(raw: String) {
+    val uri = remember(raw) { UrlRules.qrDestination(raw) } ?: return
+    val context = LocalContext.current
+    var confirm by remember(raw) { mutableStateOf(false) }
+    var failed by remember(raw) { mutableStateOf(false) }
+    OutlinedButton(onClick = { confirm = true }) { Text("Xem địa chỉ trước khi mở") }
+    if (failed) Hint("Thiết bị không mở được liên kết.")
+    if (confirm) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text("Mở bên ngoài ScamShield?") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Máy chủ: ${uri.host}")
+                Text("Trang này có thể chưa được xác minh. Chỉ tiếp tục nếu bạn tin nguồn QR.")
+                Text(uri.toASCIIString())
+            }
+        },
+        dismissButton = { TextButton({ confirm = false }) { Text("Hủy") } },
+        confirmButton = {
+            TextButton({
+                confirm = false
+                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(uri.toASCIIString())).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                failed = try {
+                    context.startActivity(intent)
+                    false
+                } catch (_: android.content.ActivityNotFoundException) {
+                    true
+                } catch (_: SecurityException) {
+                    true
+                }
+            }) { Text("Mở liên kết") }
+        }
+    )
 }

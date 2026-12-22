@@ -45,6 +45,11 @@ class FirestoreCommunity(private val uid: String, private val db: FirebaseFirest
 
     internal suspend fun lookupUrl(target: UrlReportTarget) = cloudResult { count(target.key) }
 
+    internal suspend fun lookupTargets(targets: List<UrlReportTarget>) = cloudResult {
+        require(targets.size in 1..3)
+        coroutineScope { targets.map { async { count(it.key) } }.awaitAll().max() }
+    }
+
     override suspend fun submitReport(input: ReportInput) = cloudResult {
         Cloud.requireUser(uid)
         val reason = ReportReason.valueOf(input.reasonCode).name

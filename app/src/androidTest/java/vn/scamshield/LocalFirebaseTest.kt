@@ -160,6 +160,31 @@ class LocalFirebaseTest {
                 assertEquals(1, repo.lookup(input.type, input.normalizedValue).getOrThrow())
                 val resultTarget = checkNotNull(UrlReportTarget.from("https://${input.normalizedValue}"))
                 assertEquals(1, repo.lookupUrl(resultTarget).getOrThrow())
+                val room = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), HistoryDatabase::class.java).build()
+                val history = RoomHistory(room.scans(), "synthetic")
+                val scan = ScanViewModel(history)
+                try {
+                    withContext(Dispatchers.Main) {
+                        scan.prepareDraft("Gửi OTP ngay https://${input.normalizedValue}?ignore=1", false)
+                        assertTrue(scan.analyze(false))
+                        val original = checkNotNull(scan.selected)
+                        assertEquals(60, original.score)
+                        val votes = repo.lookupTargets(scan.reportTargets).getOrThrow()
+                        assertEquals(1, votes)
+                        scan.applyVotes(original.id, votes)
+                        scan.applyVotes(original.id, votes)
+                        assertEquals(70, scan.selected?.score)
+                        assertEquals(Level.HIGH, scan.selected?.level)
+                        val rows = withTimeout(5000) {
+                            history.observeHistory().first { it.getOrThrow().singleOrNull()?.score == 70 }.getOrThrow()
+                        }
+                        assertEquals(original.id, rows.single().id)
+                        assertEquals(1, rows.single().signals.count { it.id == "COMMUNITY" })
+                    }
+                } finally {
+                    scan.viewModelScope.coroutineContext.job.cancelAndJoin()
+                    room.close()
+                }
                 assertEquals(0, repo.lookupUrl(checkNotNull(UrlReportTarget.from("https://no-report.example/"))).getOrThrow())
                 assertEquals(before + 1, repo.trends().getOrThrow().getValue(ReportReason.JOBS))
                 val page = repo.reports().getOrThrow()

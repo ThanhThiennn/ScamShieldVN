@@ -26,7 +26,8 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         messageQr = false
         urlQr = false
         selected = null
-        urlReportTarget = null
+        reportTargets = emptyList()
+        checkedVotes = null
         warning = null
     }
 
@@ -65,11 +66,14 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
 
     var selected by mutableStateOf<ScanResult?>(null)
         private set
-    internal var urlReportTarget by mutableStateOf<UrlReportTarget?>(null)
+    internal var reportTargets by mutableStateOf<List<UrlReportTarget>>(emptyList())
+        private set
+    internal var checkedVotes by mutableStateOf<Int?>(null)
         private set
 
     fun openHistory(scan: ScanResult) {
-        urlReportTarget = null
+        reportTargets = emptyList()
+        checkedVotes = null
         selected = scan
     }
     var warning by mutableStateOf<String?>(null)
@@ -82,13 +86,38 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         return true
     }
 
-    fun analyze(isUrl: Boolean): Boolean {
-        val input = if (isUrl) url.text else message.text
-        val result = if (isUrl) engine.analyzeUrl(input) else engine.analyzeText(input)
-        val scan = result.getOrNull()?.copy(fromQr = if (isUrl) urlQr else messageQr) ?: return false
-        record(scan, if (isUrl) UrlReportTarget.from(input.trim()) else null)
+    private fun calculate(input: ScanInput, qr: Boolean): Pair<ScanResult, List<UrlReportTarget>>? {
+        val result = if (input.type == ScanType.URL) engine.analyzeUrl(input.text) else engine.analyzeText(input.text)
+        val scan = result.getOrNull()?.copy(fromQr = qr) ?: return null
+        return scan to UrlReportTarget.extract(input)
+    }
+
+    private fun current(isUrl: Boolean) = if (isUrl) ScanInput(ScanType.URL, url.text) to urlQr
+        else ScanInput(ScanType.MESSAGE, message.text) to messageQr
+
+    suspend fun analyze(isUrl: Boolean): Boolean {
+        val draft = current(isUrl)
+        val result = withContext(Dispatchers.Default) { calculate(draft.first, draft.second) }
+        return draft == current(isUrl) && publish(result)
+    }
+
+    private fun publish(result: Pair<ScanResult, List<UrlReportTarget>>?): Boolean {
+        val (scan, targets) = result ?: return false
+        record(scan, targets)
         if (FamilyPolicy.shouldNotify(scan.level, scan.type)) highRisk.tryEmit(Unit)
         return true
+    }
+
+    internal fun applyVotes(id: String, votes: Int) {
+        val previous = selected ?: return
+        if (previous.id != id || reportTargets.isEmpty() || checkedVotes != null || votes < 0) return
+        val next = engine.withCommunity(previous, votes)
+        if (next != previous) {
+            record(next, reportTargets)
+            if (previous.level != Level.HIGH && FamilyPolicy.shouldNotify(next.level, next.type))
+                highRisk.tryEmit(Unit)
+        }
+        checkedVotes = votes
     }
 
     fun checkBill(expected: Long, actual: Long?) {
@@ -106,8 +135,9 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         ))
     }
 
-    private fun record(scan: ScanResult, target: UrlReportTarget? = null) {
-        urlReportTarget = target
+    private fun record(scan: ScanResult, targets: List<UrlReportTarget> = emptyList()) {
+        reportTargets = targets
+        checkedVotes = null
         selected = scan
         viewModelScope.launch {
             writes.withLock {
@@ -123,7 +153,7 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
                 if (result.isFailure) warning = "Không xóa được lịch sử. Vui lòng thử lại."
                 else if (id == null || selected?.id == id) {
                     selected = null
-                    urlReportTarget = null
+                    reportTargets = emptyList()
                 }
             }
         }

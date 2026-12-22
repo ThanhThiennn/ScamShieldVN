@@ -31,6 +31,13 @@ class QrDecodeTest {
         }
     }
 
+    @Test fun rejectsInvalidPayloads() {
+        for (raw in listOf("", "javascript:alert(1)", "file:///bad", "https://", "a".repeat(5001))) {
+            org.junit.Assert.assertTrue(runCatching { parseQrText(raw, false) }.isFailure)
+        }
+        org.junit.Assert.assertTrue(runCatching { parseQrText("not a URL", true) }.isFailure)
+    }
+
     @Test fun scansUrl() = runBlocking {
         assertEquals(ScanInput(ScanType.URL, "https://example.org"), decode("qr-url.png"))
     }
