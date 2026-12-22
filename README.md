@@ -1,11 +1,41 @@
 # ScamShield VN - NHÓM 7 NT118.R11
 
-Mục tiêu buổi đầu là chạy được ứng dụng, hiểu nơi sửa giao diện và tự kiểm tra điều hướng. Dự án không cần tài khoản Firebase hay khóa API.
+**Bản tích hợp 0.5 · Nhóm 7** — [Đối chiếu yêu cầu và mã nguồn](docs/FULL_PROJECT_AUDIT.md) · [Demo 5 và 10 phút](docs/DEMO_GUIDE.md) · [Kết quả chạy](docs/TEST_REPORT.md).
+
+Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thiện phụ trách OCR, lịch sử, cộng đồng, gia đình, Firebase và tích hợp. Nhánh `integration/final-scamshield-vn` kế thừa cả hai nhánh. Dùng [hướng dẫn thiết lập](docs/MANUAL_SETUP.md) cho phiên bản này.
+
+Ứng dụng Android hỗ trợ kiểm tra tin nhắn, liên kết, mã QR và biên lai chuyển khoản. Bản Khách chạy trên thiết bị mà không cần đăng nhập Firebase.
+
+[Firebase](docs/FIREBASE_SETUP.md) · [Demo 5 phút](docs/DEMO_GUIDE.md) · [Review bảo mật](docs/SECURITY_REVIEW.md) · [Tích hợp và PR](docs/INTEGRATION_GUIDE.md). [Kế hoạch kỹ thuật](docs/IMPLEMENTATION_PLAN.md) · [Tiến độ](docs/PROGRESS.md) · [Thiết lập và demo](docs/MANUAL_SETUP.md) · [Kiểm thử](docs/TEST_REPORT.md).
+
+- Chế độ khách dùng phân tích, QR, lịch sử Room và đối chiếu biên lai cục bộ. Ảnh, tên, thời gian và mã giao dịch không gửi lên Firestore. Lịch sử khách trên cùng bản cài dùng chung, gồm hai số tiền nếu có.
+- Sau khi xác minh email, người dùng có thể tra cứu và báo cáo qua Firestore, liên kết gia đình và nhận cảnh báo chung trong ứng dụng. Xem hướng dẫn chạy Local Emulator Suite trước khi thử. Code FCM được chuẩn bị riêng, mặc định tắt và chưa kiểm thử gửi nhận thật.
+- Bản mặc định là Khách (vn.scamshield.guest). Dùng `-PfirebaseMode=demo` với Local Emulator Suite hoặc `-PfirebaseMode=cloud` cho vn.scamshield khi có JSON đúng dự án. Cloud dùng Auth và Firestore với Rules đã phát hành, có thể tắt riêng Firestore bằng -PfirestoreReady=false. Cờ FCM bị khóa trong bản Spark.
+
+## Tình trạng nghiệm thu 0.5
+
+Build Guest, Demo, Cloud Debug và Cloud Release chưa ký. Đã kiểm tra 63 ca JVM mỗi chế độ, Guest ngoại tuyến 18/18, Demo 24/24, cặp tài khoản Cloud 1/1, Rules 18/18. Chưa nghiệm thu thiết bị thật. Không dùng các APK cũ cho bản tích hợp. [Bảng checksum](docs/RELEASE_GUIDE.md) tham chiếu source e66b8be.
+
+Sau khi phân tích tin nhắn hoặc URL, có thể chủ động tra cứu tối đa ba khóa băm. Tín hiệu mạnh nhất cộng 10 điểm từ một phiếu hoặc 20 từ ba phiếu, một lần mỗi kết quả. Điểm được cập nhật cùng mục lịch sử. Báo cáo chưa xác minh, không phải kết luận. Không có Google Safe Browsing, gỡ link rút gọn hay mô hình LiteRT phân loại. Chín tình huống luyện phản xạ và giải thích cục bộ chạy ngoại tuyến.
+
+## Bản bàn giao Spark
+
+Rules đã phát hành riêng cho (default) ngày 22/12/2026. Kiểm thử Android với Firebase thật đã xác nhận đăng ký, đăng nhập, tra cứu, liên kết hai chiều, HIGH, đánh dấu đã đọc, hủy liên kết và đăng xuất với hai danh tính thử tạm thời. Trạng thái email xác minh do quản trị viên thiết lập cho tài khoản tổng hợp. Không thử gửi email thật. Gửi phiếu, phân trang nhiều phiếu và chống trùng báo cáo chạy trên Emulator để tránh ảnh hưởng số liệu công khai.
+
+Ngân sách 0 đồng. Firestore (default) tại asia-southeast1 đã có, Rules cloud đã phát hành với quyền theo từng hồ sơ. Dùng APK Demo cùng Auth và Firestore Emulator cho báo cáo, thống kê, lịch sử phiếu riêng và liên kết có đồng thuận. APK Khách dùng được ngoại tuyến. Không thử báo cáo trên dữ liệu thật.
+
+Hộp thư trong ứng dụng nhận sự kiện HIGH qua Firestore. Có thể bật thông báo Android cục bộ ở Quản lý người thân khi app đang mở. Khi đã đóng app, xem hộp thư ở lần mở tiếp theo. Source backend FCM chỉ dùng minh họa và kiểm thử cục bộ. Không có push nền đã triển khai.
+
+[Kiến trúc](docs/ARCHITECTURE.md) · [Spark và hạn mức](docs/FREE_TIER_LIMITATIONS.md) · [Diff Rules đã phát hành](docs/FIRESTORE_RULES_DIFF.md) · [APK và ký bản phát hành](docs/RELEASE_GUIDE.md).
+
+## Tài liệu thực hành ban đầu và các mốc phát triển trước tích hợp
+
+Các hướng dẫn tạo project dưới đây chỉ dùng để học. Trạng thái cuối nằm trong bảng kiểm toán và báo cáo kiểm thử ở đầu trang.
 
 ## 1. Mở project đã chuẩn bị
 
 1. Mở Android Studio. Chọn **Open** ở màn hình chào hoặc **File → Open**.
-2. Mở thư mục `D:\Mobile\ScamShieldAndroid` chứa `settings.gradle.kts`, không chọn riêng `app`. Nếu IDE hỏi về độ tin cậy của dự án, xem lại mã và chọn Trust khi bạn đồng ý.
+2. Mở thư mục gốc chứa `settings.gradle.kts`, không chọn riêng `app`. Nếu IDE hỏi về độ tin cậy của dự án, xem lại mã và chọn Trust khi bạn đồng ý.
 3. Chờ Gradle Sync. Nếu cần, chọn **File → Sync Project with Gradle Files**. Khi lỗi JDK, vào **Settings → Build, Execution, Deployment → Build Tools → Gradle** và chọn JDK đi kèm Android Studio (jbr).
 4. Mở **Tools → Device Manager**, bấm ▶ bên cạnh Small_Phone. Nếu máy ảo chưa khởi động được, kiểm tra System Image đã cài hoặc tạo máy mới có API 26 trở lên.
 5. Chọn cấu hình **app**, thiết bị **Small_Phone**, rồi nhấn Shift + F10. Màn đầu tiên phải là Trang chủ ở chế độ khách.
@@ -57,7 +87,7 @@ setContent {
 4. Nhấn Back ở Kết quả sẽ quay lại màn nhập. launchSingleTop tránh thêm trùng trang trên cùng. Khi chọn tab khác, popUpTo giữ Trang chủ làm gốc. Chuyển tab không giữ nhiều ngăn xếp riêng.
 5. Muốn thêm màn hình, thêm giá trị vào Screen, đăng ký composable trong NavHost và gọi go từ nút tương ứng. Chỉ thêm vào tabs nếu cần một tab chính mới.
 
-## 4. Kiểm tra trước khi chuyển sang Firebase hoặc CameraX
+## 4. Kiểm tra các chức năng cơ bản
 
 | Thao tác | Kết quả mong đợi |
 |---|---|
@@ -77,15 +107,15 @@ Chạy kiểm thử Kotlin và tạo APK trong Terminal PowerShell ở thư mụ
 .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
 ```
 
-APK nằm tại app/build/outputs/apk/debug/app-debug.apk. Unit test thuộc app/src/test/java/vn/scamshield/domain. Các bài này kiểm tra luật Kotlin, chưa kiểm tra thao tác UI.
+Bản demo và bản khách tạo APK cùng đường dẫn khi build lần lượt. APK nằm tại app/build/outputs/apk/debug/app-debug.apk. Unit test thuộc app/src/test/java/vn/scamshield/domain. Các bài này kiểm tra luật Kotlin, chưa kiểm tra thao tác UI.
 
 ## Kết nối Firebase Authentication
 
-1. Truy cập [Firebase Console](https://console.firebase.google.com/), chọn tạo dự án, đặt tên ScamShieldVN, có thể bỏ qua Analytics. Trong Project Overview chọn thêm ứng dụng Android.
-2. Đăng ký chính xác package `vn.scamshield`. Tải google-services.json và đặt vào `D:\Mobile\ScamShieldAndroid\app\google-services.json`. Không dùng tệp khóa service account. Git đã bỏ qua cấu hình này.
+1. Truy cập [Firebase Console](https://console.firebase.google.com/), chỉ chọn dự án có ID đã được nhóm xác nhận. Dự án đã xác nhận là scamshieldvn-mmb. Dùng ứng dụng Android đã đăng ký, xem [hướng dẫn](docs/FIREBASE_SETUP.md).
+2. Đăng ký chính xác package `vn.scamshield`. Tải google-services.json và đặt vào `app/google-services.json`. Không dùng tệp khóa service account. Git đã bỏ qua cấu hình này.
 3. Vào Build → Authentication → Get started → Sign-in method → Email/Password. Bật Email/Password, lưu lại.
-4. Trong Android Studio chọn File → Sync Project with Gradle Files rồi chạy lại app. Nếu thiếu tệp ở bước 2, app vẫn quét được, các nút gửi yêu cầu tài khoản bị vô hiệu hóa.
-5. Dùng email thử nghiệm do bạn quản lý. Đăng ký → mở thư → bấm liên kết → quay lại ứng dụng → Kiểm tra xác minh. Kiểm tra đăng xuất, đăng nhập lại và quên mật khẩu. Kiểm tra UID trong Authentication → Users. Không chia sẻ mật khẩu, OTP hay liên kết xác minh.
+4. Chỉ bản cloud đọc JSON. Kiểm tra chế độ build theo [hướng dẫn Firebase](docs/FIREBASE_SETUP.md). Bản khách không cần cấu hình.
+5. Dùng email thử nghiệm do bạn quản lý. Trên tài khoản thử được duyệt, đăng ký → mở thư → bấm liên kết → quay lại ứng dụng → Kiểm tra xác minh. Kiểm tra đăng xuất, đăng nhập lại và quên mật khẩu. Kiểm tra UID trong Authentication → Users. Không chia sẻ mật khẩu, OTP hay liên kết xác minh.
 6. Khi chưa có Firebase, vẫn có thể build và chạy kiểm thử cục bộ. Để tạo lại project, đối chiếu cả AndroidManifest.xml, app/build.gradle.kts và các package data/local, feature/history, feature/auth, feature/qr với mã nguồn hiện tại.
 
 ## Tiếng Việt và URL
@@ -96,7 +126,7 @@ Nhập www.shoppe.vn để thử cảnh báo 45 điểm. URL thiếu giao thức
 
 ## Giới hạn
 
-CameraX và ML Kit đọc QR trên thiết bị. Nên thử trên điện thoại có camera thật. Lịch sử được lưu cục bộ bằng Room, tách theo khách và UID Firebase. Bill OCR dùng ML Kit để đọc ảnh trên thiết bị và lưu kết quả đối chiếu vào Room. Firestore và gửi báo cáo đang chờ tích hợp. Điểm thấp không đảm bảo an toàn.
+CameraX và ML Kit đọc QR trên thiết bị. Nên thử trên điện thoại có camera thật. Lịch sử được lưu cục bộ bằng Room, tách theo khách và UID Firebase. Bill OCR dùng ML Kit để đọc ảnh trên thiết bị và lưu kết quả đối chiếu vào Room. Tra cứu, báo cáo và liên kết gia đình cần Firebase Auth và Firestore với Rules phù hợp. Điểm thấp không đảm bảo an toàn.
 
 ## Kiểm thử lịch sử Room
 
@@ -120,7 +150,7 @@ Có thể chạy RoomHistoryTest trong app/src/androidTest trên máy ảo. Bộ
 
 ## Kiểm thử QR và bill trên điện thoại Android
 
-Cài APK debug 0.3 đè lên bản debug trước. Giữ nguyên ứng dụng và dữ liệu để kiểm tra Room tự nâng cơ sở dữ liệu từ phiên bản 1 lên 2. Hồ sơ khách và từng UID Firebase giữ lịch sử riêng trên mỗi thiết bị.
+Chỉ kiểm tra cập nhật trên hồ sơ thử cùng applicationId và khóa ký. Không cài đè bản thật để demo. Bản Khách mới tách package, không chuyển dữ liệu giữa các package. Kiểm thử migration 1 lên 2 bằng RoomHistoryTest. Hồ sơ khách và từng UID Firebase giữ lịch sử riêng trên mỗi thiết bị.
 
 | Ca | Thao tác | Kết quả mong đợi |
 |---|---|---|
@@ -132,3 +162,32 @@ Cài APK debug 0.3 đè lên bản debug trước. Giữ nguyên ứng dụng v�
 | Lịch sử | Lọc Bill, mở chi tiết. Buộc dừng app rồi mở lại và kiểm tra thêm lần nữa | Trạng thái và số tiền vẫn còn. Dữ liệu quét cũ giữ nguyên |
 
 Nếu OCR đọc sai hoặc không gợi ý số tiền, hãy đối chiếu với ảnh và tự nhập vào ô Số tiền trên ảnh. OCR chỉ đọc ảnh người dùng chọn và Room lưu hai số tiền cùng bản tóm tắt kết quả. Ứng dụng không lưu ảnh hoặc văn bản OCR vào Room. Kết quả bill chỉ phản ánh số tiền trên ảnh. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng.
+
+## Kiểm thử bản 0.4
+
+| Hạng mục | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| Rule Engine | Nhập “Gui ma OTP gap. Dong phi de nhan thuong.” | Có dấu hiệu xin OTP, thúc giục và yêu cầu trả phí trước. Tổng 95/100 |
+| Rule Engine | Nhập “Đừng gửi OTP ngay!” | 0/100 |
+| QR | Mở hai ảnh QR trong test-fixtures trên máy tính. Quét từ điện thoại và cấp quyền camera | Xem trước URL hoặc tin nhắn còn đủ dấu. Sau khi xác nhận và phân tích, kết quả xuất hiện dưới bộ lọc QR |
+| QR từ chối quyền | Tắt quyền camera của app trong Cài đặt Android rồi vào Quét QR | Hiện hướng dẫn cấp quyền, có thể quay lại |
+| Chia sẻ URL | Trong Chrome, mở example.org → Chia sẻ → ScamShield VN | Mở ô Kiểm tra URL đã điền. Có thể sửa trước khi bấm Phân tích |
+| Chia sẻ văn bản | Bôi đen tin nhắn mẫu rồi chọn Chia sẻ → ScamShield VN | Mở ô Tin nhắn và giữ dấu. Không tự tạo bản ghi trước khi nhấn Phân tích |
+| Luyện phản xạ | Vào Trang chủ → Luyện phản xạ, trả lời 9 câu | Có phản hồi sau mỗi câu, tổng số câu đúng và nút Luyện lại |
+| Gemini | Với bản Cloud thử nghiệm đã cấu hình, phân tích tin nhắn rồi nhấn Giải thích bằng Gemini | Sau khi cấu hình AI Logic và App Check, hiện lời giải thích tiếng Việt. Khi mất mạng, phần giải thích trên thiết bị vẫn có sẵn |
+
+### Bật Gemini trong Firebase
+
+Gemini tắt trên toàn bộ APK bàn giao. Chỉ sau khi hoàn thành [App Check](docs/MANUAL_SETUP.md), build thử riêng bằng `.\gradlew.bat -PfirebaseMode=cloud -PgeminiReady=true :app:assembleDebug`. Chế độ Khách và Demo không gửi yêu cầu đến Gemini. Demo dùng Auth và Firestore Emulator cục bộ.
+
+1. Trong Firebase Console, mở **AI Services → AI Logic → Get started** và chọn **Gemini Developer API**. Làm theo các bước cho ứng dụng Android `vn.scamshield`. Mã nguồn gọi Gemini qua Firebase AI Logic và sử dụng `google-services.json` của dự án hiện tại. Không chèn API key Gemini vào mã Android.
+2. Để thử bằng APK debug, bấm **Giải thích bằng Gemini** một lần rồi tìm tag `DebugAppCheckProvider` trong Logcat. Trong Firebase Console, mở **App Check → Apps → vn.scamshield → Manage debug tokens** và thêm token hiển thị trên máy đó. Giữ token riêng trên thiết bị phát triển, không đưa vào ảnh báo cáo hoặc Git. Thử lại trong app sau khi đăng ký.
+3. Bản release sử dụng **Play Integrity**. Cấu hình nhà cung cấp và xác minh từ bản phân phối thử trên Google Play trước khi dùng Gemini trong bản phát hành.
+
+Kết quả tin nhắn và URL luôn có mục **Giải thích trên thiết bị**. Bản Khách và Demo dùng mục này ngoại tuyến. Bản Cloud có cờ thử nghiệm chỉ gọi Gemini Developer API khi người dùng nhấn **Giải thích bằng Gemini**. Yêu cầu chỉ chứa loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu từ danh sách cố định. App báo riêng mất mạng, chạm hạn mức và hết thời gian chờ, giữ giải thích trên thiết bị và điểm Rule Engine.
+
+Kiểm thử quota bằng ngoại lệ giả lập trong `GeminiRequestTest`. Khi muốn thử Gemini thật, chỉ dùng dự án còn ở gói Spark và mô hình hỗ trợ hạn mức miễn phí. Nếu Console yêu cầu bật thanh toán hoặc hết hạn mức, dùng giải thích trên thiết bị.
+
+## Kiểm thử bản 0.5
+
+Xem [bộ dữ liệu và kết quả Rule Engine](docs/RULE_ENGINE_EVALUATION.md) và [checklist QR, chia sẻ ảnh và tra cứu URL](docs/P0_CHECKLIST.md).

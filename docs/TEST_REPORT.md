@@ -1,0 +1,209 @@
+# Nghiệm thu 0.5 · ngày 22/12/2026
+
+Source **e66b8be** trên integration/final-scamshield-vn. Các con số dưới đây thay thế kết quả bản 0.3. Không thay đổi app hoặc Gradle sau khi kiểm thử.
+
+| Phép thử | Kết quả cuối | Môi trường |
+|---|---|---|
+| :app:assembleDebug, :app:testDebugUnitTest và :app:lintDebug | Thành công, **63/63** JVM và 0 lỗi, 17 cảnh báo cho mỗi chế độ | Guest, Demo và Cloud, AGP 9.4.1, Gradle 9.6.0 |
+| :app:assembleRelease và :app:lintRelease | Thành công, 0 lỗi, 17 cảnh báo. Release chưa ký | Cloud, cờ Gemini và push tắt |
+| :app:assembleDebugAndroidTest và AndroidJUnitRunner | Guest 18/18 ngoại tuyến trong 34,46 giây. Demo **24/24** trong 40,692 giây, chạy riêng thêm 1/1 khi từ chối thông báo | Medium Phone API 36, Auth + Firestore Emulator cho Demo |
+| CloudPairTest | **1/1** qua tất cả mốc, bỏ mạng SDK và kết nối lại, HIGH, quyền, chặn trùng, thông báo và hủy liên kết | Android SDK trên AVD với Auth và Firestore thật |
+| Firestore Rules | **18/18** | Local Emulator Suite, không deploy |
+| Backend push | **3/3** | Logic và giao dịch emulator, thay thế thao tác gửi FCM |
+
+Các cảnh báo lint là 1 AndroidGradlePluginVersion, 13 GradleDependency, 3 NewerVersionAvailable. Máy có thêm metadata phiên bản kotlinx-serialization-json sau lần build online, nên số cảnh báo bản Guest và Demo cuối tăng từ 16 lên 17. Không đổi toolchain hoặc tắt kiểm tra. Không chạy testReleaseUnitTest.
+
+Trong cloud, tạo mới hai danh tính @example.test và kiểm soát cờ xác minh bằng IAM cho đúng cặp mới. Guest bị từ chối. Đăng nhập lại, chuyển UID, kiểm tra tra cứu, chấp thuận hai chiều, gọi phân tích HIGH, từ chối gửi lặp, xác minh thông báo xuất hiện và bị gỡ lúc logout, đánh dấu đã đọc và chặn sau hủy liên kết. Hai tài khoản và hai tài liệu riêng còn lại đã được thu hồi, kiểm tra theo khóa. Không gửi email hay phiếu thử vào cộng đồng thật. LocalNotification.show được gọi trực tiếp với sự kiện đã kiểm tra, chưa xác minh luồng UI đồng thời hai máy.
+
+## Hiệu năng và UI của bản tích hợp
+
+Đo Cloud Debug trên AVD Medium Phone API 36 đã đăng xuất, 2 lõi và RAM 2.048 MiB, không chạy đồng thời Gradle. Dùng am start -W, trạng thái COLD với -S lần lượt 2.743, 2.841 và 2.768 ms. Trung vị 2.768 ms. HOT 115 ms và WARM 803 ms là một lần mỗi loại. dumpsys meminfo ghi nhận PSS 173.884 KB, RSS 294.732 KB trong một ảnh chụp. Không dùng để kết luận rò rỉ bộ nhớ, so sánh hiệu năng release hoặc dự đoán trên máy thật.
+
+UI Automator trên Guest xác nhận Tin nhắn → Dùng mẫu → Phân tích 80/100 và giải thích cục bộ, Liên kết URL → Dùng mẫu 30/100, trả lời đúng câu đầu và sang câu 2/9. Script đầu không lấy được cây giao diện từ /dev/tty. Chuyển sang file XML riêng trên máy ảo và đọc lại thành công. Đã lặp lại ba luồng này với chế độ tối và font_scale 1.3, kiểm tra được các nhãn và chuyển bước. Đây không phải phép đo tỷ lệ tương phản. Không truy cập website. Chưa thử TalkBack hoặc toàn bộ tổ hợp kích thước màn hình.
+
+## Ma trận nghiệm thu
+
+Dấu — là chưa chạy hoặc không áp dụng. Không có kiểm thử điện thoại vật lý trong đợt tích hợp. Android dưới đây là AVD API 36, dùng thiết bị tạm, không có tài khoản cá nhân. Không cộng dồn số ca giữa các lần chạy lại.
+
+| Chức năng và mã | Triển khai | JVM hoặc Guest ngoại tuyến | Demo và Emulator | Cloud thật | Việc còn lại |
+|---|---|---|---|---|---|
+| Rule Engine và URL · 789b26b | Có | 48 mẫu hồi quy, ngưỡng, Unicode, IDN, IPv4 | Fixture QR, HIGH | Kích hoạt HIGH qua ViewModel | Đo trên tập độc lập |
+| QR · 789b26b | Có | ML Kit đọc URL, văn bản và từ chối payload sai | Fixture | — | Camera thật, kiểm tra quyền, sao chép và hộp thoại mở đích |
+| SharedContent và MainActivity · e66b8be | Có | Gửi ảnh, text, URL, thay ảnh, tái tạo Activity | AndroidTest | — | Chia sẻ từ ứng dụng khác trên máy thật |
+| OCR · 2f673bd, e66b8be | Có | Parser, ảnh hỏng/lớn/quá giới hạn, OCR thật, tiền và phí | AndroidTest | Không gửi | Kiểm tra thêm mẫu có quyền sử dụng |
+| Room · 2f673bd | Có | Tách owner, lưu/mở lại, migration, bill | Cập nhật cùng ID sau tra cứu | — | Chưa có mã hóa DB riêng |
+| Auth · b505c74 | Có | — | Đăng ký, xác minh giả lập, lỗi đăng nhập | Hai tài khoản, xác minh bằng IAM | Email thật, đặt lại mật khẩu |
+| Community · b505c74, 789b26b | Có | Khóa băm, ngưỡng và chống cộng lặp | Ghi, trùng, đếm, nâng 60→70, Rules và phân trang | Tra cứu âm, đọc riêng, từ chối trái quyền | Không ghi thử vào thống kê thật |
+| Family · b505c74, 47294f8 | Có | Policy | Đồng thuận, nhiều người nhận, đọc và hủy | Mời, chấp thuận, HIGH, đọc, hủy và chặn | Thử hai thiết bị vật lý |
+| Cảnh báo cục bộ · 4db83f4 | Có | — | Kiểm tra quyền và logout | Đăng và gỡ khi logout qua hàm hiển thị | Không có FCM nền |
+| Giải thích · 85c0492, 5a0578f | Offline có, SDK tùy chọn | Prompt, JSON, lỗi, fallback, quota và giới hạn | — | Chưa bật | Cần Console, App Check và QA với model |
+| Luyện phản xạ · 198a631 | 9 câu | Chấm, khóa đáp án, khôi phục và tổng kết | — | — | Chưa có đối thoại AI |
+| Safe Browsing, LiteRT và push nền | Hoãn | — | Chỉ kiểm tra backend push cục bộ | — | Xem FREE_TIER_LIMITATIONS.md |
+
+## Nhật ký tích hợp theo trình tự mới nhất trước
+
+### Tích hợp 0.5 · N · hồi quy sau sửa Share
+
+Rules 18/18 và backend 3/3 trên Emulator. Lượt đầu Guest 16/18 và Demo 22/24 do hai ca lifecycle PRE_ON_CREATE. Sửa Intent xong Guest 17/18. Từ ảnh chụp AVD xác định test cuộn tới cuối trang, bỏ qua kết quả OCR. Đã cho phép cuộn ngược trong test, giữ các assertion. Guest cuối 18/18 trong 34,46 giây, không có mạng mặc định trước và sau. Gồm 6 OCR, 4 Room, 3 Share, 3 QR và 2 fixture. Guest và Demo JVM 63/63 mỗi chế độ. Lint sau build lại 0 lỗi, 17 cảnh báo phiên bản trên mỗi bản.
+
+### Tích hợp 0.5 · G–M
+
+Đã build Cloud Debug với geminiReady=true, 63/63 JVM. Các ca AI dùng dữ liệu giả lập và không gọi API. Kiểm tra Console và máy thật còn thiếu. Chờ ma trận APK mặc định và AVD.
+
+### Tích hợp 0.5 · C–F
+
+Guest ban đầu 55/55. Sau bổ sung 59/59, assembleDebug và assembleDebugAndroidTest thành công sau sửa normalizeMimeType nullable. Corpus 48 mẫu, TP 19, FP 3, TN 21, FN 5 ở ngưỡng 35. Chờ kiểm thử trên AVD.
+
+### Tích hợp 0.5 · A–B
+
+Đối chiếu API chỉ đọc. Android khớp, Email/Password bật, (default) asia-southeast1 freeTier true, billing false. Rules khớp SHA-256 DC7E507EC8BA7604CF25D3DE22428EFCBF1EE77E0AEAEC8A6EBEE5108913B579. AI Logic, Gemini Developer API, App Check và Functions đều tắt.
+
+## Lưu trữ kết quả phiên 0.3 trước mã Sơn
+
+Ngày 22/12/2026. Kiểm tra trên Windows với AGP 9.4.1, Gradle 9.6.0, compileSdk và targetSdk 37, minSdk 26. Môi trường Android là AVD Medium Phone API 36 tạm, không dùng tài khoản có sẵn. Các con số dưới đây là kết quả lần chạy riêng, không cộng dồn bản build hoặc các lần thử lại.
+
+## Bản bàn giao
+
+| Phạm vi | Kết quả |
+|---|---|
+| Guest Debug | assembleDebug, assembleDebugAndroidTest, 39/39 testDebugUnitTest, lintDebug 0 lỗi và 16 cảnh báo |
+| Demo Debug | assembleDebug, assembleDebugAndroidTest, 39/39 testDebugUnitTest, lintDebug 0 lỗi và 16 cảnh báo |
+| Cloud | assembleDebug và assembleRelease qua. 39/39 testDebugUnitTest. lintDebug và lintRelease mỗi bản 0 lỗi và 16 cảnh báo. Release chưa ký |
+| Firestore Rules | 18/18 nhóm trên Local Emulator Suite trước deploy, gồm thêm hai báo cáo đồng thời, bộ đếm sai, truy vấn gia đình không đăng nhập và hủy liên kết cùng giao dịch với gửi cảnh báo |
+| Backend | 3/3 với Firestore Emulator và hàm gửi thay thế. Không dùng FCM thật hoặc deploy Functions |
+| Android Demo | 17/17 trong 73,569 giây trên API 36 với 6 LocalFirebaseTest, 2 QR, 5 OCR và 4 Room. Kiểm tra riêng quyền thông báo bị từ chối 1/1, sau đó cấp quyền rồi chạy đủ bộ |
+| Android Guest | 9/9 OCR và Room trong 11,68 giây, xác minh Active default network none cả trước và sau rồi khôi phục mạng |
+| Android Cloud | 1/1 CloudPairTest trên SDK Android với Firebase thật sau sửa đăng xuất. Kiểm thử giới hạn trong cặp tạm và tra cứu tổng hợp, không tạo phiếu công khai |
+
+Task đã kiểm tra với :app:tasks --all. Mỗi chế độ chạy qua -PfirebaseMode tương ứng và cache Gradle offline. Bài riêng cloud nằm ngoài source test mặc định. Cần -PcloudQa=true để tạo APK kiểm thử riêng và mã phiên mới để chạy đúng lớp. Lần cấu hình đầu dùng thư mục Java, Kotlin tích hợp của AGP không biên dịch CloudPairTest. Đã đổi sang thư mục Kotlin và kiểm tra DEX. Kiểm tra aapt và apksigner, cờ build, checksum của các APK tại [RELEASE_GUIDE.md](RELEASE_GUIDE.md).
+
+JVM gồm 3 BillAmounts, 9 BillParser, 5 CommunityTarget, 4 FamilyPolicy, 2 PushPolicy, 5 RuleEngine, 6 SparkTest và 5 UrlRules. Hai bài mới bao phủ giới hạn giữ các khóa đã báo, điểm biên 0/34/35/69/70/100, dữ liệu đầu vào giải thích và chặn bill. Không có đánh giá độ chính xác ML. Còn 13 GradleDependency, 2 NewerVersionAvailable, 1 AndroidGradlePluginVersion. Không tắt detector hay đổi toolchain.
+
+ADB và UI Automator trên bản khách cuối mở hai màn phân tích, chọn mẫu và kiểm tra kết quả 80/100 cho tin nhắn và 30/100 cho URL. Đã thấy nút chọn ảnh bill. Action mở Family khi chưa đăng nhập dẫn đến yêu cầu xác minh. Lượt này không lặp lại toàn bộ thao tác Photo Picker, xem kết quả bản trước phía dưới.
+
+## Bằng chứng cloud và phạm vi cách ly
+
+- Chỉ phát hành Rules cho (default) tại asia-southeast1 trên scamshieldvn-mmb sau khi so khớp bản trước và diff. Tải lại và kiểm tra từng byte. Xem [sao lưu và rollback](FIREBASE_SETUP.md).
+- Dùng SDK Android trên AVD mới với hai tài khoản ngẫu nhiên mỗi lượt. Đăng ký bằng SDK, kiểm tra không đăng nhập và email chưa xác minh bị từ chối. Quản trị viên chỉ đặt trạng thái email đã xác minh cho đúng cặp mới của phiên qua IAM. Không thử gửi thư, đường dẫn xác minh email thực, đặt lại mật khẩu hay tài khoản người dùng thật.
+- Sau đăng nhập, tra cứu khóa ngẫu nhiên không có phiếu, đọc trang cá nhân rỗng, kiểm tra đọc chéo bị từ chối, thử ngắt và mở lại kết nối Firestore SDK. Không tạo phiếu thật vì sẽ thay đổi thống kê công khai. Tạo báo cáo, chống trùng phiếu, tăng bộ đếm, tranh chấp và lịch sử nhiều trang chỉ xác nhận bằng emulator. Không làm cạn quota thật. Kiểm tra thông báo RESOURCE_EXHAUSTED bằng lỗi SDK tạo trong test.
+- A gửi lời mời, tự kích hoạt bị từ chối. B xác nhận. Cả hai thấy liên kết. ScanViewModel dùng mẫu tổng hợp và RuleEngine thật với Room trong RAM, phát HIGH qua FamilyViewModel. Quan hệ được kiểm tra trên server. Gửi trùng bị từ chối. B đánh dấu đã đọc rồi hủy. A không đọc được hộp thư của B, không thể gửi theo liên kết cũ.
+- Lượt cloud đầu đã tới bước kiểm tra sau hủy nhưng hết thời gian khi kiểm tra thông báo và đăng xuất. Hai lần chờ ban đầu chưa tách nhãn nên không kết luận chính xác lần chờ nào bị trễ. Review phát hiện hai nơi cập nhật account có thể làm mất tín hiệu đổi UID. Đã giao collector cập nhật hồ sơ, gọi hủy thông báo trực tiếp sau đăng xuất và kiểm tra riêng từng mốc trong NotificationChecks.kt. Lần thử mới dùng người nhận B khi liên kết còn hiệu lực. Chỉ mô phỏng phần gọi hiển thị sau khi đã nhận sự kiện và xác minh quan hệ, chưa phải luồng click xuyên suốt hai máy.
+- Lượt cuối báo đủ các mốc thông báo xuất hiện, UID đã đăng xuất, thông báo bị xóa, không hiện lại khi đã đăng xuất, chuyển lại tài khoản B, đánh dấu đã đọc và hủy liên kết. Đã dọn mỗi lượt hai tài khoản thử và hai document còn lại gồm cảnh báo và stamp của cặp. Chính ứng dụng đã xóa liên kết trong luồng hủy. Kiểm tra lại đúng các khóa của phiên và metadata dự án sau khi dọn. Billing vẫn tắt, một database freeTier=true và nội dung Rules đúng bản đã duyệt. Không gửi FCM thật.
+
+## Hiệu năng và giới hạn
+
+Bản Cloud Debug sau sửa (47294f8), AVD API 36 2 CPU và 2 GB RAM, sau khi đăng xuất. Ba lần am start -S -W trả COLD với TotalTime 2.930, 3.074 và 3.388 ms, trung vị 3.074 ms. Sau khi bấm Home rồi mở lại, LaunchState HOT là 138 ms. Đóng Activity bằng Back rồi mở lại cho WARM 805 ms. Khoảng 2 giây sau lượt mở lạnh thứ ba, dumpsys meminfo ghi TOTAL PSS 169.114 KB và RSS 293.344 KB. Đây là quan sát debug, không phải số liệu máy vật lý, peak RAM hay thước đo mức cải thiện. Phiên trước sửa từng ghi nhận trung vị mở lạnh 5.637 ms, HOT 197 và WARM 1.340 ms trên AVD khác trạng thái tải. Không suy luận tốc độ tăng từ chênh lệch này.
+
+Rà soát tĩnh cho thấy Room truy vấn gần nhất có LIMIT, ML Kit giải mã ảnh có giới hạn và đóng recognizer, CameraX giải phóng khung và tháo analyzer khi dispose, listener dùng StateFlow và awaitClose. Giới hạn còn lại gồm truy vấn đầy đủ lịch sử nếu mở màn danh sách, kết quả khi hoạt động bị hủy giữa lần quét, bộ nhớ dài hạn, lời mời không giới hạn theo nhiều tài khoản và việc không thể chứng minh một sự kiện HIGH do máy khách tạo. Không dùng đánh giá tĩnh thay cho thử nghiệm bộ nhớ.
+
+Chưa thử điện thoại thật, camera vật lý, TalkBack, release đã ký, stress test hoặc profiler tìm leak dài hạn. Không có FCM nền, chưa có Share Intent, Gemini, luyện phản xạ, Safe Browsing hay LiteRT trên nhánh. Không dùng dữ liệu tài chính cá nhân khi thử.
+
+---
+
+## Lịch sử trước khi mở Firestore
+
+Các kết quả và ghi chú khóa Firestore bên dưới thuộc các bản cũ, không phải trạng thái của bản bàn giao hiện tại.
+
+### Kiểm thử bản Spark ngày 22/12/2026
+
+Áp dụng cho source đến commit 4db83f4. Chạy lại sau thay đổi Firestore, quyền và thông báo. Các số liệu QA ở cuối là lịch sử của bản cũ. Không cộng chung số test giữa các chế độ hoặc lần chạy.
+
+### Kết quả trước phát hành Rules
+
+| Chế độ | Task và kết quả |
+|---|---|
+| Khách | assembleDebug, assembleDebugAndroidTest, testDebugUnitTest 37/37 và lintDebug 0 lỗi 16 cảnh báo |
+| Demo | assembleDebug, assembleDebugAndroidTest, testDebugUnitTest 37/37 và lintDebug 0 lỗi 16 cảnh báo |
+| Cloud | assembleDebug, testDebugUnitTest 37/37, lintDebug 0 lỗi 16 cảnh báo. assembleRelease và lintRelease qua, 0 lỗi 16 cảnh báo. Release chưa ký |
+| Khách API 36 | AndroidJUnitRunner lọc vn.scamshield.data.local, 9/9 trong 11,283 giây. Xác nhận Active default network none trước và sau, khôi phục kết nối |
+| Demo API 36 | 17/17 trong 16,531 giây, gồm 2 QR, 6 LocalFirebaseTest, 5 OCR, 4 Room. Chạy thêm riêng localNotificationHonorsSessionAndPermission khi chưa cấp quyền, 1/1 trong 1,778 giây |
+| Rules | 14/14 trên demo-scamshield-vn. Phiếu chỉ chủ xem, thiếu hoặc quá limit bị chặn. 12 mẫu cùng thời điểm trả 10 + 2 mục khác nhau. Hạn chế truy vấn hộp thư và liên kết, chống giả UID, sửa dữ liệu, ghi bộ đếm sai, liên kết trái phép và gửi sau hủy |
+| Backend | 3/3 bài test Node với Firestore Emulator, kiểm tra xác nhận thiết bị và quyền gửi, hàm gửi giả lập. Không gửi FCM thật |
+| Cloud thật | Chỉ kiểm tra metadata, ứng dụng Android, billing và Rules qua CLI và API đọc. Không thử tài khoản hoặc dữ liệu cloud. Không triển khai |
+
+Đã xác minh task bằng :app:tasks --all. Lệnh Android theo [hướng dẫn](MANUAL_SETUP.md), Rules và backend theo [Firebase](FIREBASE_SETUP.md). Bốn HTML lint, APK cùng SHA256SUMS.txt ở app/build/outputs/handoff/. Kết quả aapt và apksigner tại [RELEASE_GUIDE.md](RELEASE_GUIDE.md). Còn 13 GradleDependency, 2 NewerVersionAvailable, 1 AndroidGradlePluginVersion cho từng chế độ, không bỏ qua detector. Không đổi toolchain.
+
+### Phạm vi tự động
+
+- JVM gồm 3 BillAmounts, 9 BillParser, 5 CommunityTarget, 4 FamilyPolicy, 2 PushPolicy, 5 RuleEngine, 5 UrlRules và 4 SparkTest. Các test mới gồm hết hạn cache, giới hạn gửi sau thành công, ngăn phát lại backlog, trùng và offline.
+- Android dùng AVD Medium Phone API 36 tạm thời, chỉ đọc. Kiểm thử đăng ký, email xác minh qua Auth Emulator, đăng nhập sai, đăng xuất, chuyển UID, tra cứu, phiếu riêng, gửi trùng, ngắt mạng Firestore SDK, liên kết, từ chối, thu hồi, HIGH qua ViewModel, hai người nhận, đánh dấu đã đọc, kiểm tra quyền sau hủy và truy vấn theo con trỏ.
+- Thông báo cục bộ chạy trên Android với POST_NOTIFICATIONS lần lượt bị từ chối và được cấp. Kiểm tra trực tiếp hàm tạo thông báo với UID khác, tài khoản đúng và gửi trùng. Các phần listener, chính sách sự kiện và hiển thị hệ thống được thử riêng. Chưa chạy xuyên suốt hai máy qua UI từ lúc quét đến lúc bấm thông báo. RESOURCE_EXHAUSTED và PERMISSION_DENIED được kiểm tra bằng đối tượng lỗi SDK, không làm cạn quota thật.
+- ADB và UI Automator trên APK khách xác nhận mẫu tin nhắn 80/100, mẫu URL 30/100, điều hướng tới nút chọn ảnh và action mở Family bị chặn khi chưa đăng nhập. Lần đầu bị che bởi hộp thoại System UI isn't responding của máy ảo. Chọn Wait và chạy lại thành công. Không thấy lỗi ANR của ứng dụng trong lần kiểm tra này. Luồng chọn ảnh đến kết quả đối chiếu được kiểm tra ở bản trước, không lặp lại toàn bộ trên APK Spark.
+
+### Lỗi gặp khi chạy và giới hạn
+
+- Khi chạy Gradle và AVD đồng thời, Windows có lúc còn dưới 500 MB RAM trống. Chạy build trước rồi dừng daemon của cache QA riêng, mở lại AVD để kiểm thử. Không đo benchmark mới.
+- Script PowerShell tạm ban đầu kiểm tra nhầm cả dòng OK sau tên AVD và chỉ khớp dạng số nhiều của kết quả runner. Sửa cách đọc dòng tên và chấp nhận cả 1 test lẫn nhiều tests, chạy lại đủ bộ. Không sửa kết quả hoặc loại bài test.
+- Chưa kiểm tra Firestore cloud vì Rules đang đóng, chưa phê duyệt cách ly dữ liệu. Chưa thử FCM thật, điện thoại vật lý, camera thật, TalkBack, mọi kích thước màn hình, vòng đời kéo dài hoặc bản release đã ký. Không suy ra độ chính xác từ mẫu tổng hợp.
+
+---
+
+## Lịch sử QA trước bản Spark ngày 22/12/2026
+
+Kết quả cho working tree trên nhánh feat/thien-bill-community-family, gốc e32d948. Chạy từng chế độ riêng, kiểm tra applicationId rồi lưu bản sao tại `app/build/outputs/handoff/`. Gradle dùng chung thư mục đầu ra nên lần build sau có thể thay sản phẩm lần trước. Các bài giống nhau giữa các chế độ được tính riêng theo từng lần chạy.
+
+| Bản | Build | JVM | Lint | Thiết bị |
+|---|---|---|---|---|
+| Khách, vn.scamshield.guest | debug và APK androidTest thành công | 33/33 | 0 lỗi, 16 cảnh báo | 9/9 OCR và Room ngoại tuyến, kiểm tra giao diện bên dưới |
+| Demo, vn.scamshield.demo | debug và APK androidTest thành công | 33/33 | 0 lỗi, 16 cảnh báo | 14/14 trên API 36 với Auth và Firestore Emulator, 16,649 giây |
+| Cloud, vn.scamshield | debug thành công | 33/33 | 0 lỗi, 16 cảnh báo | Chưa cài, chưa đăng nhập thật |
+| Cloud, vn.scamshield | release chưa ký thành công | Không có task testReleaseUnitTest trong cấu hình này | lintRelease 0 lỗi, 16 cảnh báo | Chưa ký, chưa cài |
+
+- Chạy :app:assembleDebug, :app:testDebugUnitTest, :app:lintDebug với từng -PfirebaseMode=guest, demo, cloud và :app:assembleDebugAndroidTest trên guest, demo. Bản cloud dùng :app:assembleRelease và :app:lintRelease. Lần gọi có thêm testReleaseUnitTest thất bại ở bước chọn task, sau đó chạy lại các task hợp lệ. Không bỏ test bị lỗi. Google Services sinh đúng project ID ở debug và release cloud. Bản cloud bàn giao chỉ bật kết nối Auth, chưa bật cờ Firestore và push.
+- JVM gồm 3 BillAmounts, 9 BillParser, 5 CommunityTarget, 4 FamilyPolicy, 2 PushPolicy, 5 RuleEngine và 5 UrlRules. Kiểm tra tiền, ký tự tiếng Việt, phí và số dư, nhiều ứng viên, dữ liệu thiếu, logic rủi ro, đầu vào cộng đồng, quyền liên kết, push và hồi quy bộ luật. Không đo độ chính xác nhận diện trên tập người dùng thực.
+- Demo gồm 5 BillOcrTest, 4 RoomHistoryTest, 3 LocalFirebaseTest và 2 FixtureRegressionTest. Bao gồm URI không hợp lệ, dữ liệu ảnh lỗi, ảnh trống 4800×1200, đọc nhiều lần, giới hạn preview, PNG mẫu, phân vùng lịch sử, mở lại, truy vấn mới nhất, xóa và migration. QR dùng hai PNG qua ML Kit rồi kiểm tra kết quả phân tích. Không thử camera vật lý.
+- Auth Emulator với dữ liệu tổng hợp, đăng ký và xác minh email, giao dịch cộng đồng, báo cáo lặp, thống kê, liên kết, HIGH, trạng thái đọc, hủy, hai người nhận, chuyển tài khoản và ngắt mạng Firestore SDK. Kiểm tra ở tầng SDK, repository và ViewModel. Chưa chạy tự động toàn bộ chuỗi thao tác tài khoản bằng Compose.
+- Guest lọc đúng package vn.scamshield.data.local. Lần đầu bật chế độ máy bay nhưng AVD còn mạng. Tắt thêm Wi-Fi rồi xác nhận `Active default network: none` trước và sau lượt chạy 9/9 trong 11,454 giây. Đã khôi phục cấu hình. Hai bài QR bổ sung sau đó chạy trong bộ demo.
+- UI Automator và ADB trên APK khách. Mở màn bill, qua Photo Picker hệ thống chọn PNG tổng hợp, thấy gợi ý 100.000 ₫. Chọn gợi ý, nhập 90000, kiểm tra cả hai ô, bấm xác nhận. Màn kết quả hiển thị sai lệch 10.000 ₫ và khuyến cáo kiểm tra số dư, lịch sử giao dịch trong ứng dụng ngân hàng. Kiểm tra riêng khi cỡ chữ 1,5 lần, nền tối, xoay ngang, đưa nền rồi mở lại vẫn thấy tiêu đề. Mẫu SMS đạt 80 điểm và URL 30 điểm, có cả hai trong lịch sử. QR hiện màn quyền camera. Action mở Family vẫn yêu cầu đăng nhập khi là khách.
+- Auth và Firestore Emulator dùng demo-scamshield-vn. 11/11 nhóm Rules qua, gồm từ chối UID giả, cập nhật sai bộ đếm, báo cáo trùng, sai chủ, sửa liên kết, truy cập hộp thư ngoài quyền và truy cập dữ liệu push. Backend 3/3 qua với Admin SDK kết nối Firestore Emulator và hàm gửi giả lập trong test. Không chạy dịch vụ FCM thật hay Functions Emulator. Node cục bộ 26.15.1 báo khác engines 22 của functions khi cài. Cần chạy lại trên Node 22 trước khi triển khai. Xem [lệnh kiểm thử](FIREBASE_SETUP.md).
+- Báo cáo Lint ở lint-guest.html, lint-demo.html, lint-cloud.html và lint-cloud-release.html trong thư mục handoff. Từ 30 cảnh báo đã xử lý 14 UseTomlInstead bằng catalog và MissingApplicationIcon bằng icon ứng dụng. Đã xử lý cả 5 UseKtx xuất hiện giữa quá trình sửa. Còn 13 GradleDependency (thêm khai báo lifecycle runtime), 2 NewerVersionAvailable và 1 AndroidGradlePluginVersion. Đây là thông báo phiên bản, giữ nguyên toolchain và các phiên bản đã dùng, tách đánh giá nâng cấp sang lần riêng. Không tắt lint.
+
+### Quan sát hiệu năng và môi trường
+
+AVD Medium_Phone_API_36, 2 CPU và 2048 MB, phiên chỉ đọc tạm. Đo debug demo khi máy chủ còn chạy build guest. Ba lượt mở lạnh qua adb shell am start -W -S có TotalTime 4.567, 4.802 và 3.688 ms, trung vị 4.567 ms. Một lượt mở nóng từ Home là 105 ms. Khoảng 2 giây sau lần mở lạnh thứ ba, dumpsys meminfo ghi TOTAL PSS 142.894 KB và RSS 231.888 KB. Chưa đo đỉnh bộ nhớ khi OCR hay dùng profiler phát hiện leak. Không dùng số liệu AVD này để kết luận hiệu năng thiết bị thật hoặc mức cải thiện.
+
+Đã khắc phục thiếu dung lượng cache trên C bằng cache Gradle tạm trong .gradle trên D và chạy với 2 worker. AVD Pixel ban đầu không khởi động ổn định, dùng Medium Phone. Các lượt Firebase chạy tuần tự để tránh trùng cổng. Không đổi phiên bản công cụ.
+
+### Phần chưa xác minh
+
+Chưa kiểm tra Auth hoặc giao dịch cloud thật, Rules đang phát hành, triển khai backend, push thật, thiết bị vật lý, TalkBack, camera thực, mạng chập chờn kéo dài, mọi thời điểm đăng xuất giữa tác vụ, xoay khi đang OCR, bộ nhớ dài hạn hoặc release đã ký. Chưa tích hợp các thay đổi chưa xuất hiện trên remote của Sơn. Xem [checklist](MANUAL_SETUP.md) và [đánh giá bảo mật](SECURITY_REVIEW.md).
+
+---
+
+## Nhật ký các mốc trước QA
+
+Các số liệu và giới hạn bên dưới thuộc từng phiên cũ. Dùng bảng QA đầu tài liệu cho APK bàn giao hiện tại.
+
+Baseline e32d948 đã có 13 test JVM và 5 test instrumented. Các kết quả bản mới được ghi riêng theo từng mốc.
+
+## M1
+
+- Đầu tiên 1/19 test thất bại do parser nhận 1,000,00. Đã sửa xử lý dấu thập phân trùng dấu phân nhóm. Lint từng dừng với lỗi nội bộ AsyncExecutionService khi đang sửa file. Chạy lại thành công, không tắt detector.
+- assembleDebug, assembleDebugAndroidTest, testDebugUnitTest và lintDebug thành công. 19/19 JVM. Lint 0 lỗi và 30 cảnh báo sau khi đổi sang AndroidX EXIF.
+- API 36, emulator-5554, install -r và AndroidJUnitRunner qua 6/6 gồm OCR bitmap, ảnh PNG tiếng Việt trong test-fixtures và 4 test Room. Các test ảnh dùng InputImage từ bitmap, chưa đi qua Photo Picker.
+- Chưa đo peak RAM hay kiểm tra độ chính xác trên dữ liệu ngân hàng thực. Chỉ kiểm tra EXIF Software cho một số tên trình chỉnh sửa. Không suy luận gian lận từ thông tin này.
+
+## M2
+
+- Build demo, 24/24 test JVM. Lint phát hiện thiếu includeSubdomains, đã sửa và chạy lại thành công với 0 lỗi và 31 cảnh báo.
+- 4/4 nhóm Rules trên Auth và Firestore Emulator, có kiểm tra ghi riêng lẻ, tăng sai số đếm, tài khoản chưa xác minh, giả mạo UID, trùng, gửi nhanh và đọc phiếu người khác.
+- 7/7 test Android API 36 trong vn.scamshield.demo. Test mới tạo người dùng tổng hợp, xác minh qua Auth Emulator, gửi báo cáo, kiểm tra số lượt, thống kê và gửi trùng qua Android SDK. Không sử dụng cloud.
+
+## M3 và lần kiểm tra tích hợp cuối
+
+- Build debug demo, assembleDebugAndroidTest, lintDebug và testDebugUnitTest thành công. Lint demo 0 lỗi và 31 cảnh báo. M3 ban đầu 28 test JVM, sau bổ sung trường hợp không nhận số tài khoản làm tên người nhận có 29/29 qua (3 BillAmounts, 7 BillParser, 5 CommunityTarget, 4 FamilyPolicy, 5 RuleEngine, 5 UrlRules).
+- 8/8 nhóm test Rules chạy qua emulators:exec trên demo-scamshield-vn. Ngoài 4 nhóm M2, có mời sai UID/tự mời/tự kích hoạt, từ chối truy cập ngoài liên kết, thay thành viên, đọc hoặc sửa cảnh báo của người khác, giả sender, gửi kèm text, lặp gửi nhanh, cặp ngược, hủy và từ chối.
+- 8/8 Android instrumentation trên API 36 bản .demo. Mở rộng bài gia đình để nối ScanViewModel và FamilyViewModel thật với Room in-memory, xác nhận quét thường và bill không phát sự kiện trước lượt HIGH. Hai người dùng Auth Emulator mời và xác nhận, nhận một cảnh báo từ lượt quét HIGH, đánh dấu đã đọc, hủy liên kết, thử gửi lại thất bại. Runner báo OK (8 tests), 7,267 giây trong lần kiểm tra cuối sau cập nhật backup. Đây là test ở tầng ViewModel, repository và Android SDK. Chưa phải test click xuyên suốt Compose.
+- Không thay đổi RuleEngine, UrlRules, các màn SMS/URL/QR, schema Room hoặc bộ công cụ Gradle. Không xóa bài test có sẵn. Kiểm tra git diff --check sạch.
+- Còn thiếu đánh giá trên điện thoại thật, TalkBack, thiết bị RAM thấp, offline kéo dài, hai thiết bị vật lý, chi phí/quy mô dịch vụ, Firebase thật, build release và FCM. Chưa thể suy ra tỷ lệ nhận dạng đúng từ các mẫu này.
+
+## Bản bàn giao
+
+- Sau khi thêm android:fullBackupContent cho thiết bị trước Android 12, cả hai biến thể chạy thành công assembleDebug, testDebugUnitTest, lintDebug và assembleDebugAndroidTest. Mỗi biến thể có 29 test JVM qua. Lint mỗi bản còn 0 lỗi, 30 cảnh báo gồm 14 UseTomlInstead, 12 GradleDependency, 2 NewerVersionAvailable, 1 AndroidGradlePluginVersion, 1 MissingApplicationIcon. Không nâng toolchain hoặc bỏ qua lint.
+- Bản khách chạy 6 bài OCR và Room. Hai bài LocalFirebaseTest có assumeTrue giới hạn cho .demo nên bị bỏ qua ở bản khách dù runner liệt kê tổng cộng 8. Bản .demo chạy đủ 8/8 khi có hai dịch vụ local.
+- UI Automator trên AVD API 36 mở thành công bản .demo. Nhấn Đối chiếu bill thấy nút Chọn ảnh bill. Khi đang là khách, chọn Bảo vệ người thân hoặc Cộng đồng đều dẫn tới hướng dẫn đăng nhập và xác minh email.
+- Báo cáo HTML ở app/build/outputs/handoff/lint-guest.html và lint-demo.html. Xem thêm app/build/reports/tests/testDebugUnitTest/index.html. Bản build sau cùng trong outputs/apk/debug là .demo, bản khách được tách sẵn trong handoff.
+
+### Kiểm tra giao diện Photo Picker trên APK cuối của M3
+
+UI Automator trên API 36, bản vn.scamshield.demo. Đã kiểm tra thư viện trống, chép test-fixtures/bill-mau-100000.png vào Pictures/scamshield-demo-bill-mau-100000.png của máy ảo. Mở Đối chiếu bill, nhấn Chọn ảnh bill, chọn đúng ảnh duy nhất trong Photo Picker hệ thống. Preview xuất hiện và ML Kit gợi ý 100.000 ₫. Chọn gợi ý, nhập 90000, xác minh hai ô 90000 và 100000 trước khi bấm Xác nhận và đối chiếu. Màn kết quả hiển thị Sai lệch số tiền, 90.000 ₫, 100.000 ₫, chênh lệch 10.000 ₫ và khuyến cáo ngân hàng. Đã giữ lại ảnh và lượt thử tổng hợp trên máy ảo cho demo. Không kiểm tra giao dịch thật.

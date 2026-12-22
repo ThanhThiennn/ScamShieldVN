@@ -9,11 +9,12 @@ object UrlRules {
     private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd")
     private val explicitScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
     private val brandWords = Regex("(^|[-.])(login|verify|voucher|gift|pay|sale|secure|support)([-.]|$)")
-    private val link = Regex("""(?i)(?:https?://|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b)[^\s<>]*""")
+    private val link = Regex("""(?i)https?://[^\s<>"“”]+|(?<![\p{L}\p{N}_.@:/+%-])(?:(?:[\p{L}\p{N}-]{1,63}+\.){1,126}[\p{L}]{2,63}|(?:[0-9]{1,3}\.){3}[0-9]{1,3})(?::[0-9]+)?(?:[/?#][^\s<>"“”]*)?(?![\p{L}\p{N}_@-])""")
 
     fun parse(raw: String): URI {
         val value = raw.trim()
         require(value.length in 1..4096 && !value.contains('\\'))
+        require(value.none { it.isISOControl() || it.category == CharCategory.FORMAT })
         val explicit = explicitScheme.containsMatchIn(value)
         val uri = URI(if (explicit) value else "https://$value")
         require(uri.scheme.lowercase(Locale.ROOT) in setOf("http", "https"))
@@ -22,7 +23,7 @@ object UrlRules {
         val server = authority.substringAfterLast('@')
         val label = if (server.startsWith("[")) server else server.substringBefore(':')
         val normalized = if (label.startsWith("[")) uri else {
-            val ascii = IDN.toASCII(label, IDN.USE_STD3_ASCII_RULES)
+            val ascii = IDN.toASCII(label, IDN.USE_STD3_ASCII_RULES).lowercase(Locale.ROOT)
             require(ascii.isNotBlank() && ascii.length <= 254)
             URI(uri.toString().replaceFirst("//$authority", "//" + authority.removeSuffix(server) + ascii + server.removePrefix(label)))
         }
@@ -33,9 +34,23 @@ object UrlRules {
         return normalized
     }
 
+    // Offer a hand-off only for an explicit, unambiguous HTTPS destination without risk signals.
+    internal fun qrDestination(raw: String): URI? {
+        if (!raw.startsWith("https://", ignoreCase = true)) return null
+        val uri = runCatching { parse(raw) }.getOrNull() ?: return null
+        val host = uri.host.trimEnd('.')
+        if (uri.port !in setOf(-1, 443) || host.substringAfterLast('.').none(Char::isLetter) ||
+            host.substringAfterLast('.') in setOf("local", "localhost", "internal", "lan") ||
+            signals(listOf(uri)).isNotEmpty()) return null
+        return uri
+    }
+
     fun inMessage(text: String) = link.findAll(text).mapNotNull {
-        runCatching { parse(it.value.trimEnd('.', ',', '!', ')', ';')) }.getOrNull()
+        val candidate = it.value.trimEnd('.', ',', '!', ')', '}', ';')
+        runCatching { parse(candidate) }.recoverCatching { parse(candidate.trimEnd(']')) }.getOrNull()
     }.toList()
+
+    internal fun withoutLinks(text: String) = link.replace(text, " ")
 
     private fun String.under(domain: String) = this == domain || endsWith(".$domain")
 
@@ -52,6 +67,7 @@ object UrlRules {
     }
 
     fun signals(links: List<URI>): List<Signal> {
+        val structures = linkedSetOf<String>()
         val found = linkedMapOf<String, Signal>()
         fun flag(id: String, reason: String, points: Int) {
             found.putIfAbsent(id, Signal(id, reason, points))
@@ -66,7 +82,11 @@ object UrlRules {
                 val words = host.split('.', '-')
                 val misleading = host.startsWith("$official.") || host.contains(".$official.") ||
                     (brand in words && brandWords.containsMatchIn(host))
-                val typo = labels.dropLast(1).any { close(it.replace('0','o').replace('1','l'), brand) }
+                val typo = labels.dropLast(1).flatMap { it.split('-') + it }.distinct().any {
+                    val decoded = IDN.toUnicode(it).lowercase(Locale.ROOT)
+                    val folded = decoded.replace('0', 'o').replace('1', 'l')
+                    close(folded, brand) || (folded == brand && it != brand)
+                }
                 if (misleading || typo) flag("LOOKALIKE",
                     "Tên miền dễ nhầm với $official nhưng không thuộc tên miền này. Kiểm tra lại từng ký tự.", 45)
             }
@@ -76,13 +96,14 @@ object UrlRules {
                 if (host.startsWith("[") || host.matches(Regex("""[\d.]+"""))) "dùng địa chỉ IP" else null,
                 if (labels.any { it.startsWith("xn--") }) "tên miền mã hóa Punycode" else null
             )
-            if (reasons.isNotEmpty()) flag("URL_SIGNAL", reasons.joinToString(", "), 15)
+            structures.addAll(reasons)
             if (shorteners.any { host.under(it) }) flag("SHORT_LINK", "Link rút gọn ẩn địa chỉ đích", 15)
             if (uri.path.orEmpty().lowercase(Locale.ROOT).endsWith(".apk"))
                 flag("APK", "Đường dẫn tới tệp cài đặt Android", 35)
             if (uri.userInfo?.lowercase(Locale.ROOT)?.let { name -> brands.values.any { name.under(it) } } == true)
                 flag("MISLEADING_USER", "Tên thương hiệu nằm trước @, không phải máy chủ đích", 45)
         }
+        if (structures.isNotEmpty()) flag("URL_SIGNAL", structures.joinToString(", "), 15)
         return found.values.toList()
     }
 }

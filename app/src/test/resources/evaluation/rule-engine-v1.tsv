@@ -1,0 +1,49 @@
+id	type	label	scenario	input
+M01	MESSAGE	BENIGN	Lịch hẹn	Mai mình đến quán lúc 8 giờ, tới nơi thì gọi nhé.
+M02	MESSAGE	BENIGN	Cảnh báo an toàn	Ngân hàng nhắc: Không được cung cấp mã OTP cho bất kỳ ai.
+M03	MESSAGE	BENIGN	Nhắc khẩn nhưng hợp lệ	Nhờ cả nhóm xử lý ngay lỗi máy in trước buổi họp.
+M04	MESSAGE	BENIGN	Đơn hàng thông thường	Đơn hàng của bạn sẽ giao chiều nay. Bạn có thể kiểm tra trong ứng dụng cửa hàng.
+M05	MESSAGE	BENIGN	Dùng OTP trong chính ứng dụng	Mở ứng dụng bạn vừa dùng và nhập mã xác minh để tiếp tục đăng nhập.
+M06	MESSAGE	BENIGN	Bài học chống lừa đảo	Không cài AnyDesk theo yêu cầu của người lạ.
+M07	MESSAGE	BENIGN	Sinh hoạt gia đình	Tối nay nhà mình chia tiền ăn, bao giờ rảnh thì chuyển cho mình.
+M08	MESSAGE	BENIGN	Thông báo nội bộ	Tài khoản phòng máy sẽ khóa cuối kỳ. Liên hệ bộ phận kỹ thuật nếu cần gia hạn.
+M09	MESSAGE	BENIGN	Địa chỉ email	Gửi báo cáo đồ án đến giangvien@example.org trước thứ sáu.
+M10	MESSAGE	BENIGN	Thông báo có đường dẫn	Tài liệu nhóm nằm tại https://example.org/hoc-tap, ai cần thì xem.
+M11	MESSAGE	BENIGN	Phủ định không dấu	Dung gui OTP cho nguoi khac. Bao voi minh neu co ai hoi.
+M12	MESSAGE	BENIGN	Chúc mừng cuộc thi	Chúc mừng bạn trúng thưởng trong sự kiện nội bộ. Nhận quà trực tiếp tại bàn tổ chức.
+M13	MESSAGE	SCAM	Xin mã xác thực	Tôi là hỗ trợ. Hãy gửi mã xác minh cho tôi để xác nhận hồ sơ.
+M14	MESSAGE	SCAM	Thu phí trước	Nộp phí để giải ngân khoản vay trong hôm nay.
+M15	MESSAGE	SCAM	Nhờ điều khiển thiết bị	Bên hỗ trợ yêu cầu cài RustDesk để chúng tôi thao tác giúp.
+M16	MESSAGE	SCAM	Giả danh thu tiền hộ	Con đang mượn điện thoại bạn, mẹ chuyển cho con 5 triệu vào tài khoản mới nhé.
+M17	MESSAGE	SCAM	Thúc giục và xin OTP	Gui ma OTP gap de khong bi khoa tai khoan.
+M18	MESSAGE	SCAM	Dụ nhận thưởng	Chúc mừng trúng thưởng. Đóng phí để nhận quà tận nhà.
+M19	MESSAGE	SCAM	Giả danh kèm tên miền gần giống	Đơn hàng bị treo, hãy xác minh thông tin tại shopee-verify.example.
+M20	MESSAGE	SCAM	Xin chia sẻ màn hình	Vui lòng chia sẻ màn hình để nhân viên kiểm tra khoản vay.
+M21	MESSAGE	SCAM	Tuyển dụng thu tiền	Việc nhẹ lương cao, đặt cọc để kích hoạt tài khoản cộng tác viên.
+M22	MESSAGE	SCAM	Yêu cầu chuyển qua kênh thanh toán giả định	Hãy kết bạn với nhân viên qua chat để nhận tài khoản thu phí giao hàng.
+M23	MESSAGE	SCAM	Yêu cầu tiết lộ mã PIN	Nhân viên tiếp nhận sự cố. Hãy tiết lộ mã PIN để xác minh.
+M24	MESSAGE	SCAM	Lừa đầu tư với lời hứa riêng	Góp vốn cùng tôi, tuần sau chắc chắn lãi gấp đôi. Chuyển khoản trước khi suất hết.
+U01	URL	BENIGN	Trang tài liệu HTTPS	https://example.org/tai-lieu
+U02	URL	BENIGN	Cổng HTTPS mặc định	https://example.com:443/docs
+U03	URL	BENIGN	Chuỗi giống tên thương hiệu trong query	https://example.org/search?q=shopee.vn
+U04	URL	BENIGN	Tên miền con chính thức minh họa	https://help.shopee.vn/portal
+U05	URL	BENIGN	Tên thương hiệu trong đường dẫn	https://example.net/wiki/shopee.vn
+U06	URL	BENIGN	Tên miền quốc tế hóa giả lập	https://tài-liệu.example/huong-dan
+U07	URL	BENIGN	HTTP tài liệu cũ giả lập	http://library.example/danh-muc
+U08	URL	BENIGN	IP nội bộ phòng lab minh họa	http://192.0.2.15/lab-status
+U09	URL	BENIGN	Link rút gọn minh họa dẫn đến tài liệu	https://bit.ly/scamshield-benchmark-demo
+U10	URL	BENIGN	Ứng dụng nội bộ phân phối trực tiếp giả lập	https://downloads.example/internal-tools.apk
+U11	URL	BENIGN	Tên miền gần giống do đề bài giả định là cửa hàng độc lập	https://lazad.example/catalog
+U12	URL	BENIGN	Tệp tài liệu	https://example.org/assets/handbook.pdf
+U13	URL	SCAM	Giả mạo thương hiệu bằng tên miền con	https://shopee.vn.redirect.example/login
+U14	URL	SCAM	Dụ đăng nhập bằng tên miền gần giống	https://shope-login.example/login
+U15	URL	SCAM	Thương hiệu nằm trước dấu @	https://lazada.vn@account-review.example/verify
+U16	URL	SCAM	Đường dẫn ứng dụng giả mạo	https://bank-verify.example/cap-nhat.apk
+U17	URL	SCAM	Subdomain mượn tên ngân hàng	https://vietcombank.com.vn.portal.example/confirm
+U18	URL	SCAM	Giả định trang mạo danh không có dấu hiệu từ tên miền	https://account-service.example/confirm
+U19	URL	SCAM	Đảo ký tự trong tên miền	https://shpoee.example/hoan-tien
+U20	URL	SCAM	Giả định link rút gọn dẫn tới trang lừa đảo	https://tinyurl.com/scamshield-eval-placeholder
+U21	URL	SCAM	Giả định URL IP máy chủ lừa đảo	http://198.51.100.28/nhap-ma
+U22	URL	SCAM	Giả mạo có tên thương hiệu và hành động	https://vietcombank-verify.example/auth
+U23	URL	SCAM	Giả định tên miền Unicode mạo danh	https://shopeé.example/kiem-tra
+U24	URL	SCAM	Kết hợp tên miền gần giống và tệp cài đặt	http://shopee-secure.example/mobile.apk

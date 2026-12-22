@@ -24,25 +24,66 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vn.scamshield.feature.scan.*
 import vn.scamshield.domain.ScanResult
+import vn.scamshield.platform.SharedContent
+import vn.scamshield.feature.bill.BillOcrViewModel
+import vn.scamshield.domain.ScanType
+import vn.scamshield.feature.practice.PracticeScreen
 import vn.scamshield.feature.qr.QrScreen
 import vn.scamshield.feature.bill.BillScreen
 import vn.scamshield.feature.auth.*
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.TextRange
+import vn.scamshield.feature.community.CommunityScreen
+import vn.scamshield.feature.family.*
+import vn.scamshield.data.remote.FirestoreCommunity
+import vn.scamshield.data.remote.FirestoreFamily
 
 @Composable
-fun ScamShieldApp(auth: AuthViewModel = viewModel()) {
+internal fun ScamShieldApp(
+    auth: AuthViewModel = viewModel(),
+    openFamily: Boolean = false,
+    consumed: () -> Unit = {},
+    shared: SharedContent? = null,
+    onSharedHandled: () -> Unit = {}
+) {
+    LaunchedEffect(openFamily) {
+        if (openFamily) {
+            auth.target = Screen.Family
+            consumed()
+        }
+    }
     val owner = auth.account?.uid?.let { "user:$it" } ?: "guest"
     val context = LocalContext.current.applicationContext
     val vm: ScanViewModel = viewModel(key = owner) {
         ScanViewModel(RoomHistory(HistoryDatabase.get(context).scans(), owner))
     }
-    key(owner) { ProfileApp(auth, vm) }
+    DisposableEffect(owner) {
+        onDispose {
+            val current = auth.account?.uid?.let { "user:$it" } ?: "guest"
+            if (owner != current) vm.clearPrivateState()
+        }
+    }
+    key(owner) { ProfileApp(auth, vm, shared, onSharedHandled) }
 }
 
 @Composable
-private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
-    val history by vm.history.collectAsStateWithLifecycle()
+private fun ProfileApp(
+    auth: AuthViewModel, vm: ScanViewModel, shared: SharedContent?, onSharedHandled: () -> Unit
+) {
+    val account = auth.account
+    val family = if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) {
+        viewModel<FamilyViewModel>(key = "family:" + account.uid) {
+            FamilyViewModel(account.uid, FirestoreFamily(account.uid))
+        }
+    } else null
+    LaunchedEffect(family) {
+        if (family != null) vn.scamshield.data.push.FamilyPush.refresh(family.uid)
+    }
+    val unread = family?.alerts?.collectAsStateWithLifecycle()?.value?.rows?.count { !it.read } ?: 0
+    if (family != null && !BuildConfig.PUSH_ENABLED) ForegroundFamilyNotifications(family)
+    LaunchedEffect(vm, family) {
+        if (family != null) vm.highRiskEvents.collect {
+            family.highRisk()?.let { vm.warning = it }
+        }
+    }
     val notices = remember { SnackbarHostState() }
     LaunchedEffect(vm.warning) {
         vm.warning?.let {
@@ -70,8 +111,34 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
             auth.target = null
         }
     }
+    val incomingImage by rememberUpdatedState(if (auth.target == null) shared as? SharedContent.Image else null)
+    LaunchedEffect(shared, auth.target) {
+        if (auth.target != null) return@LaunchedEffect
+        when (val item = shared) {
+            is SharedContent.Text -> {
+                val isUrl = item.input.type == ScanType.URL
+                if (vm.prepareDraft(item.input.text, isUrl)) {
+                    nav.navigate(if (isUrl) Screen.Url.name else Screen.Message.name) {
+                        popUpTo(Screen.Home.name)
+                        launchSingleTop = true
+                    }
+                } else vm.warning = "Nội dung chia sẻ không hợp lệ."
+                onSharedHandled()
+            }
+            is SharedContent.Image -> {
+                if (nav.currentDestination?.route != Screen.Bill.name) {
+                    nav.navigate(Screen.Bill.name) {
+                        popUpTo(Screen.Home.name)
+                        launchSingleTop = true
+                    }
+                }
+                // The Bill route consumes the image once its OCR ViewModel is ready.
+            }
+            null -> Unit
+        }
+    }
     val open: (ScanResult) -> Unit = {
-        vm.selected = it
+        vm.openHistory(it)
         go(Screen.Result)
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -87,31 +154,70 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
             }
         ) { padding ->
             NavHost(nav, startDestination = Screen.Home.name, modifier = Modifier.padding(padding)) {
-                composable(Screen.Home.name) { HomeScreen(history.rows.firstOrNull(), go, open, auth.account != null) }
+                composable(Screen.Home.name) {
+                    val recent by vm.recent.collectAsStateWithLifecycle()
+                    HomeScreen(recent.rows.firstOrNull(), go, open, account != null, unread)
+                }
+                composable(Screen.Family.name) {
+                    if (family != null) FamilyScreen(family)
+                    else Page {
+                        Hint(if (account?.verified == true) "Dịch vụ gia đình chưa được bật trên bản này." else "Đăng nhập và xác minh email để liên kết. Chỉ khi cả hai đồng ý mới gửi cảnh báo chung trong ứng dụng.")
+                        PrimaryButton("Tài khoản") { go(Screen.Account) }
+                    }
+                }
                 composable(Screen.Message.name) { InputScreen(vm, false) { go(Screen.Result) } }
                 composable(Screen.Url.name) { InputScreen(vm, true) { go(Screen.Result) } }
-                composable(Screen.Result.name) { ResultScreen(vm.selected, go) }
+                composable(Screen.Result.name) {
+                    val result = vm.selected
+                    ResultScreen(result, go) {
+                        if (result != null) key(result.id) {
+                            vm.qrDestination(result.id)?.let { uri ->
+                                QrWebAction(uri) { open -> vm.openQrLink(result.id, uri, open) }
+                            }
+                            UrlCommunityCard(
+                                vm.reportTargets, account, BuildConfig.FIRESTORE_ENABLED,
+                                vm.checkedVotes, vm.checkingCommunity
+                            ) {
+                                if (account?.verified == true) {
+                                    vm.checkCommunity(result.id, FirestoreCommunity(account.uid)::lookupTargets)
+                                } else null
+                            }
+                            if (family != null && vm.familyAlertConfirmationId == result.id) {
+                                FamilyAlertConfirmation { vm.confirmFamilyAlert(result.id) }
+                            }
+                        }
+                    }
+                }
                 composable(Screen.History.name) {
+                    val history by vm.history.collectAsStateWithLifecycle()
                     HistoryScreen(history, auth.account == null, open, vm::remove, vm::reload)
                 }
                 composable(Screen.Community.name) {
-                    Page {
-                        if (auth.account?.verified == true) Hint("Đã xác minh email. Tra cứu và gửi báo cáo đang chờ tích hợp Firestore.")
-                        else {
-                            Hint("Cần xác minh email để tra cứu hoặc gửi báo cáo.")
-                            PrimaryButton("Tài khoản") { go(Screen.Account) }
-                        }
+                    if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) CommunityScreen(account.uid)
+                    else Page {
+                        Hint(if (account?.verified == true) "Dịch vụ cộng đồng chưa được bật trên bản này." else "Cần xác minh email để tra cứu hoặc gửi báo cáo.")
+                        PrimaryButton("Tài khoản") { go(Screen.Account) }
                     }
                 }
                 composable(Screen.Qr.name) {
                     QrScreen { text, isUrl ->
-                        val draft = TextFieldValue(text, TextRange(text.length))
-                        vm.edit(draft, isUrl, fromQr = true)
-                        go(if (isUrl) Screen.Url else Screen.Message)
+                        if (vm.prepareDraft(text, isUrl, fromQr = true)) {
+                            go(if (isUrl) Screen.Url else Screen.Message)
+                        } else vm.warning = "Nội dung QR không hợp lệ."
                     }
                 }
-                composable(Screen.Bill.name) {
-                    BillScreen(onCompare = { expected, actual ->
+                composable(Screen.Practice.name) { PracticeScreen() }
+                composable(Screen.Bill.name) { entry ->
+                    val ocr: BillOcrViewModel = viewModel(viewModelStoreOwner = entry)
+                    val image = incomingImage
+                    LaunchedEffect(image) {
+                        if (image != null) {
+                            ocr.expected = ""
+                            ocr.read(image.uri)
+                            onSharedHandled()
+                        }
+                    }
+                    BillScreen(ocr = ocr, onCompare = { expected, actual ->
                         vm.checkBill(expected, actual)
                         go(Screen.Result)
                     })

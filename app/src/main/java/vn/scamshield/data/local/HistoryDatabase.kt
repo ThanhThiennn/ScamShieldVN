@@ -31,6 +31,9 @@ interface ScanDao {
     @Query("SELECT * FROM scans WHERE owner = :owner ORDER BY createdAt DESC, id DESC")
     fun observe(owner: String): Flow<List<ScanRow>>
 
+    @Query("SELECT * FROM scans WHERE owner = :owner ORDER BY createdAt DESC, id DESC LIMIT 1")
+    fun recent(owner: String): Flow<List<ScanRow>>
+
     @Query("DELETE FROM scans WHERE owner = :owner AND id = :id")
     suspend fun delete(owner: String, id: String)
 

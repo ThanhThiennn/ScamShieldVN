@@ -1,130 +1,109 @@
 package vn.scamshield.feature.bill
 
-import android.app.Application
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
-import kotlinx.coroutines.withContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import java.time.LocalDateTime
+import java.time.ZoneId
 import vn.scamshield.core.components.*
-import vn.scamshield.domain.BillAmounts
+import vn.scamshield.domain.*
 
-class BillOcrViewModel(application: Application) : AndroidViewModel(application) {
-    var reading by mutableStateOf(false)
-        private set
-    var hasImage by mutableStateOf(false)
-        private set
-    var suggestions by mutableStateOf(emptyList<Long>())
-        private set
-    var message by mutableStateOf("")
-        private set
-
-    fun read(uri: Uri) {
-        if (reading) return
-        reading = true
-        hasImage = true
-        message = ""
-        suggestions = emptyList()
-        viewModelScope.launch {
-            try {
-                val context = getApplication<Application>()
-                val image = withContext(Dispatchers.IO) { InputImage.fromFilePath(context, uri) }
-                TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use { recognizer ->
-                    val result = recognizer.process(image).await()
-                    suggestions = BillAmounts.suggestions(result.text)
-                }
-                if (suggestions.isEmpty()) {
-                    message = "Không tìm thấy số tiền rõ ràng. Hãy chọn ảnh rõ hơn hoặc nhập số tiền từ ảnh."
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                message = "Không đọc được ảnh. Hãy chọn ảnh khác hoặc nhập số tiền từ ảnh nếu đọc được."
-            } finally {
-                reading = false
+@Composable
+fun BillScreen(onCompare: (Long, Long?) -> Unit, ocr: BillOcrViewModel = viewModel()) {
+    var transitioning by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        transitioning = false
+        onPauseOrDispose { }
+    }
+    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let(ocr::read) }
+    val state = ocr.state
+    val data = (state as? OcrState.Ready)?.data
+    val fields = ocr.fields
+    val review = remember(fields, data) {
+        BillParser.review(fields, LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")), data?.editor == true)
+    }
+    fun compare(withoutAmount: Boolean) {
+        if (transitioning) return
+        val expected = BillAmounts.parse(ocr.expected)
+        val actual = BillAmounts.parse(ocr.confirmed)
+        when {
+            expected == null -> ocr.error = "Số tiền dự kiến phải là số nguyên VND lớn hơn 0."
+            !withoutAmount && actual == null -> ocr.error = "Kiểm tra lại số tiền trên ảnh."
+            else -> {
+                transitioning = true
+                onCompare(expected, if (withoutAmount) null else actual)
             }
+        }
+    }
+    Page {
+        Hint("Ảnh được đọc trên máy. Lịch sử chỉ giữ số tiền và kết quả đối chiếu. Hãy kiểm tra số dư trong ứng dụng ngân hàng.")
+        BillField("Số tiền dự kiến (VND)", ocr.expected, true) { ocr.expected = it; ocr.error = "" }
+        OutlinedButton(
+            { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
+            Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = state !is OcrState.Loading
+        ) { Text(if (state is OcrState.Idle) "Chọn ảnh bill" else "Chọn ảnh khác") }
+        if (state is OcrState.Loading) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text("Đang đọc ảnh…", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+        if (state is OcrState.Error) Hint("Không đọc được ảnh. Hãy chọn ảnh tối đa 12 MiB có quyền đọc hoặc tự nhập. Lỗi đọc ảnh không cho biết giao dịch có thật hay không.")
+        if (data != null) {
+            Image(data.image.asImageBitmap(), "Biên lai đã chọn để đối chiếu", Modifier.fillMaxWidth().heightIn(max = 340.dp))
+            val amounts = data.bill.amounts
+            if (amounts.isEmpty()) Hint("Không nhận ra số tiền rõ ràng. Hãy đọc lại ảnh hoặc chọn ảnh khác.")
+            else {
+                if (amounts.size > 1) Hint("Ảnh có nhiều số tiền. Hãy loại trừ phí và số dư trước khi chọn.")
+                Text("Chọn đúng số tiền chuyển khoản", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                amounts.forEach { amount ->
+                    OutlinedButton({ ocr.confirmed = amount.toString(); ocr.error = "" }, Modifier.fillMaxWidth()) {
+                        Text(amount.asVnd())
+                    }
+                }
+            }
+        }
+        if (data != null || state is OcrState.Error) {
+            BillField("Số tiền trên ảnh (VND)", ocr.confirmed, true) { ocr.confirmed = it; ocr.error = "" }
+            val expected = BillAmounts.parse(ocr.expected)
+            val actual = BillAmounts.parse(ocr.confirmed)
+            if (expected != null && actual != null && expected != actual) {
+                Hint("Số tiền lệch " + kotlin.math.abs(actual - expected).asVnd() + ". Kiểm tra lại hai ô trước khi xác nhận.")
+            }
+            Text("Kiểm tra và sửa thông tin", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            BillField("Thời gian (giờ Việt Nam)", fields.time) { ocr.fields = fields.copy(time = it) }
+            BillField("Mã giao dịch", fields.reference) { ocr.fields = fields.copy(reference = it) }
+            BillField("Người nhận", fields.recipient) { ocr.fields = fields.copy(recipient = it) }
+            BillField("Ngân hàng", fields.bank) { ocr.fields = fields.copy(bank = it) }
+            if (review.uncertainties.isNotEmpty()) {
+                Text("Thông tin cần đọc lại", style = MaterialTheme.typography.titleMedium)
+                Text(review.uncertainties.joinToString("\n"))
+            }
+            review.discrepancies.forEach { Hint("Dấu hiệu cần đối chiếu • $it") }
+            Hint("Không chấm điểm lừa đảo từ ảnh. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng của chính bạn.")
+            if (ocr.error.isNotEmpty()) Text(ocr.error, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.error)
+            PrimaryButton("Xác nhận và đối chiếu") { compare(false) }
+            if (ocr.confirmed.isBlank()) TextButton({ compare(true) }) { Text("Lưu là không đủ dữ liệu") }
         }
     }
 }
 
 @Composable
-fun BillScreen(onCompare: (Long, Long?) -> Unit, ocr: BillOcrViewModel = viewModel()) {
-    var expected by rememberSaveable { mutableStateOf("") }
-    var confirmed by rememberSaveable { mutableStateOf("") }
-    var error by rememberSaveable { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
-        if (uri != null) {
-            confirmed = ""
-            error = ""
-            ocr.read(uri)
-        }
-    }
-    fun compare(withoutAmount: Boolean) {
-        val expectedAmount = BillAmounts.parse(expected)
-        val actualAmount = BillAmounts.parse(confirmed)
-        error = when {
-            expectedAmount == null -> "Số tiền dự kiến phải là số nguyên VND lớn hơn 0."
-            !withoutAmount && actualAmount == null -> "Nhập số tiền từ ảnh bằng số nguyên VND lớn hơn 0."
-            else -> ""
-        }
-        if (expectedAmount != null && error.isEmpty()) {
-            onCompare(expectedAmount, if (withoutAmount) null else actualAmount)
-        }
-    }
-
-    Page {
-        Hint("Đối chiếu số tiền trên ảnh với số tiền bạn dự kiến. Hãy tự kiểm tra lại số tiền OCR đọc được.")
-        OutlinedTextField(expected, { expected = it; error = "" }, Modifier.fillMaxWidth(),
-            label = { Text("Số tiền dự kiến (VND)") }, singleLine = true,
-            supportingText = { Text("Ví dụ 100000 hoặc 100.000") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        OutlinedButton(
-            onClick = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            enabled = !ocr.reading
-        ) { Text(if (ocr.hasImage) "Chọn ảnh khác" else "Chọn ảnh bill") }
-        if (ocr.reading) {
-            LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text("Đang đọc ảnh…")
-        }
-        if (ocr.hasImage && !ocr.reading) {
-            if (ocr.message.isNotEmpty()) Text(ocr.message)
-            if (ocr.suggestions.isNotEmpty()) {
-                Text("Số tiền OCR gợi ý", style = MaterialTheme.typography.titleMedium)
-                for (amount in ocr.suggestions) {
-                    OutlinedButton({
-                        confirmed = amount.toString()
-                        error = ""
-                    }, Modifier.fillMaxWidth()) { Text(amount.asVnd()) }
-                }
-            }
-            OutlinedTextField(confirmed, { confirmed = it; error = "" }, Modifier.fillMaxWidth(),
-                label = { Text("Số tiền trên ảnh (VND)") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
-            PrimaryButton("Xác nhận và đối chiếu") { compare(withoutAmount = false) }
-            if (confirmed.isBlank()) {
-                TextButton({ compare(withoutAmount = true) }) { Text("Lưu là không đủ dữ liệu") }
-            }
-        }
-    }
+private fun BillField(label: String, value: String, money: Boolean = false, update: (String) -> Unit) {
+    OutlinedTextField(value, { if (it.length <= (if (money) 48 else 100)) update(it) }, Modifier.fillMaxWidth(),
+        label = { Text(label) }, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge,
+        keyboardOptions = KeyboardOptions(keyboardType = if (money) KeyboardType.Number else KeyboardType.Text,
+            autoCorrectEnabled = false))
 }
 

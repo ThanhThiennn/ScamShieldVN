@@ -1,0 +1,34 @@
+# Giới hạn vận hành với ngân sách 0 đồng
+
+Chỉ dùng Spark. Ngày kiểm tra 22/12/2026, dự án scamshieldvn-mmb có billingEnabled=false và database mặc định freeTier=true. Không liên kết thanh toán, không tạo database khác, không bật PITR, backup, TTL, API tính phí hoặc triển khai Functions. Khi có lời mời nâng cấp hoặc không xác định được tình trạng ngân sách, dừng thao tác cloud. Dùng Demo hoặc Khách để tiếp tục.
+
+## Hạn mức
+
+Theo [bảng giá Firestore](https://firebase.google.com/docs/firestore/pricing), một database được hưởng 1 GiB lưu trữ, 50.000 lần đọc, 20.000 lần ghi, 20.000 lần xóa mỗi ngày và 10 GiB truyền ra mỗi tháng. Quota theo ngày đặt lại quanh nửa đêm giờ Thái Bình Dương. Xem [điều kiện Spark](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans). Kiểm tra lại Console trước khi chạy thực tế. Quota dùng chung cho dự án và có thể cạn do lạm dụng. Không cam kết dịch vụ luôn sẵn sàng.
+
+| Thao tác | Chi phí truy cập dự kiến ở tầng SDK khi thành công |
+|---|---|
+| Mở màn cộng đồng | Không tự đọc báo cáo và thống kê |
+| Tra cứu | Một get theo khóa khi nhấn, đợi 350 ms, giữ một kết quả theo mã băm trong RAM tối đa 10 giây của màn hiện tại |
+| Tra cứu từ kết quả | Tối đa 3 get khi nhấn, mỗi loại một khóa. Không đọc thêm sau khi thành công trên cùng kết quả. Không suy luận không có phiếu khi lỗi |
+| Báo cáo | Giao dịch đọc phiếu rồi ghi phiếu, hạn mức, đếm mục tiêu và đếm loại. Giới hạn 60 giây ở giao diện và Rules. Nhớ tối đa 20 mã băm đã báo trong phiên màn hình để tránh truy vấn lặp. Không tự tải lại 6 bộ đếm |
+| Thống kê | Sáu get khi người dùng yêu cầu. Chờ 30 giây sau thành công, 5 giây sau lỗi. Cho phép làm mới sau khi gửi |
+| Lịch sử báo cáo cá nhân | Tối đa 10 mục/trang. Dùng con trỏ thời gian và ID tài liệu, không offset, không công khai người báo |
+| Hộp thư | Một listener dùng chung cho hồ sơ đã xác minh khi có màn hình hoạt động, 20 cảnh báo gần nhất. Số chưa đọc chỉ tính trong cửa sổ này |
+| Quản lý liên kết | Listener theo trang 25 liên kết khi mở quản lý. Quét HIGH đọc theo trang, có thời hạn chờ, chỉ gửi đến liên kết đang active. Mỗi người nhận có một lần đọc kiểm tra trạng thái và hai ghi trong giao dịch |
+| Thông báo cục bộ | Mặc định tắt. Chỉ khi bật và có cảnh báo mới trong phiên đang mở mới đọc lại liên kết, gộp cập nhật đồng thời |
+| Đánh dấu đã đọc | Một cập nhật, chỉ chủ hộp thư, không đổi ngược |
+
+Đây là dự toán thao tác, chưa đo Usage thực. Rules get/exists/getAfter, index entries, truy vấn rỗng, cập nhật listener, kết nối lại và retry có thể làm số lượt tính quota khác bảng. Tắt listener khi không còn subscriber. Không polling. Giao dịch giới hạn ba lần thử theo SDK. Hết thời gian không bảo đảm ghi chưa thành công. Kiểm tra lại trước khi thử lại. Với RESOURCE_EXHAUSTED, ngừng thao tác và kiểm tra Usage, không tạo vòng lặp gửi.
+
+## Ba cách thông báo
+
+1. Hộp thư Firestore lưu sự kiện HIGH tối thiểu, hiển thị trong app. Demo dùng Auth và Firestore Emulator. Cloud sử dụng Rules phát hành ngày 22/12/2026.
+2. Thông báo Android cục bộ là tùy chọn theo phiên trong Quản lý người thân. Cần ứng dụng đang mở, quyền thông báo, dữ liệu mới từ server và liên kết còn hiệu lực. Không phát bù cho dữ liệu cũ hoặc snapshot đầu tiên. Không bảo đảm hiện khi mất mạng, sau xoay hoặc khi Android chặn. Người dùng vẫn xem hộp thư.
+3. FCM có source Android và backend để học kiến trúc. Client bị khóa trong bản Spark. [Triển khai Firebase Functions cần Blaze](https://firebase.google.com/docs/functions/get-started), nằm ngoài ngân sách. Không chạy backend thật, không gửi push nền, không có server key trong APK. Test gateway dùng hàm thay thế trong test cục bộ.
+
+## AI, dịch vụ URL và mô hình
+
+- [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/pricing?api=dev) và [bản phát hành SDK](https://firebase.google.com/support/releases) cho phép dùng Gemini Developer API với model ổn định gemini-3.5-flash-lite trên Spark theo [bảng giá hiện hành](https://ai.google.dev/gemini-api/docs/pricing). Chỉ cân nhắc tạo văn bản. Phải kiểm tra lại tại thời điểm bật. Không tự chuyển provider hoặc model. Cần [App Check](https://firebase.google.com/docs/app-check) và xác nhận Console. Các API liên quan đang tắt. Phần mềm giới hạn 15 giây giữa hai lượt và tối đa hai lượt mỗi kết quả mỗi phút trong tiến trình. Đây là giới hạn phía ứng dụng, không thay thế quota máy chủ.
+- Đồ án phi thương mại phù hợp phạm vi xem xét [điều khoản Safe Browsing](https://developers.google.com/safe-browsing/terms). Chưa có backend miễn phí tin cậy để giữ credential, kiểm soát quota và đảm bảo thông báo nguồn, độ mới, quyền riêng tư. Không tích hợp hoặc gọi thử, không gỡ link ngắn. UI chỉ nêu dấu hiệu luật và phiếu cộng đồng.
+- 48 mẫu hồi quy không đủ huấn luyện hay đánh giá độc lập LiteRT. Chưa có mô hình có license, dữ liệu đại diện có quyền sử dụng và quy trình tách tập. Chỉ xem xét khi đánh giá được sai số theo nhóm, độ trễ, RAM và kích thước APK trên thiết bị thật.

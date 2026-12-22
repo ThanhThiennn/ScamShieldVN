@@ -17,6 +17,65 @@ import vn.scamshield.domain.BillAmounts
 
 @RunWith(AndroidJUnit4::class)
 class BillOcrTest {
+    private val sample = android.net.Uri.parse("content://fixture/bill")
+
+    @Test fun badImageAndUnexpectedSchemeFailClosed() = runBlocking {
+        val reader = vn.scamshield.data.ocr.MlKitBillTextRecognizer { byteArrayOf(0, 1, 2).inputStream() }
+        org.junit.Assert.assertTrue(runCatching { reader.read(sample) }.exceptionOrNull() is IllegalArgumentException)
+        org.junit.Assert.assertTrue(runCatching { reader.read(android.net.Uri.parse("file:///invalid")) }.isFailure)
+    }
+
+    @Test fun refusesOversizedStreamBeforeDecoding() = runBlocking {
+        val reader = vn.scamshield.data.ocr.MlKitBillTextRecognizer {
+            object : java.io.InputStream() {
+                override fun read() = 0
+                override fun read(bytes: ByteArray, offset: Int, count: Int) = count
+            }
+        }
+        org.junit.Assert.assertTrue(runCatching { reader.read(sample) }.exceptionOrNull() is IllegalArgumentException)
+    }
+
+    @Test fun largeBlankThenFixtureDoesNotReuseResults() = runBlocking {
+        val assets = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets
+        val large = Bitmap.createBitmap(4800, 1200, Bitmap.Config.RGB_565)
+        large.eraseColor(Color.WHITE)
+        val output = java.io.ByteArrayOutputStream()
+        large.compress(Bitmap.CompressFormat.PNG, 100, output)
+        large.recycle()
+        val bytes = output.toByteArray()
+        val reader = vn.scamshield.data.ocr.MlKitBillTextRecognizer {
+            if (it == sample) bytes.inputStream() else assets.open("bill-mau-100000.png")
+        }
+        val blank = reader.read(sample)
+        org.junit.Assert.assertTrue(blank.image.width <= 1200)
+        org.junit.Assert.assertTrue(blank.bill.amounts.isEmpty())
+        val next = reader.read(android.net.Uri.parse("content://fixture/second"))
+        assertEquals(listOf(100_000L), next.bill.amounts)
+        org.junit.Assert.assertTrue(reader.read(sample).bill.amounts.isEmpty())
+    }
+
+    @Test fun syntheticReceiptWithExtraRows() {
+        val assets = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets
+        val text = assets.open("bill-synthetic-vi.txt").bufferedReader().use { it.readText() }
+        val result = vn.scamshield.domain.BillParser.extract(text)
+        assertEquals(listOf(120_000L), result.amounts)
+        assertEquals("TEST-0001", result.fields.reference)
+        assertEquals("DEMO", result.fields.bank)
+    }
+
+    @Test fun readsVietnameseFixture() = runBlocking {
+        val assets = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets
+        val image = assets.open("bill-mau-100000.png").use { android.graphics.BitmapFactory.decodeStream(it)!! }
+        try {
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use { recognizer ->
+                val text = recognizer.process(InputImage.fromBitmap(image, 0)).await().text
+                assertEquals(listOf(100_000L), BillAmounts.suggestions(text))
+            }
+        } finally {
+            image.recycle()
+        }
+    }
+
     @Test fun readsAmountFromSyntheticReceipt() = runBlocking {
         val image = Bitmap.createBitmap(960, 420, Bitmap.Config.ARGB_8888)
         try {

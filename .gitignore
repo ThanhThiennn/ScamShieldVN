@@ -9,3 +9,27 @@ local.properties
 google-services.json
 
 build-emulator*.log
+
+# Local Emulator Suite
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+.firebase/
+node_modules/
+.env
+.env.*
+*.p12
+*.pem
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+functions/*.log
+*.apk
+*.aab
+
+# Private release inputs and local assignment
+key.properties
+keystore.properties
+*.pfx
+*.key
+/docs/ScamShield_VN (1).docx
