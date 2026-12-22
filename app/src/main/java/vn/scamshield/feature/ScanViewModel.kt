@@ -37,12 +37,12 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
     private var messageQr = false
     private var urlQr = false
 
-    fun edit(value: TextFieldValue, isUrl: Boolean, fromQr: Boolean = false) {
+    fun edit(value: TextFieldValue, isUrl: Boolean, fromQr: Boolean? = null) {
         if (isUrl) {
-            urlQr = fromQr || (urlQr && url.text == value.text)
+            urlQr = fromQr ?: (urlQr && url.text == value.text)
             url = value
         } else {
-            messageQr = fromQr || (messageQr && message.text == value.text)
+            messageQr = fromQr ?: (messageQr && message.text == value.text)
             message = value
         }
     }

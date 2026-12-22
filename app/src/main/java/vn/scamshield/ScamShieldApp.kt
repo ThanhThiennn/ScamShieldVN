@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vn.scamshield.feature.scan.*
 import vn.scamshield.domain.ScanResult
+import vn.scamshield.domain.ScanInput
+import vn.scamshield.domain.ScanType
+import vn.scamshield.feature.practice.PracticeScreen
 import vn.scamshield.feature.qr.QrScreen
 import vn.scamshield.feature.bill.BillScreen
 import vn.scamshield.feature.auth.*
@@ -31,17 +34,21 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 
 @Composable
-fun ScamShieldApp(auth: AuthViewModel = viewModel()) {
+fun ScamShieldApp(
+    shared: ScanInput? = null,
+    onSharedHandled: () -> Unit = {},
+    auth: AuthViewModel = viewModel()
+) {
     val owner = auth.account?.uid?.let { "user:$it" } ?: "guest"
     val context = LocalContext.current.applicationContext
     val vm: ScanViewModel = viewModel(key = owner) {
         ScanViewModel(RoomHistory(HistoryDatabase.get(context).scans(), owner))
     }
-    key(owner) { ProfileApp(auth, vm) }
+    key(owner) { ProfileApp(auth, vm, shared, onSharedHandled) }
 }
 
 @Composable
-private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
+private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel, shared: ScanInput?, onSharedHandled: () -> Unit) {
     val history by vm.history.collectAsStateWithLifecycle()
     val notices = remember { SnackbarHostState() }
     LaunchedEffect(vm.warning) {
@@ -68,6 +75,17 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
                 launchSingleTop = true
             }
             auth.target = null
+        }
+    }
+    LaunchedEffect(shared, auth.target) {
+        if (shared != null && auth.target == null) {
+            val isUrl = shared.type == ScanType.URL
+            vm.edit(TextFieldValue(shared.text, TextRange(shared.text.length)), isUrl, fromQr = false)
+            nav.navigate(if (isUrl) Screen.Url.name else Screen.Message.name) {
+                popUpTo(Screen.Home.name)
+                launchSingleTop = true
+            }
+            onSharedHandled()
         }
     }
     val open: (ScanResult) -> Unit = {
@@ -110,6 +128,7 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
                         go(if (isUrl) Screen.Url else Screen.Message)
                     }
                 }
+                composable(Screen.Practice.name) { PracticeScreen() }
                 composable(Screen.Bill.name) {
                     BillScreen(onCompare = { expected, actual ->
                         vm.checkBill(expected, actual)

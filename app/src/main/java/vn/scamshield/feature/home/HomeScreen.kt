@@ -68,6 +68,15 @@ fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> 
                 TextButton({ go(Screen.History) }) { Text("Xem tất cả") }
             }
             if (recent == null) EmptyHistory() else HistoryRow(recent, open)
+            ShieldCard({ go(Screen.Practice) }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Screen.Practice.icon, null, tint = MaterialTheme.colorScheme.primary)
+                    Column {
+                        Text(Screen.Practice.title, style = MaterialTheme.typography.titleMedium)
+                        Text("Thử 5 tình huống lừa đảo thường gặp.", style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
             Hint("Không chia sẻ mã OTP, kể cả khi người gửi tự xưng là nhân viên ngân hàng.")
         }
     }

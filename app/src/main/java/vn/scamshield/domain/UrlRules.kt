@@ -9,7 +9,7 @@ object UrlRules {
     private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd")
     private val explicitScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
     private val brandWords = Regex("(^|[-.])(login|verify|voucher|gift|pay|sale|secure|support)([-.]|$)")
-    private val link = Regex("""(?i)(?:https?://|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b)[^\s<>]*""")
+    private val link = Regex("""(?i)https?://[^\s<>"“”]+|(?<![\p{L}\p{N}_.@:/+%-])(?:[\p{L}\p{N}-]+\.)+[\p{L}]{2,}(?::[0-9]+)?(?:[/?#][^\s<>"“”]*)?(?![\p{L}\p{N}_@-])""")
 
     fun parse(raw: String): URI {
         val value = raw.trim()
@@ -34,8 +34,11 @@ object UrlRules {
     }
 
     fun inMessage(text: String) = link.findAll(text).mapNotNull {
-        runCatching { parse(it.value.trimEnd('.', ',', '!', ')', ';')) }.getOrNull()
+        val candidate = it.value.trimEnd('.', ',', '!', ')', '}', ';')
+        runCatching { parse(candidate) }.recoverCatching { parse(candidate.trimEnd(']')) }.getOrNull()
     }.toList()
+
+    internal fun withoutLinks(text: String) = link.replace(text, " ")
 
     private fun String.under(domain: String) = this == domain || endsWith(".$domain")
 

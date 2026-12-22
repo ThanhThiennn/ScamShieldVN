@@ -20,7 +20,7 @@ import com.google.mlkit.vision.barcode.*
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import vn.scamshield.core.components.*
-import vn.scamshield.domain.UrlRules
+import vn.scamshield.domain.ScanType
 
 @Composable
 fun QrScreen(onRead: (String, Boolean) -> Unit) {
@@ -57,16 +57,10 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
             else -> {
                 Hint("Đưa một mã QR vào khung. Ứng dụng không tự mở liên kết.")
                 CameraReader({ code ->
-                    val text = code.rawValue.orEmpty().trim()
-                    val validUrl = runCatching { UrlRules.parse(text) }.isSuccess
-                    when {
-                        text.isBlank() || text.length > 5000 -> error = "QR trống hoặc quá dài."
-                        code.valueType !in listOf(Barcode.TYPE_TEXT, Barcode.TYPE_URL) ||
-                            (code.valueType == Barcode.TYPE_URL && !validUrl) ||
-                            (!validUrl && Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://").containsMatchIn(text)) ->
-                            error = "Chỉ hỗ trợ QR văn bản và URL HTTP(S)."
-                        else -> { url = validUrl; content = text }
-                    }
+                    decodeQr(code).onSuccess {
+                        url = it.type == ScanType.URL
+                        content = it.text
+                    }.onFailure { error = it.message ?: "Không đọc được mã QR." }
                 }, { error = "Không đọc được camera. Kiểm tra thiết bị rồi thử lại." })
             }
         }
