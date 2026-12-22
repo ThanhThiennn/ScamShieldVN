@@ -1,5 +1,11 @@
 # Bàn giao Spark • ngân sách 0 đồng
 
+**[Draft PR #2](https://github.com/ThanhThiennn/ScamShieldVN/pull/2)** từ feat/thien-bill-community-family vào main. Đã đẩy 6 commit đầu đến c5825a9. GitHub báo OPEN, isDraft=true và MERGEABLE khi so với main ở ac9cc8b. Không merge, không force push. Commit ghi nhận PR chỉ sửa tài liệu. Trước khi review lại, kiểm tra đầu nhánh nếu main đã thay đổi.
+
+- Kiểm tra trước push gồm diff --check, 76 đường dẫn, 99 tệp văn bản và phần thay đổi của các commit. Không phát hiện mẫu credential được kiểm tra. Không đưa JSON Firebase, local.properties, file DOCX riêng hoặc APK lên Git. Xác nhận lại metadata cloud và Rules sau QA, bản hiện hành vẫn khớp bản deny-all dùng để tạo diff.
+- Đã dừng Local Emulator Suite và AVD tạm. Để chạy lại, xem [kịch bản demo](DEMO_GUIDE.md). APK ở app/build/outputs/handoff/ trên máy build. Không cần dịch vụ trả phí.
+- Bước tiếp theo là nhóm review PR và [diff Rules](FIRESTORE_RULES_DIFF.md) riêng biệt. Chưa có phê duyệt deploy. Không mở Firestore cho bản cloud trước khi đối chiếu release Rules. Không dùng dữ liệu người thật để demo.
+
 - A. CLI xác nhận đúng một dự án khớp trong 6 dự án. Đúng package và app. API Firestore đã bật, (default) ở asia-southeast1, freeTier=true, billingEnabled=false. Không thấy collection hoặc composite index, Rules hiện hành từ chối toàn bộ. Không thay đổi cloud. Đã tải Rules vào build/qa để tạo diff. Cần duyệt trước deploy.
 - H. Kiểm tra origin, quyền GitHub và fetch. main ban đầu ở e32d948, sau đó có ac9cc8b chỉ sửa tiêu đề README. Lưu mã nguồn theo nhóm, loại file cấu hình riêng và DOCX. Không merge.
 
