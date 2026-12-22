@@ -12,26 +12,51 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import vn.scamshield.domain.BillParser
 import vn.scamshield.domain.ExtractedBill
+
+internal const val MAX_IMAGE_BYTES = 12 * 1024 * 1024
 
 internal data class ReadBill(val image: Bitmap, val bill: ExtractedBill, val editor: Boolean)
 
 internal class MlKitBillTextRecognizer(private val open: (Uri) -> java.io.InputStream) {
     constructor(resolver: ContentResolver) : this({ uri -> requireNotNull(resolver.openInputStream(uri)) })
 
-    private fun decode(uri: Uri): Pair<Bitmap, Boolean> {
+    private val decoding = Mutex()
+
+    // A provider may change bytes between reads. Decode metadata and pixels from one bounded snapshot.
+    private class Snapshot : ByteArrayOutputStream() {
+        fun stream() = ByteArrayInputStream(buf, 0, count)
+    }
+
+    private suspend fun decode(uri: Uri): Pair<Bitmap, Boolean> {
         require(uri.scheme == ContentResolver.SCHEME_CONTENT)
+        val snapshot = Snapshot()
+        open(uri).use { source ->
+            val buffer = ByteArray(32 * 1024)
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val size = source.read(buffer)
+                if (size < 0) break
+                require(size > 0 && snapshot.size() + size <= MAX_IMAGE_BYTES)
+                snapshot.write(buffer, 0, size)
+            }
+        }
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        open(uri).use { BitmapFactory.decodeStream(it, null, opts) }
+        snapshot.stream().use { BitmapFactory.decodeStream(it, null, opts) }
         val w = opts.outWidth
         val h = opts.outHeight
+        require(opts.outMimeType?.startsWith("image/") == true)
         require(w in 1..65535 && h in 1..65535)
         opts.inJustDecodeBounds = false
         opts.inSampleSize = 1
         while (w.toLong() * h / opts.inSampleSize / opts.inSampleSize > 2_500_000 ||
             maxOf(w, h) / opts.inSampleSize > 4096) opts.inSampleSize *= 2
-        val exif = runCatching { open(uri).use { ExifInterface(it) } }.getOrNull()
+        val exif = runCatching { snapshot.stream().use { ExifInterface(it) } }.getOrNull()
         val software = exif?.getAttribute(ExifInterface.TAG_SOFTWARE).orEmpty()
         val editor = Regex("photoshop|gimp|snapseed|lightroom", RegexOption.IGNORE_CASE).containsMatchIn(software)
         val matrix = Matrix()
@@ -44,7 +69,7 @@ internal class MlKitBillTextRecognizer(private val open: (Uri) -> java.io.InputS
             7 -> { matrix.setRotate(270f); matrix.postScale(-1f, 1f) }
             8 -> matrix.setRotate(270f)
         }
-        val bitmap = requireNotNull(open(uri).use { BitmapFactory.decodeStream(it, null, opts) })
+        val bitmap = requireNotNull(snapshot.stream().use { BitmapFactory.decodeStream(it, null, opts) })
         val corrected = if (matrix.isIdentity) bitmap else
             Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
         if (corrected !== bitmap) bitmap.recycle()
@@ -52,7 +77,7 @@ internal class MlKitBillTextRecognizer(private val open: (Uri) -> java.io.InputS
     }
 
     suspend fun read(uri: Uri): ReadBill = withContext(Dispatchers.Default) {
-        val (image, editor) = withContext(Dispatchers.IO) { decode(uri) }
+        val (image, editor) = decoding.withLock { withContext(Dispatchers.IO) { decode(uri) } }
         val text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use {
             it.process(InputImage.fromBitmap(image, 0)).await().text
         }

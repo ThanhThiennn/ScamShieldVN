@@ -47,9 +47,15 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent.action != Intent.ACTION_SEND) return
-        shared = intent.sharedContent()
+        val payload = intent.sharedContent()
+        shared = if (payload is SharedContent.Image &&
+            intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION == 0) null else payload
+        // Keep one-shot content out of the activity's stored intent after consumption.
+        // Preserve action, type and component for lifecycle tracking and configuration changes.
+        intent.replaceExtras(null as Bundle?)
+        intent.clipData = null
         if (shared == null) {
-            Toast.makeText(this, "Hãy chia sẻ một ảnh hoặc văn bản từ 1 đến 5.000 ký tự.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Hãy chia sẻ một ảnh có quyền đọc hoặc văn bản từ 1 đến 5.000 ký tự.", Toast.LENGTH_LONG).show()
         }
     }
 }

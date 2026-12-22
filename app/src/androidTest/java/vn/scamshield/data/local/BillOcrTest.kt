@@ -25,6 +25,16 @@ class BillOcrTest {
         org.junit.Assert.assertTrue(runCatching { reader.read(android.net.Uri.parse("file:///invalid")) }.isFailure)
     }
 
+    @Test fun refusesOversizedStreamBeforeDecoding() = runBlocking {
+        val reader = vn.scamshield.data.ocr.MlKitBillTextRecognizer {
+            object : java.io.InputStream() {
+                override fun read() = 0
+                override fun read(bytes: ByteArray, offset: Int, count: Int) = count
+            }
+        }
+        org.junit.Assert.assertTrue(runCatching { reader.read(sample) }.exceptionOrNull() is IllegalArgumentException)
+    }
+
     @Test fun largeBlankThenFixtureDoesNotReuseResults() = runBlocking {
         val assets = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets
         val large = Bitmap.createBitmap(4800, 1200, Bitmap.Config.RGB_565)

@@ -58,7 +58,7 @@ fun BillScreen(onCompare: (Long, Long?) -> Unit, ocr: BillOcrViewModel = viewMod
             LinearProgressIndicator(Modifier.fillMaxWidth())
             Text("Đang đọc ảnh…", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
-        if (state is OcrState.Error) Hint("Không đọc được ảnh. Bạn có thể chọn lại hoặc tự nhập. Lỗi đọc ảnh không cho biết giao dịch có thật hay không.")
+        if (state is OcrState.Error) Hint("Không đọc được ảnh. Hãy chọn ảnh tối đa 12 MiB có quyền đọc hoặc tự nhập. Lỗi đọc ảnh không cho biết giao dịch có thật hay không.")
         if (data != null) {
             Image(data.image.asImageBitmap(), "Biên lai đã chọn để đối chiếu", Modifier.fillMaxWidth().heightIn(max = 340.dp))
             val amounts = data.bill.amounts

@@ -38,6 +38,22 @@ class SharedImageTest {
         }.sharedContent())
     }
 
+    @Test fun textAndUrlOnColdAndWarmStart() {
+        val app = ApplicationProvider.getApplicationContext<android.content.Context>()
+        fun send(text: String) = Intent(app, MainActivity::class.java).setAction(Intent.ACTION_SEND)
+            .setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        assertNull(send(" ").sharedContent())
+        assertNull(send("a").setType(null).sharedContent())
+        assertNull(send("abc").setType("application/pdf").sharedContent())
+        ActivityScenario.launch<MainActivity>(send("Lời nhắn mẫu")).use { scenario ->
+            awaitText("Lời nhắn mẫu")
+            scenario.onActivity { it.startActivity(send("https://example.org/qa")) }
+            awaitText("https://example.org/qa")
+            scenario.recreate()
+            awaitText("https://example.org/qa")
+        }
+    }
+
     @Test fun coldImageAndWarmReplacementReachOcr() {
         assumeTrue(Build.VERSION.SDK_INT >= 29)
         val app = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -78,18 +94,25 @@ class SharedImageTest {
 
     private fun awaitText(text: String) {
         val deadline = SystemClock.uptimeMillis() + 20_000
+        // Compose only exposes visible nodes. OCR can finish between two accessibility
+        // frames, so repeatedly scrolling forward can skip the result and stay at the footer.
+        var round = 0
         while (SystemClock.uptimeMillis() < deadline) {
             if (nodesContain(text)) return
             val root = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
-            root?.let(::scrollFirst)
+            if (++round % 3 == 0 && root != null) {
+                val action = if (round % 6 == 0) AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                    else AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                scrollFirst(root, action)
+            }
             SystemClock.sleep(300)
         }
         fail("Text unavailable: $text")
     }
 
-    private fun scrollFirst(node: AccessibilityNodeInfo): Boolean {
-        if (node.isScrollable && node.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) return true
-        return (0 until node.childCount).any { node.getChild(it)?.let(::scrollFirst) == true }
+    private fun scrollFirst(node: AccessibilityNodeInfo, action: Int): Boolean {
+        if (node.isScrollable && node.performAction(action)) return true
+        return (0 until node.childCount).any { node.getChild(it)?.let { child -> scrollFirst(child, action) } == true }
     }
 
     private fun nodesContain(text: String): Boolean {
