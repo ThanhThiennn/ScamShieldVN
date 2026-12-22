@@ -25,7 +25,7 @@ private val accents = listOf(0xFF096961, 0xFF3157B1, 0xFF6951AC, 0xFF9A5900)
 private val fills = listOf(0xFFD4F5ED, 0xFFE0EBFF, 0xFFEBE5FF, 0xFFFFF0D3)
 
 @Composable
-fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> Unit, signedIn: Boolean = false) {
+fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> Unit, signedIn: Boolean = false, unread: Int = 0) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().background(
             Brush.linearGradient(listOf(Navy, Teal)), RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)
@@ -62,6 +62,9 @@ fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> 
                         }
                     }
                 }
+            }
+            OutlinedButton({ go(Screen.Family) }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(if (unread > 0) "Người thân · $unread cảnh báo chưa đọc" else "Bảo vệ người thân")
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Gần đây", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)

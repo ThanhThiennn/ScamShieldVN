@@ -27,22 +27,50 @@ import vn.scamshield.domain.ScanResult
 import vn.scamshield.feature.qr.QrScreen
 import vn.scamshield.feature.bill.BillScreen
 import vn.scamshield.feature.auth.*
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.TextRange
+import vn.scamshield.feature.community.CommunityScreen
+import vn.scamshield.feature.family.*
+import vn.scamshield.data.remote.FirestoreFamily
 
 @Composable
-fun ScamShieldApp(auth: AuthViewModel = viewModel()) {
+fun ScamShieldApp(auth: AuthViewModel = viewModel(), openFamily: Boolean = false, consumed: () -> Unit = {}) {
+    LaunchedEffect(openFamily) {
+        if (openFamily) {
+            auth.target = Screen.Family
+            consumed()
+        }
+    }
     val owner = auth.account?.uid?.let { "user:$it" } ?: "guest"
     val context = LocalContext.current.applicationContext
     val vm: ScanViewModel = viewModel(key = owner) {
         ScanViewModel(RoomHistory(HistoryDatabase.get(context).scans(), owner))
+    }
+    DisposableEffect(owner) {
+        onDispose {
+            val current = auth.account?.uid?.let { "user:$it" } ?: "guest"
+            if (owner != current) vm.clearPrivateState()
+        }
     }
     key(owner) { ProfileApp(auth, vm) }
 }
 
 @Composable
 private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
-    val history by vm.history.collectAsStateWithLifecycle()
+    val account = auth.account
+    val family = if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) {
+        viewModel<FamilyViewModel>(key = "family:" + account.uid) {
+            FamilyViewModel(account.uid, FirestoreFamily(account.uid))
+        }
+    } else null
+    LaunchedEffect(family) {
+        if (family != null) vn.scamshield.data.push.FamilyPush.refresh(family.uid)
+    }
+    val unread = family?.alerts?.collectAsStateWithLifecycle()?.value?.rows?.count { !it.read } ?: 0
+    if (family != null && !BuildConfig.PUSH_ENABLED) ForegroundFamilyNotifications(family)
+    LaunchedEffect(vm, family) {
+        if (family != null) vm.highRiskEvents.collect {
+            family.highRisk()?.let { vm.warning = it }
+        }
+    }
     val notices = remember { SnackbarHostState() }
     LaunchedEffect(vm.warning) {
         vm.warning?.let {
@@ -87,27 +115,36 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
             }
         ) { padding ->
             NavHost(nav, startDestination = Screen.Home.name, modifier = Modifier.padding(padding)) {
-                composable(Screen.Home.name) { HomeScreen(history.rows.firstOrNull(), go, open, auth.account != null) }
+                composable(Screen.Home.name) {
+                    val recent by vm.recent.collectAsStateWithLifecycle()
+                    HomeScreen(recent.rows.firstOrNull(), go, open, account != null, unread)
+                }
+                composable(Screen.Family.name) {
+                    if (family != null) FamilyScreen(family)
+                    else Page {
+                        Hint(if (account?.verified == true) "Dịch vụ gia đình chưa được bật trên bản này." else "Đăng nhập và xác minh email để liên kết. Chỉ khi cả hai đồng ý mới gửi cảnh báo chung trong ứng dụng.")
+                        PrimaryButton("Tài khoản") { go(Screen.Account) }
+                    }
+                }
                 composable(Screen.Message.name) { InputScreen(vm, false) { go(Screen.Result) } }
                 composable(Screen.Url.name) { InputScreen(vm, true) { go(Screen.Result) } }
                 composable(Screen.Result.name) { ResultScreen(vm.selected, go) }
                 composable(Screen.History.name) {
+                    val history by vm.history.collectAsStateWithLifecycle()
                     HistoryScreen(history, auth.account == null, open, vm::remove, vm::reload)
                 }
                 composable(Screen.Community.name) {
-                    Page {
-                        if (auth.account?.verified == true) Hint("Đã xác minh email. Tra cứu và gửi báo cáo đang chờ tích hợp Firestore.")
-                        else {
-                            Hint("Cần xác minh email để tra cứu hoặc gửi báo cáo.")
-                            PrimaryButton("Tài khoản") { go(Screen.Account) }
-                        }
+                    if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) CommunityScreen(account.uid)
+                    else Page {
+                        Hint(if (account?.verified == true) "Dịch vụ cộng đồng chưa được bật trên bản này." else "Cần xác minh email để tra cứu hoặc gửi báo cáo.")
+                        PrimaryButton("Tài khoản") { go(Screen.Account) }
                     }
                 }
                 composable(Screen.Qr.name) {
                     QrScreen { text, isUrl ->
-                        val draft = TextFieldValue(text, TextRange(text.length))
-                        vm.edit(draft, isUrl, fromQr = true)
-                        go(if (isUrl) Screen.Url else Screen.Message)
+                        if (vm.prepareDraft(text, isUrl, fromQr = true)) {
+                            go(if (isUrl) Screen.Url else Screen.Message)
+                        } else vm.warning = "Nội dung QR không hợp lệ."
                     }
                 }
                 composable(Screen.Bill.name) {
