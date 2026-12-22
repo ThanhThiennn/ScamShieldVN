@@ -118,6 +118,7 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit) {
                     }
                 }
                 Hint(result.advice + " Điểm thấp không đảm bảo an toàn.")
+                key(result.id) { GeminiExplanationCard(result) }
                 TextButton({ go(Screen.Community) }) { Text("Báo cáo cộng đồng") }
             }
         }

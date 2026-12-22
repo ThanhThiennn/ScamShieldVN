@@ -150,3 +150,26 @@ Chỉ kiểm tra cập nhật trên hồ sơ thử cùng applicationId và khóa
 | Lịch sử | Lọc Bill, mở chi tiết. Buộc dừng app rồi mở lại và kiểm tra thêm lần nữa | Trạng thái và số tiền vẫn còn. Dữ liệu quét cũ giữ nguyên |
 
 Nếu OCR đọc sai hoặc không gợi ý số tiền, hãy đối chiếu với ảnh và tự nhập vào ô Số tiền trên ảnh. OCR chỉ đọc ảnh người dùng chọn và Room lưu hai số tiền cùng bản tóm tắt kết quả. Ứng dụng không lưu ảnh hoặc văn bản OCR vào Room. Kết quả bill chỉ phản ánh số tiền trên ảnh. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng.
+
+## Kiểm thử bản 0.4
+
+| Hạng mục | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| Rule Engine | Nhập “Gui ma OTP gap. Dong phi de nhan thuong.” | Có dấu hiệu xin OTP, thúc giục và yêu cầu trả phí trước. Tổng 95/100 |
+| Rule Engine | Nhập “Đừng gửi OTP ngay!” | 0/100 |
+| QR | Mở hai ảnh QR trong test-fixtures trên máy tính. Quét từ điện thoại và cấp quyền camera | Xem trước URL hoặc tin nhắn còn đủ dấu. Sau khi xác nhận và phân tích, kết quả xuất hiện dưới bộ lọc QR |
+| QR từ chối quyền | Tắt quyền camera của app trong Cài đặt Android rồi vào Quét QR | Hiện hướng dẫn cấp quyền, có thể quay lại |
+| Chia sẻ URL | Trong Chrome, mở example.org → Chia sẻ → ScamShield VN | Mở ô Kiểm tra URL đã điền. Có thể sửa trước khi bấm Phân tích |
+| Chia sẻ văn bản | Bôi đen tin nhắn mẫu rồi chọn Chia sẻ → ScamShield VN | Mở ô Tin nhắn và giữ dấu. Không tự tạo bản ghi trước khi nhấn Phân tích |
+| Luyện phản xạ | Vào Trang chủ → Luyện phản xạ, trả lời 5 câu | Có phản hồi sau mỗi câu, tổng số câu đúng và nút Luyện lại |
+| Gemini | Phân tích tin nhắn, mở Kết quả → Giải thích kết quả | Sau khi đã cấu hình AI Logic và App Check, hiện lời giải thích ngắn bằng tiếng Việt. Điểm gốc giữ nguyên |
+
+### Bật Gemini trong Firebase
+
+Dùng bản Cloud (`.\gradlew.bat -PfirebaseMode=cloud :app:assembleDebug`) để thử Gemini. Chế độ Khách và Demo không gửi yêu cầu đến Gemini. Demo dùng Auth và Firestore Emulator cục bộ.
+
+1. Trong Firebase Console, mở **AI Services → AI Logic → Get started** và chọn **Gemini Developer API**. Làm theo các bước cho ứng dụng Android `vn.scamshield`. Mã nguồn gọi Gemini qua Firebase AI Logic và sử dụng `google-services.json` của dự án hiện tại. Không chèn API key Gemini vào mã Android.
+2. Để thử bằng APK debug, bấm **Giải thích kết quả** một lần rồi tìm tag `DebugAppCheckProvider` trong Logcat. Trong Firebase Console, mở **App Check → Apps → vn.scamshield → Manage debug tokens** và thêm token hiển thị trên máy đó. Giữ token trong nhóm có quyền, không đưa vào ảnh báo cáo hoặc Git. Thử lại trong app sau khi đăng ký.
+3. Bản release sử dụng **Play Integrity**. Cấu hình nhà cung cấp và xác minh từ bản phân phối thử trên Google Play trước khi dùng Gemini trong bản phát hành.
+
+Yêu cầu Gemini chỉ chứa loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu từ danh sách cố định. Ứng dụng hiển thị lời giải thích dưới kết quả Rule Engine và giữ nguyên điểm cục bộ khi không có mạng, hết thời gian chờ hoặc dịch vụ chưa được cấu hình.

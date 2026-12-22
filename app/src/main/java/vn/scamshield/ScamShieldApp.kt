@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import vn.scamshield.feature.scan.*
 import vn.scamshield.domain.ScanResult
+import vn.scamshield.domain.ScanInput
+import vn.scamshield.domain.ScanType
+import vn.scamshield.feature.practice.PracticeScreen
 import vn.scamshield.feature.qr.QrScreen
 import vn.scamshield.feature.bill.BillScreen
 import vn.scamshield.feature.auth.*
@@ -32,7 +35,13 @@ import vn.scamshield.feature.family.*
 import vn.scamshield.data.remote.FirestoreFamily
 
 @Composable
-fun ScamShieldApp(auth: AuthViewModel = viewModel(), openFamily: Boolean = false, consumed: () -> Unit = {}) {
+fun ScamShieldApp(
+    auth: AuthViewModel = viewModel(),
+    openFamily: Boolean = false,
+    consumed: () -> Unit = {},
+    shared: ScanInput? = null,
+    onSharedHandled: () -> Unit = {}
+) {
     LaunchedEffect(openFamily) {
         if (openFamily) {
             auth.target = Screen.Family
@@ -50,11 +59,13 @@ fun ScamShieldApp(auth: AuthViewModel = viewModel(), openFamily: Boolean = false
             if (owner != current) vm.clearPrivateState()
         }
     }
-    key(owner) { ProfileApp(auth, vm) }
+    key(owner) { ProfileApp(auth, vm, shared, onSharedHandled) }
 }
 
 @Composable
-private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
+private fun ProfileApp(
+    auth: AuthViewModel, vm: ScanViewModel, shared: ScanInput?, onSharedHandled: () -> Unit
+) {
     val account = auth.account
     val family = if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) {
         viewModel<FamilyViewModel>(key = "family:" + account.uid) {
@@ -96,6 +107,18 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
                 launchSingleTop = true
             }
             auth.target = null
+        }
+    }
+    LaunchedEffect(shared, auth.target) {
+        if (shared != null && auth.target == null) {
+            val isUrl = shared.type == ScanType.URL
+            if (vm.prepareDraft(shared.text, isUrl)) {
+                nav.navigate(if (isUrl) Screen.Url.name else Screen.Message.name) {
+                    popUpTo(Screen.Home.name)
+                    launchSingleTop = true
+                }
+            } else vm.warning = "Nội dung chia sẻ không hợp lệ."
+            onSharedHandled()
         }
     }
     val open: (ScanResult) -> Unit = {
@@ -147,6 +170,7 @@ private fun ProfileApp(auth: AuthViewModel, vm: ScanViewModel) {
                         } else vm.warning = "Nội dung QR không hợp lệ."
                     }
                 }
+                composable(Screen.Practice.name) { PracticeScreen() }
                 composable(Screen.Bill.name) {
                     BillScreen(onCompare = { expected, actual ->
                         vm.checkBill(expected, actual)

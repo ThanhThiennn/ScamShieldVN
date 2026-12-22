@@ -5,7 +5,11 @@ import kotlinx.coroutines.flow.Flow
 enum class ScanType { MESSAGE, URL, BILL }
 enum class Level { LOW, SUSPICIOUS, HIGH, UNKNOWN }
 enum class Status { COMPLETE, PARTIAL, ERROR }
-data class ScanInput(val type: ScanType, val text: String)
+data class ScanInput(val type: ScanType, val text: String) {
+    companion object {
+        const val MAX_TEXT_LENGTH = 5000
+    }
+}
 data class Signal(val id: String, val description: String, val points: Int)
 data class ScanResult(val id: String, val type: ScanType, val score: Int?, val level: Level,
     val signals: List<Signal>, val advice: String, val status: Status, val createdAt: Long,

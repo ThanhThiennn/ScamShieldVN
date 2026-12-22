@@ -10,6 +10,12 @@ val legacyEmulator = providers.gradleProperty("useFirebaseEmulators").orNull == 
 val mode = providers.gradleProperty("firebaseMode").orNull ?: if (legacyEmulator) "demo" else "guest"
 require(mode in setOf("guest", "demo", "cloud") && (!legacyEmulator || mode == "demo"))
 val localFirebase = mode == "demo"
+val demoAuthPort = providers.gradleProperty("demoAuthPort").map(String::toInt).getOrElse(9099)
+val demoFirestorePort = providers.gradleProperty("demoFirestorePort").map(String::toInt).getOrElse(8080)
+require(demoAuthPort in 1..65535 && demoFirestorePort in 1..65535 && demoAuthPort != demoFirestorePort)
+require(localFirebase || (demoAuthPort == 9099 && demoFirestorePort == 8080)) {
+    "Custom emulator ports require firebaseMode=demo"
+}
 val cloud = mode == "cloud"
 // The default database has the reviewed Rules. Keep an explicit Auth-only fallback.
 val firestoreReady = providers.gradleProperty("firestoreReady").orNull ?: "true"
@@ -41,6 +47,9 @@ android {
             "guest" -> "vn.scamshield.guest"
             else -> "vn.scamshield"
         }
+        buildConfigField("int", "DEMO_AUTH_PORT", demoAuthPort.toString())
+        buildConfigField("int", "DEMO_FIRESTORE_PORT", demoFirestorePort.toString())
+        buildConfigField("boolean", "GEMINI_ENABLED", cloud.toString())
         buildConfigField("boolean", "FIRESTORE_ENABLED", onlineFeatures.toString())
         buildConfigField("boolean", "PUSH_ENABLED", push.toString())
         manifestPlaceholders["familyPush"] = push.toString()
@@ -51,8 +60,8 @@ android {
         }
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.3"
+        versionCode = 3
+        versionName = "0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     if (localFirebase) sourceSets.getByName("debug") {
@@ -106,6 +115,9 @@ dependencies {
     implementation(libs.messaging)
     implementation(libs.functions)
     implementation(libs.auth)
+    implementation(libs.firebaseAi)
+    debugImplementation(libs.appcheckDebug)
+    releaseImplementation(libs.appcheckPlayIntegrity)
     implementation(libs.firestore)
     implementation(libs.tasks)
     debugImplementation(libs.tooling)

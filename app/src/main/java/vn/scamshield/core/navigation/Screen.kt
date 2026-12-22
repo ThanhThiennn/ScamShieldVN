@@ -16,6 +16,7 @@ enum class Screen(val title: String, val icon: ImageVector) {
     Url("Liên kết URL", Icons.Default.Link),
     Qr("Quét QR", Icons.Default.QrCodeScanner),
     Bill("Đối chiếu bill", Icons.AutoMirrored.Filled.ReceiptLong),
+    Practice("Luyện phản xạ", Icons.Default.School),
     Result("Kết quả", Icons.Default.Shield),
     Login("Đăng nhập", Icons.AutoMirrored.Filled.Login),
     Register("Đăng ký", Icons.Default.PersonAdd),
@@ -23,4 +24,3 @@ enum class Screen(val title: String, val icon: ImageVector) {
     Reset("Quên mật khẩu", Icons.Default.Lock)
 }
 val tabs = listOf(Screen.Home, Screen.History, Screen.Community, Screen.Account)
-

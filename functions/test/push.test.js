@@ -34,7 +34,7 @@ test("reject forged, read, stale, replayed, revoked and unlinked events", () => 
 });
 
 test("emulator transactions, proof of receipt, replay and revocation", {
-  skip: process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080"
+  skip: !/^127\.0\.0\.1:\d{1,5}$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? "")
 }, async t => {
   const {initializeApp,deleteApp} = require("firebase-admin/app");
   const {getFirestore,Timestamp} = require("firebase-admin/firestore");

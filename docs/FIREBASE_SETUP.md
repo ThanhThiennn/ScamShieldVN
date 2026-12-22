@@ -35,6 +35,8 @@ Chỉ cloud áp dụng plugin Google Services và bắt buộc JSON khớp dự 
 
 ## Chạy test cục bộ
 
+Nếu cổng mặc định đang bận, dùng bản sao `firebase.json` và `firestore.rules` trong thư mục thử riêng. Đổi cổng trong bản sao cấu hình, rồi truyền đúng hai cổng cho Gradle bằng `-PdemoAuthPort=19099 -PdemoFirestorePort=18080` cùng `-PfirebaseMode=demo`. Giữ hostname là loopback và dùng ID `demo-scamshield-vn`.
+
 ```powershell
 npm.cmd ci --prefix rules-tests --ignore-scripts
 npm.cmd ci --prefix functions --ignore-scripts
