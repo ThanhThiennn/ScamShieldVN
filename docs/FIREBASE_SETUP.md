@@ -18,7 +18,7 @@
 | Cloud Auth và Firestore | `.\gradlew.bat -PfirebaseMode=cloud :app:assembleDebug` | vn.scamshield |
 | Release cloud | `.\gradlew.bat -PfirebaseMode=cloud :app:assembleRelease` | vn.scamshield |
 
-Chỉ cloud áp dụng plugin Google Services và bắt buộc JSON khớp dự án. Cờ cũ -PuseFirebaseEmulators=true vẫn dùng được. Chỉ debug demo có cấu hình cleartext tới gateway 10.0.2.2. Không cài đè ứng dụng cũ vn.scamshield. Khách có vùng dữ liệu riêng, không tự chuyển lịch sử cũ.
+Chỉ cloud áp dụng plugin Google Services và bắt buộc JSON khớp dự án. Cờ cũ -PuseFirebaseEmulators=true vẫn dùng được. Chỉ debug demo cho phép kết nối HTTP tới gateway 10.0.2.2 hoặc loopback 127.0.0.1. Không cài đè ứng dụng cũ vn.scamshield. Khách có vùng dữ liệu riêng, không tự chuyển lịch sử cũ.
 
 ## Triển khai và rollback
 
@@ -35,7 +35,7 @@ Chỉ cloud áp dụng plugin Google Services và bắt buộc JSON khớp dự 
 
 ## Chạy test cục bộ
 
-Nếu cổng mặc định đang bận, dùng bản sao `firebase.json` và `firestore.rules` trong thư mục thử riêng. Đổi cổng trong bản sao cấu hình, rồi truyền đúng hai cổng cho Gradle bằng `-PdemoAuthPort=19099 -PdemoFirestorePort=18080` cùng `-PfirebaseMode=demo`. Giữ hostname là loopback và dùng ID `demo-scamshield-vn`.
+Nếu cổng mặc định đang bận, dùng bản sao `firebase.json` và `firestore.rules` trong thư mục thử riêng. Đổi cổng trong bản sao cấu hình, rồi truyền đúng hai cổng cho Gradle bằng `-PdemoAuthPort=19099 -PdemoFirestorePort=18080` cùng `-PfirebaseMode=demo`. Giữ hostname là loopback và dùng ID `demo-scamshield-vn`. Nếu Android Emulator không truy cập được qua `10.0.2.2`, thêm `"-PdemoHost=127.0.0.1"` khi build Demo và chạy `adb -s SERIAL reverse tcp:19099 tcp:19099` cùng `adb -s SERIAL reverse tcp:18080 tcp:18080`. Dùng đúng số cổng của cấu hình thử.
 
 ```powershell
 npm.cmd ci --prefix rules-tests --ignore-scripts

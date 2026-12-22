@@ -10,6 +10,10 @@ val legacyEmulator = providers.gradleProperty("useFirebaseEmulators").orNull == 
 val mode = providers.gradleProperty("firebaseMode").orNull ?: if (legacyEmulator) "demo" else "guest"
 require(mode in setOf("guest", "demo", "cloud") && (!legacyEmulator || mode == "demo"))
 val localFirebase = mode == "demo"
+val demoHost = providers.gradleProperty("demoHost").getOrElse("10.0.2.2")
+require(demoHost == "10.0.2.2" || (localFirebase && demoHost == "127.0.0.1")) {
+    "Demo host must be the Android emulator gateway or ADB loopback"
+}
 val demoAuthPort = providers.gradleProperty("demoAuthPort").map(String::toInt).getOrElse(9099)
 val demoFirestorePort = providers.gradleProperty("demoFirestorePort").map(String::toInt).getOrElse(8080)
 require(demoAuthPort in 1..65535 && demoFirestorePort in 1..65535 && demoAuthPort != demoFirestorePort)
@@ -47,6 +51,7 @@ android {
             "guest" -> "vn.scamshield.guest"
             else -> "vn.scamshield"
         }
+        buildConfigField("String", "DEMO_HOST", "\"$demoHost\"")
         buildConfigField("int", "DEMO_AUTH_PORT", demoAuthPort.toString())
         buildConfigField("int", "DEMO_FIRESTORE_PORT", demoFirestorePort.toString())
         buildConfigField("boolean", "GEMINI_ENABLED", cloud.toString())

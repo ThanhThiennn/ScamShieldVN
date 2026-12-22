@@ -40,7 +40,7 @@ class LocalFirebaseTest {
         credentials[user.uid] = email to password
         user.sendEmailVerification().await()
         val code = withContext(Dispatchers.IO) {
-            val endpoint = URL("http://10.0.2.2:${BuildConfig.DEMO_AUTH_PORT}/emulator/v1/projects/demo-scamshield-vn/oobCodes")
+            val endpoint = URL("http://${BuildConfig.DEMO_HOST}:${BuildConfig.DEMO_AUTH_PORT}/emulator/v1/projects/demo-scamshield-vn/oobCodes")
             val codes = JSONObject(endpoint.readText()).getJSONArray("oobCodes")
             (0 until codes.length()).map { codes.getJSONObject(it) }
                 .first { it.getString("email") == email }.getString("oobCode")

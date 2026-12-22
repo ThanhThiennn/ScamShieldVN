@@ -22,8 +22,8 @@ object Cloud {
                 .setApiKey(UUID.randomUUID().toString())
                 .build()
             val app = FirebaseApp.initializeApp(context.applicationContext, options, FirebaseApp.DEFAULT_APP_NAME)
-            FirebaseAuth.getInstance(app).useEmulator("10.0.2.2", BuildConfig.DEMO_AUTH_PORT)
-            FirebaseFirestore.getInstance(app).useEmulator("10.0.2.2", BuildConfig.DEMO_FIRESTORE_PORT)
+            FirebaseAuth.getInstance(app).useEmulator(BuildConfig.DEMO_HOST, BuildConfig.DEMO_AUTH_PORT)
+            FirebaseFirestore.getInstance(app).useEmulator(BuildConfig.DEMO_HOST, BuildConfig.DEMO_FIRESTORE_PORT)
         }
         if (FirebaseApp.getApps(context).any { it.name == FirebaseApp.DEFAULT_APP_NAME }) {
             val db = FirebaseFirestore.getInstance()
