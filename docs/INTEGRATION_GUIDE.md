@@ -1,0 +1,132 @@
+# Tích hợp với Sơn
+
+Nhánh feat/thien-bill-community-family tách từ e32d948. Đã xác nhận GitHub CLI, origin https://github.com/ThanhThiennn/ScamShieldVN.git và quyền của phiên hiện tại. Trong quá trình QA, main cập nhật từ e32d948 sang ac9cc8b, chỉ đổi tiêu đề README. Giữ nguyên tiêu đề nhóm và lớp. Không merge main. Lúc đối chiếu còn thấy feat/bill-ocr và import/scamshield-vn, không thấy nhánh tính năng mới của Sơn trên origin. Không kết luận về mã chưa push hoặc repo khác.
+
+## Đối chiếu đề xuất đồ án
+
+Tham chiếu tài liệu DOCX đặt cục bộ trong docs, không đưa file gốc lên Git. Đường dẫn Kotlin tương đối với app/src/main/java/vn/scamshield/. Xem [kết quả thực tế](TEST_REPORT.md).
+
+| Hạng mục | Trạng thái trên nhánh | Điểm phối hợp |
+|---|---|---|
+| Tin nhắn | Có phân tích thủ công và test | Sơn, feature/scan/ScanScreens.kt. Xem lại câu không dấu và xuống dòng |
+| URL | Có kiểm tra cục bộ | Sơn, domain/UrlRules.kt. Thử thêm tên miền tương đồng và chuỗi chuyển hướng |
+| Rule Engine | Có chấm điểm theo quy tắc | Sơn, domain/RuleEngine.kt. Chưa đánh giá độ chính xác tổng thể |
+| QR | Có CameraX, ML Kit và test ảnh QR | Sơn, feature/qr/QrScreen.kt. Chưa thử camera máy thật |
+| Bill | Có OCR và đối chiếu ngoại tuyến | Thiên, feature/bill và data/ocr. Không gửi ảnh sang AI |
+| Room | Có lịch sử, migration và lọc chủ sở hữu | data/local và feature/history. Thử nâng cấp trên máy thật |
+| Cộng đồng | Đã triển khai, cloud đang khóa | Thiên, feature/community, data/remote/FirestoreCommunity.kt, firestore.rules |
+| Gia đình | Có mời, đồng ý, hủy, cảnh báo và hộp thư | Thiên, feature/family và data/remote/FirestoreFamily.kt. Kiểm thử emulator, chưa thử cloud |
+| Share Intent | Chưa thấy ACTION_SEND trong manifest | Sơn, app/src/main/AndroidManifest.xml và MainActivity.kt. Tách text/plain và image, kiểm tra URI và quyền trước khi chuyển màn |
+| Gemini | Chưa thấy tích hợp trong source hiện có | Sơn, feature/scan/ScanScreens.kt. Bảo vệ nội dung, không nhúng secret, chỉ cân nhắc khi phù hợp ngân sách |
+| Luyện phản xạ | Thiếu màn hình và route | Sơn, core/navigation/Screen.kt, ScamShieldApp.kt và feature/home/HomeScreen.kt. Có thể dùng kịch bản soạn sẵn ngoại tuyến |
+| Safe Browsing | Chưa thấy SDK hay yêu cầu mạng tương ứng | Sơn, cân nhắc lớp riêng cho URL, không gửi URL riêng tư khi chưa được phép |
+| LiteRT/TFLite | Chưa thấy model hoặc pipeline suy luận | Sơn, cần bộ dữ liệu đánh giá trước khi kết hợp điểm |
+| Notification | Hộp thư và thông báo Android khi đang mở. Push FCM bị giới hạn ngân sách | Thiên, feature/family/ForegroundFamilyNotifications.kt, data/push, functions. Không có push nền |
+
+## Trước khi tích hợp
+
+1. Yêu cầu Sơn cung cấp nhánh khi đã sẵn sàng. Fetch lại, đối chiếu git diff --name-only từ merge base, chạy git merge-tree --write-tree trên hai ref đã commit để kiểm tra xung đột mà không đổi cây làm việc. Không ép ghi đè hoặc xóa thay đổi chưa commit.
+2. Tích hợp trên nhánh thử sau khi nhóm duyệt. Bảo toàn MainActivity.onNewIntent và action mở hộp thư khi thêm Share Intent. Không dùng tài khoản, event ID hoặc token do intent ngoài cung cấp để quyết định quyền.
+3. Kiểm tra các điểm dễ xung đột ở ScamShieldApp, Screen, HomeScreen, ScanViewModel, Contracts, AuthViewModel, ShieldApplication, app/build.gradle.kts và catalog. Dùng một FirebaseApp mặc định, giữ applicationId tách biệt. Chỉ phát HIGH một lần cho lượt quét mới. Không phát từ lịch sử hoặc bill.
+4. So sánh Rules trước mọi thay đổi. Không dùng wildcard rộng hay deploy toàn bộ. Chạy lại ba chế độ, test Rules, test Android trên AVD và kiểm thử thủ công sau tích hợp. Chỉ merge PR khi nhóm đã duyệt.
+
+## Nội dung Draft PR
+
+**Hoàn thiện Bill OCR, cộng đồng và bảo vệ người thân trên Firebase Spark**
+
+- Đọc ảnh trên thiết bị, kiểm soát bộ nhớ, cho sửa kết quả và lưu lịch sử theo hồ sơ.
+- Báo cáo theo giao dịch, lịch sử riêng có phân trang, quản lý liên kết đồng thuận, nhận cảnh báo trong ứng dụng và tùy chọn thông báo cục bộ.
+- Tách bản khách, demo và cloud. Giữ push ở mức mã tham khảo. Không thay đổi billing, không phát hành Rules trong PR.
+- Nhờ Sơn review luồng HIGH, navigation, cờ Gradle, dữ liệu cá nhân và [diff Rules](FIRESTORE_RULES_DIFF.md). Chưa được xác minh trên cloud thật hay máy vật lý. Kiểm tra [báo cáo](TEST_REPORT.md) và [kịch bản](DEMO_GUIDE.md).
+
+## Nhóm commit
+
+- 2f673bd — OCR ngoại tuyến, cấu hình Gradle và các chế độ build.
+- b505c74 — báo cáo cộng đồng, liên kết gia đình, dữ liệu và điều hướng.
+- 8b51a1e — mã backend push tham khảo và kiểm thử.
+- eaca165 — kiểm thử Android, JVM, Rules và QR.
+- 4db83f4 — tối ưu truy vấn, phân quyền phiếu, giới hạn tần suất, thông báo cục bộ và kiểm thử hồi quy.
+- Tài liệu — hướng dẫn tích hợp, release và demo. Lấy mã commit hiện tại qua git log --oneline e32d948..HEAD.
+
+## Danh sách 76 tệp của nhánh so với e32d948
+
+Không có JSON cấu hình thật, file DOCX, khóa ký, log hoặc APK trong danh sách. Tệp docs/FIRESTORE_RULES_DIFF.md chứa diff của quy tắc deny-all đã xác minh, không chứa thông tin đăng nhập.
+
+```text
+.gitignore
+README.md
+app/build.gradle.kts
+app/src/androidTest/java/vn/scamshield/FixtureRegressionTest.kt
+app/src/androidTest/java/vn/scamshield/LocalFirebaseTest.kt
+app/src/androidTest/java/vn/scamshield/data/local/BillOcrTest.kt
+app/src/androidTest/java/vn/scamshield/data/local/RoomHistoryTest.kt
+app/src/localFirebase/AndroidManifest.xml
+app/src/localFirebase/res/xml/local_firebase_network.xml
+app/src/main/AndroidManifest.xml
+app/src/main/java/vn/scamshield/MainActivity.kt
+app/src/main/java/vn/scamshield/ScamShieldApp.kt
+app/src/main/java/vn/scamshield/ShieldApplication.kt
+app/src/main/java/vn/scamshield/core/navigation/Screen.kt
+app/src/main/java/vn/scamshield/data/local/HistoryDatabase.kt
+app/src/main/java/vn/scamshield/data/local/RoomHistory.kt
+app/src/main/java/vn/scamshield/data/ocr/MlKitBillTextRecognizer.kt
+app/src/main/java/vn/scamshield/data/push/FamilyMessagingService.kt
+app/src/main/java/vn/scamshield/data/push/FamilyPush.kt
+app/src/main/java/vn/scamshield/data/remote/Cloud.kt
+app/src/main/java/vn/scamshield/data/remote/FirestoreCommunity.kt
+app/src/main/java/vn/scamshield/data/remote/FirestoreFamily.kt
+app/src/main/java/vn/scamshield/domain/BillAmounts.kt
+app/src/main/java/vn/scamshield/domain/BillParser.kt
+app/src/main/java/vn/scamshield/domain/Community.kt
+app/src/main/java/vn/scamshield/domain/Contracts.kt
+app/src/main/java/vn/scamshield/domain/Family.kt
+app/src/main/java/vn/scamshield/domain/PushPolicy.kt
+app/src/main/java/vn/scamshield/feature/ScanViewModel.kt
+app/src/main/java/vn/scamshield/feature/auth/AuthViewModel.kt
+app/src/main/java/vn/scamshield/feature/bill/BillOcrViewModel.kt
+app/src/main/java/vn/scamshield/feature/bill/BillScreen.kt
+app/src/main/java/vn/scamshield/feature/community/CommunityScreen.kt
+app/src/main/java/vn/scamshield/feature/community/CommunityViewModel.kt
+app/src/main/java/vn/scamshield/feature/family/FamilyPushSettings.kt
+app/src/main/java/vn/scamshield/feature/family/FamilyScreen.kt
+app/src/main/java/vn/scamshield/feature/family/FamilyViewModel.kt
+app/src/main/java/vn/scamshield/feature/family/ForegroundFamilyNotifications.kt
+app/src/main/java/vn/scamshield/feature/home/HomeScreen.kt
+app/src/main/res/drawable/ic_notification.xml
+app/src/main/res/drawable/ic_shield.xml
+app/src/main/res/xml/data_extraction_rules.xml
+app/src/test/java/vn/scamshield/domain/BillParserTest.kt
+app/src/test/java/vn/scamshield/domain/CommunityTargetTest.kt
+app/src/test/java/vn/scamshield/domain/FamilyPolicyTest.kt
+app/src/test/java/vn/scamshield/domain/PushPolicyTest.kt
+app/src/test/java/vn/scamshield/domain/SparkTest.kt
+docs/ARCHITECTURE.md
+docs/DEMO_GUIDE.md
+docs/FIREBASE_SETUP.md
+docs/FIRESTORE_RULES_DIFF.md
+docs/FREE_TIER_LIMITATIONS.md
+docs/IMPLEMENTATION_PLAN.md
+docs/INTEGRATION_GUIDE.md
+docs/MANUAL_SETUP.md
+docs/PROGRESS.md
+docs/RELEASE_GUIDE.md
+docs/SECURITY_REVIEW.md
+docs/TEST_REPORT.md
+firebase.json
+firebase.push.json
+firestore.rules
+functions/handlers.js
+functions/index.js
+functions/package-lock.json
+functions/package.json
+functions/policy.js
+functions/test/push.test.js
+gradle/libs.versions.toml
+rules-tests/android.ps1
+rules-tests/community.test.js
+rules-tests/family.test.js
+rules-tests/package-lock.json
+rules-tests/package.json
+rules-tests/support.js
+test-fixtures/bill-synthetic-vi.txt
+```

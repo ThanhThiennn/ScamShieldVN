@@ -26,3 +26,10 @@ node_modules/
 functions/*.log
 *.apk
 *.aab
+
+# Private release inputs and local assignment
+key.properties
+keystore.properties
+*.pfx
+*.key
+/docs/ScamShield_VN (1).docx
