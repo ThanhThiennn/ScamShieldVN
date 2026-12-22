@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.net.URI
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
@@ -25,9 +26,7 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         edit(TextFieldValue(), true)
         messageQr = false
         urlQr = false
-        selected = null
-        reportTargets = emptyList()
-        checkedVotes = null
+        showResult(null)
         warning = null
     }
 
@@ -70,12 +69,25 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         private set
     internal var checkedVotes by mutableStateOf<Int?>(null)
         private set
+    private var communityLookup by mutableStateOf<Any?>(null)
+    internal val checkingCommunity get() = communityLookup != null
+    internal var familyAlertConfirmationId by mutableStateOf<String?>(null)
+        private set
+    private var analyzedQrDestination by mutableStateOf<URI?>(null)
 
-    fun openHistory(scan: ScanResult) {
-        reportTargets = emptyList()
-        checkedVotes = null
-        selected = scan
+    internal fun qrDestination(resultId: String): URI? {
+        val result = selected ?: return null
+        return analyzedQrDestination.takeIf {
+            result.id == resultId && result.score == 0 && !checkingCommunity
+        }
     }
+
+    internal fun openQrLink(resultId: String, previewed: URI, open: (URI) -> Unit) {
+        val destination = qrDestination(resultId)
+        if (destination != null && destination == previewed) open(destination)
+    }
+
+    fun openHistory(scan: ScanResult) = showResult(scan)
     var warning by mutableStateOf<String?>(null)
 
     // Shared text and QR must be reviewed by the user before analysis.
@@ -98,31 +110,56 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
     suspend fun analyze(isUrl: Boolean): Boolean {
         val draft = current(isUrl)
         val result = withContext(Dispatchers.Default) { calculate(draft.first, draft.second) }
-        return draft == current(isUrl) && publish(result)
-    }
-
-    private fun publish(result: Pair<ScanResult, List<UrlReportTarget>>?): Boolean {
-        val (scan, targets) = result ?: return false
-        record(scan, targets)
+        if (draft != current(isUrl) || result == null) return false
+        val (scan, targets) = result
+        val destination = if (isUrl && scan.fromQr && scan.score == 0)
+            UrlRules.qrDestination(draft.first.text) else null
+        showResult(scan, targets, destination)
+        save(scan)
         if (FamilyPolicy.shouldNotify(scan.level, scan.type)) highRisk.tryEmit(Unit)
         return true
     }
 
-    internal fun applyVotes(id: String, votes: Int) {
-        val previous = selected ?: return
-        if (previous.id != id || reportTargets.isEmpty() || checkedVotes != null || votes < 0) return
-        val next = engine.withCommunity(previous, votes)
-        if (next != previous) {
-            record(next, reportTargets)
-            if (previous.level != Level.HIGH && FamilyPolicy.shouldNotify(next.level, next.type))
-                highRisk.tryEmit(Unit)
+    internal suspend fun checkCommunity(
+        id: String,
+        lookup: suspend (List<UrlReportTarget>) -> Result<Int>
+    ): Result<Unit>? {
+        if (selected?.id != id || reportTargets.isEmpty() || checkedVotes != null || checkingCommunity) return null
+        val request = Any()
+        communityLookup = request
+        try {
+            val result = lookup(reportTargets)
+            if (communityLookup !== request) return null
+            return result.map { votes -> applyVotes(votes) }
+        } finally {
+            if (communityLookup === request) communityLookup = null
         }
+    }
+
+    private fun applyVotes(votes: Int) {
+        val previous = selected ?: return
+        if (votes < 0) return
+        val next = engine.withCommunity(previous, votes)
         checkedVotes = votes
+        if (next != previous) {
+            selected = next
+            save(next)
+            if (previous.level != Level.HIGH && FamilyPolicy.shouldNotify(next.level, next.type)) {
+                if (votes >= COMMUNITY_STRONG_VOTE_THRESHOLD) highRisk.tryEmit(Unit)
+                else familyAlertConfirmationId = next.id
+            }
+        }
+    }
+
+    internal fun confirmFamilyAlert(resultId: String) {
+        if (selected?.id != resultId || familyAlertConfirmationId != resultId) return
+        if (highRisk.tryEmit(Unit)) familyAlertConfirmationId = null
+        else warning = "Đang gửi cảnh báo khác. Vui lòng thử lại."
     }
 
     fun checkBill(expected: Long, actual: Long?) {
         val bill = BillAmounts.checkBill(BillInput(expected, actual)).getOrThrow()
-        record(ScanResult(
+        val scan = ScanResult(
             id = java.util.UUID.randomUUID().toString(),
             type = ScanType.BILL,
             score = null,
@@ -132,13 +169,25 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
             status = if (bill.status == BillStatus.INSUFFICIENT_DATA) Status.PARTIAL else Status.COMPLETE,
             createdAt = System.currentTimeMillis(),
             bill = bill
-        ))
+        )
+        showResult(scan)
+        save(scan)
     }
 
-    private fun record(scan: ScanResult, targets: List<UrlReportTarget> = emptyList()) {
+    private fun showResult(
+        scan: ScanResult?,
+        targets: List<UrlReportTarget> = emptyList(),
+        qrDestination: URI? = null
+    ) {
         reportTargets = targets
         checkedVotes = null
+        communityLookup = null
+        familyAlertConfirmationId = null
+        analyzedQrDestination = qrDestination
         selected = scan
+    }
+
+    private fun save(scan: ScanResult) {
         viewModelScope.launch {
             writes.withLock {
                 if (repository.saveScan(scan).isFailure) warning = "Không lưu được kết quả vào lịch sử."
@@ -152,8 +201,7 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
                 val result = if (id == null) repository.clearHistory() else repository.deleteScan(id)
                 if (result.isFailure) warning = "Không xóa được lịch sử. Vui lòng thử lại."
                 else if (id == null || selected?.id == id) {
-                    selected = null
-                    reportTargets = emptyList()
+                    showResult(null)
                 }
             }
         }

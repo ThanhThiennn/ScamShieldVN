@@ -33,6 +33,7 @@ import vn.scamshield.feature.bill.BillScreen
 import vn.scamshield.feature.auth.*
 import vn.scamshield.feature.community.CommunityScreen
 import vn.scamshield.feature.family.*
+import vn.scamshield.data.remote.FirestoreCommunity
 import vn.scamshield.data.remote.FirestoreFamily
 
 @Composable
@@ -169,12 +170,22 @@ private fun ProfileApp(
                 composable(Screen.Result.name) {
                     val result = vm.selected
                     ResultScreen(result, go) {
-                        if (result?.fromQr == true && result.type == ScanType.URL && result.score == 0 &&
-                            vm.reportTargets.isNotEmpty()) QrWebAction(vm.url.text)
-                        if (result != null) UrlCommunityCard(
-                            result.id, vm.reportTargets, auth.account, BuildConfig.FIRESTORE_ENABLED,
-                            vm.checkedVotes, vm::applyVotes
-                        )
+                        if (result != null) key(result.id) {
+                            vm.qrDestination(result.id)?.let { uri ->
+                                QrWebAction(uri) { open -> vm.openQrLink(result.id, uri, open) }
+                            }
+                            UrlCommunityCard(
+                                vm.reportTargets, account, BuildConfig.FIRESTORE_ENABLED,
+                                vm.checkedVotes, vm.checkingCommunity
+                            ) {
+                                if (account?.verified == true) {
+                                    vm.checkCommunity(result.id, FirestoreCommunity(account.uid)::lookupTargets)
+                                } else null
+                            }
+                            if (family != null && vm.familyAlertConfirmationId == result.id) {
+                                FamilyAlertConfirmation { vm.confirmFamilyAlert(result.id) }
+                            }
+                        }
                     }
                 }
                 composable(Screen.History.name) {

@@ -138,11 +138,10 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composa
 }
 
 @Composable
-internal fun QrWebAction(raw: String) {
-    val uri = remember(raw) { UrlRules.qrDestination(raw) } ?: return
+internal fun QrWebAction(uri: java.net.URI, onConfirm: ((java.net.URI) -> Unit) -> Unit) {
     val context = LocalContext.current
-    var confirm by remember(raw) { mutableStateOf(false) }
-    var failed by remember(raw) { mutableStateOf(false) }
+    var confirm by remember(uri) { mutableStateOf(false) }
+    var failed by remember(uri) { mutableStateOf(false) }
     OutlinedButton(onClick = { confirm = true }) { Text("Xem địa chỉ trước khi mở") }
     if (failed) Hint("Thiết bị không mở được liên kết.")
     if (confirm) AlertDialog(
@@ -159,17 +158,38 @@ internal fun QrWebAction(raw: String) {
         confirmButton = {
             TextButton({
                 confirm = false
-                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse(uri.toASCIIString())).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
-                failed = try {
-                    context.startActivity(intent)
-                    false
-                } catch (_: android.content.ActivityNotFoundException) {
-                    true
-                } catch (_: SecurityException) {
-                    true
+                onConfirm { destination ->
+                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(destination.toASCIIString())).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                    failed = try {
+                        context.startActivity(intent)
+                        false
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        true
+                    } catch (_: SecurityException) {
+                        true
+                    }
                 }
             }) { Text("Mở liên kết") }
+        }
+    )
+}
+
+@Composable
+internal fun FamilyAlertConfirmation(onConfirm: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    Hint("Báo cáo cộng đồng đưa kết quả lên mức nguy hiểm. Bạn có thể xác nhận để gửi cảnh báo cho người thân.")
+    OutlinedButton(onClick = { confirm = true }) { Text("Cảnh báo người thân") }
+    if (confirm) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text("Gửi cảnh báo cho người thân?") },
+        text = { Text("Cảnh báo dựa trên kết quả phân tích và báo cáo cộng đồng chưa được xác minh.") },
+        dismissButton = { TextButton({ confirm = false }) { Text("Hủy") } },
+        confirmButton = {
+            TextButton({
+                confirm = false
+                onConfirm()
+            }) { Text("Gửi cảnh báo") }
         }
     )
 }

@@ -131,4 +131,5 @@ dependencies {
     implementation(libs.tasks)
     debugImplementation(libs.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.coroutinesTest)
 }

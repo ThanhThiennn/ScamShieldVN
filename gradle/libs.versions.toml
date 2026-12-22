@@ -38,6 +38,7 @@ firestore = { module = "com.google.firebase:firebase-firestore" }
 messaging = { module = "com.google.firebase:firebase-messaging" }
 functions = { module = "com.google.firebase:firebase-functions" }
 tasks = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version = "1.9.0" }
+coroutinesTest = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version = "1.9.0" }
 lifecycleRuntime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 firebaseAi = { module = "com.google.firebase:firebase-ai" }
 appcheckDebug = { module = "com.google.firebase:firebase-appcheck-debug" }

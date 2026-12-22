@@ -5,6 +5,8 @@ import java.text.Normalizer
 import java.util.Locale
 import java.util.UUID
 
+internal const val COMMUNITY_STRONG_VOTE_THRESHOLD = 3
+
 class RuleEngine : Analyzer {
     fun level(score: Int) = when {
         score >= 70 -> Level.HIGH
@@ -29,7 +31,7 @@ class RuleEngine : Analyzer {
     internal fun withCommunity(scan: ScanResult, maxVotes: Int): ScanResult {
         if (scan.type == ScanType.BILL || scan.score == null || maxVotes <= 0 ||
             scan.signals.any { it.id == "COMMUNITY" }) return scan
-        val points = if (maxVotes >= 3) 20 else 10
+        val points = if (maxVotes >= COMMUNITY_STRONG_VOTE_THRESHOLD) 20 else 10
         val score = (scan.score + points).coerceIn(0, 100)
         val signal = Signal("COMMUNITY", "Có báo cáo cộng đồng trùng khớp, chưa xác minh", points)
         return scan.copy(score = score, level = level(score), signals = scan.signals + signal)
