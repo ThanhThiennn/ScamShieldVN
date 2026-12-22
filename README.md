@@ -1,4 +1,4 @@
-# ScamShield VN — Bài thực hành Compose
+# ScamShield VN - NHÓM 7 NT118.R11
 
 Mục tiêu buổi đầu là chạy được ứng dụng, hiểu nơi sửa giao diện và tự kiểm tra điều hướng. Dự án không cần tài khoản Firebase hay khóa API.
 
