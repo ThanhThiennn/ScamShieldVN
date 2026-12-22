@@ -162,17 +162,19 @@ Nếu OCR đọc sai hoặc không gợi ý số tiền, hãy đối chiếu v�
 | Chia sẻ URL | Trong Chrome, mở example.org → Chia sẻ → ScamShield VN | Mở ô Kiểm tra URL đã điền. Có thể sửa trước khi bấm Phân tích |
 | Chia sẻ văn bản | Bôi đen tin nhắn mẫu rồi chọn Chia sẻ → ScamShield VN | Mở ô Tin nhắn và giữ dấu. Không tự tạo bản ghi trước khi nhấn Phân tích |
 | Luyện phản xạ | Vào Trang chủ → Luyện phản xạ, trả lời 5 câu | Có phản hồi sau mỗi câu, tổng số câu đúng và nút Luyện lại |
-| Gemini | Phân tích tin nhắn, mở Kết quả → Giải thích kết quả | Sau khi đã cấu hình AI Logic và App Check, hiện lời giải thích ngắn bằng tiếng Việt. Điểm gốc giữ nguyên |
+| Gemini | Với bản Cloud, phân tích tin nhắn rồi nhấn Giải thích bằng Gemini | Sau khi cấu hình AI Logic và App Check, hiện lời giải thích tiếng Việt. Khi mất mạng, phần giải thích trên thiết bị vẫn có sẵn |
 
 ### Bật Gemini trong Firebase
 
 Dùng bản Cloud (`.\gradlew.bat -PfirebaseMode=cloud :app:assembleDebug`) để thử Gemini. Chế độ Khách và Demo không gửi yêu cầu đến Gemini. Demo dùng Auth và Firestore Emulator cục bộ.
 
 1. Trong Firebase Console, mở **AI Services → AI Logic → Get started** và chọn **Gemini Developer API**. Làm theo các bước cho ứng dụng Android `vn.scamshield`. Mã nguồn gọi Gemini qua Firebase AI Logic và sử dụng `google-services.json` của dự án hiện tại. Không chèn API key Gemini vào mã Android.
-2. Để thử bằng APK debug, bấm **Giải thích kết quả** một lần rồi tìm tag `DebugAppCheckProvider` trong Logcat. Trong Firebase Console, mở **App Check → Apps → vn.scamshield → Manage debug tokens** và thêm token hiển thị trên máy đó. Giữ token trong nhóm có quyền, không đưa vào ảnh báo cáo hoặc Git. Thử lại trong app sau khi đăng ký.
+2. Để thử bằng APK debug, bấm **Giải thích bằng Gemini** một lần rồi tìm tag `DebugAppCheckProvider` trong Logcat. Trong Firebase Console, mở **App Check → Apps → vn.scamshield → Manage debug tokens** và thêm token hiển thị trên máy đó. Giữ token trong nhóm có quyền, không đưa vào ảnh báo cáo hoặc Git. Thử lại trong app sau khi đăng ký.
 3. Bản release sử dụng **Play Integrity**. Cấu hình nhà cung cấp và xác minh từ bản phân phối thử trên Google Play trước khi dùng Gemini trong bản phát hành.
 
-Yêu cầu Gemini chỉ chứa loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu từ danh sách cố định. Ứng dụng hiển thị lời giải thích dưới kết quả Rule Engine và giữ nguyên điểm cục bộ khi không có mạng, hết thời gian chờ hoặc dịch vụ chưa được cấu hình.
+Kết quả tin nhắn và URL luôn có mục **Giải thích trên thiết bị**. Bản Khách và Demo dùng mục này ngoại tuyến. Bản Cloud chỉ gọi Gemini Developer API khi người dùng nhấn **Giải thích bằng Gemini**. Yêu cầu chỉ chứa loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu từ danh sách cố định. App báo riêng mất mạng, chạm hạn mức và hết thời gian chờ, giữ giải thích trên thiết bị và điểm Rule Engine.
+
+Kiểm thử quota bằng ngoại lệ giả lập trong `GeminiRequestTest`. Khi muốn thử Gemini thật, chỉ dùng dự án còn ở gói Spark và mô hình hỗ trợ hạn mức miễn phí. Nếu Console yêu cầu bật thanh toán hoặc hết hạn mức, dùng giải thích trên thiết bị.
 
 ## Kiểm thử bản 0.5
 

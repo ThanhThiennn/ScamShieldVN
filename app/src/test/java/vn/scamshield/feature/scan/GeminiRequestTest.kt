@@ -1,0 +1,72 @@
+package vn.scamshield.feature.scan
+
+import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.UnknownException
+import java.net.UnknownHostException
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Assert.*
+import org.junit.Test
+import vn.scamshield.domain.RuleEngine
+
+class GeminiRequestTest {
+    private val scan = RuleEngine().analyzeText("Gửi mã OTP ngay").getOrThrow()
+
+    @Test fun offlineSkipsTheProvider() = runBlocking {
+        val outcome = requestGemini(scan, { false }) { error("Provider should not be called") }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.OFFLINE), outcome)
+    }
+
+    @Test fun mapsQuotaWithoutAnAutomaticRetry() = runBlocking {
+        var calls = 0
+        val outcome = requestGemini(scan, { true }) {
+            calls++
+            throw sdkError(UnknownException::class.java, sdkError(QuotaExceededException::class.java))
+        }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.QUOTA), outcome)
+        assertEquals(1, calls)
+    }
+
+    @Test fun mapsWrappedNetworkErrorAndConnectivityLoss() = runBlocking {
+        val dns = requestGemini(scan, { true }) {
+            throw sdkError(UnknownException::class.java, UnknownHostException("example.org"))
+        }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.OFFLINE), dns)
+        var connected = true
+        val disconnected = requestGemini(scan, { connected }) {
+            connected = false
+            throw IllegalStateException("Network disconnected")
+        }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.OFFLINE), disconnected)
+    }
+
+    @Test fun separateTimeoutFromAnEmptyResponse() = runBlocking {
+        val expired = requestGemini(scan, { true }, timeoutMs = 20) { awaitCancellation() }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.TIMEOUT), expired)
+        val sdkTimeout = requestGemini(scan, { true }) {
+            throw sdkError(RequestTimeoutException::class.java)
+        }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.TIMEOUT), sdkTimeout)
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.EMPTY_RESPONSE), requestGemini(scan, { true }) { "   " })
+    }
+
+    @Test fun handlesSuccessAndUnknownErrors() = runBlocking {
+        assertEquals(GeminiOutcome.Explained("Hãy xác minh người gửi."),
+            requestGemini(scan, { true }) { " Hãy xác minh người gửi. " })
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.UNAVAILABLE),
+            requestGemini(scan, { true }) { throw IllegalStateException("Configuration unavailable") })
+    }
+
+    // The SDK exposes these error types, but their Kotlin constructors are internal.
+    private fun <T : Throwable> sdkError(type: Class<T>, cause: Throwable? = null): T =
+        type.getConstructor(String::class.java, Throwable::class.java).newInstance("Synthetic SDK error", cause)
+
+    @Test fun preservesCallerCancellation() = runBlocking {
+        val result = withTimeoutOrNull(20) {
+            requestGemini(scan, { true }, timeoutMs = 5000) { awaitCancellation() }
+        }
+        assertNull(result)
+    }
+}
