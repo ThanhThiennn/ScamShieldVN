@@ -37,6 +37,8 @@ class RoomHistoryTest {
         db.close()
         db = open()
         assertEquals(listOf(newer, older), repo("guest").read())
+        assertEquals(listOf(newer), repo("guest").observeRecent().first().getOrThrow())
+        assertTrue(repo("user:other").observeRecent().first().getOrThrow().isEmpty())
         val stored = db.scans().observe("guest").first().toString()
         assertFalse(stored.contains("TEST_PRIVATE_94620"))
         assertFalse(stored.contains("private94620"))
