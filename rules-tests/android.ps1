@@ -1,48 +1,62 @@
-param([string]$Serial = "emulator-5554", [string]$SdkPath = "$env:LOCALAPPDATA/Android/Sdk")
+param(
+    [ValidatePattern('^emulator-\d+$')][string]$Serial = "emulator-5554",
+    [string]$SdkPath = "$env:LOCALAPPDATA/Android/Sdk",
+    [string]$ArtifactDirectory
+)
 $ErrorActionPreference = "Stop"
+if ($env:FIRESTORE_EMULATOR_HOST -ne '127.0.0.1:8080' -or
+    $env:FIREBASE_AUTH_EMULATOR_HOST -ne '127.0.0.1:9099') {
+    throw "Run firebase emulators:exec for demo-scamshield-vn with the default repository ports"
+}
 $adb = Join-Path $SdkPath "platform-tools/adb.exe"
-if ($env:FIRESTORE_EMULATOR_HOST -notmatch '^127\.0\.0\.1:\d{1,5}) {
-    throw "Use firebase emulators:exec with Auth and Firestore"
+$aapt = Join-Path $SdkPath "build-tools/37.0.0/aapt.exe"
+if ((& $adb -s $Serial shell getprop ro.kernel.qemu) -ne '1') { throw "Android emulator required" }
+
+if ($ArtifactDirectory) {
+    $app = Join-Path $ArtifactDirectory "ScamShieldVN-demo-debug.apk"
+    $tests = Join-Path $ArtifactDirectory "tests/demo-androidTest.apk"
+} else {
+    $app = Join-Path $PSScriptRoot "../app/build/outputs/apk/debug/app-debug.apk"
+    $tests = Join-Path $PSScriptRoot "../app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
 }
-$package = "vn.scamshield.demo"
-foreach ($artifact in @("debug", "androidTest/debug")) {
-    $dir = Join-Path $PSScriptRoot "../app/build/outputs/apk/$artifact"
-    $meta = Get-Content -Raw (Join-Path $dir "output-metadata.json") | ConvertFrom-Json
-    if ($meta.applicationId -ne $package) { throw "Build debug with -PuseFirebaseEmulators=true first" }
-    & $adb -s $serial install -r (Join-Path $dir $meta.elements[0].outputFile)
-    if ($LASTEXITCODE -ne 0) { throw "APK install failed" }
-    $package = "vn.scamshield.demo.test"
+$package = 'vn.scamshield.demo'
+function Confirm-DemoApk([string]$Path, [string]$Expected) {
+    $info = & $aapt dump badging $Path
+    if ($LASTEXITCODE -or !$info[0].StartsWith("package: name='$Expected' ")) {
+        throw "Expected $Expected, rebuild using -PfirebaseMode=demo"
+    }
 }
-$result = & $adb -s $serial shell am instrument -w vn.scamshield.demo.test/androidx.test.runner.AndroidJUnitRunner
-$result | Where-Object { $_ -notmatch "oobCode|apiKey|[Tt]oken|[Pp]assword" }
-if ($LASTEXITCODE -ne 0 -or !($result -match 'OK \(\d+ tests\)') -or ($result -match "FAILURES|INSTRUMENTATION_FAILED")) { throw "Device tests failed" } -or $env:FIREBASE_AUTH_EMULATOR_HOST -notmatch '^127\.0\.0\.1:\d{1,5}) {
-    throw "Use firebase emulators:exec with Auth and Firestore"
+Confirm-DemoApk $app $package
+Confirm-DemoApk $tests "$package.test"
+foreach ($file in @($app, $tests)) {
+    & $adb -s $Serial install -r $file
+    if ($LASTEXITCODE) { throw "APK install failed" }
 }
-$serial = "emulator-5554"
-$package = "vn.scamshield.demo"
-foreach ($artifact in @("debug", "androidTest/debug")) {
-    $dir = Join-Path $PSScriptRoot "../app/build/outputs/apk/$artifact"
-    $meta = Get-Content -Raw (Join-Path $dir "output-metadata.json") | ConvertFrom-Json
-    if ($meta.applicationId -ne $package) { throw "Build debug with -PuseFirebaseEmulators=true first" }
-    & $adb -s $serial install -r (Join-Path $dir $meta.elements[0].outputFile)
-    if ($LASTEXITCODE -ne 0) { throw "APK install failed" }
-    $package = "vn.scamshield.demo.test"
+
+function Invoke-DemoSuite([string[]]$Filter, [int]$Minimum) {
+    $result = & $adb -s $Serial shell am instrument -w @Filter "$package.test/androidx.test.runner.AndroidJUnitRunner"
+    $code = $LASTEXITCODE
+    $result | Where-Object { $_ -match '^(Time: [0-9.,]+|OK \(\d+ tests?\)|FAILURES!!!|Tests run: [\d, :a-zA-Z]+)$' }
+    if ($code -or ($result -match 'FAILURES|INSTRUMENTATION_FAILED') -or
+        (($result -join " ") -notmatch 'OK \((\d+) tests?\)') -or [int]$Matches[1] -lt $Minimum) {
+        throw "Demo instrumentation failed. Check filtered TestRunner diagnostics locally."
+    }
 }
-$result = & $adb -s $serial shell am instrument -w vn.scamshield.demo.test/androidx.test.runner.AndroidJUnitRunner
-$result | Where-Object { $_ -notmatch "oobCode|apiKey|[Tt]oken|[Pp]assword" }
-if ($LASTEXITCODE -ne 0 -or !($result -match 'OK \(\d+ tests\)') -or ($result -match "FAILURES|INSTRUMENTATION_FAILED")) { throw "Device tests failed" }) {
-    throw "Use firebase emulators:exec with Auth and Firestore"
+$permission = 'android.permission.POST_NOTIFICATIONS'
+if ([int](& $adb -s $Serial shell getprop ro.build.version.sdk) -ge 33) {
+    $prior = (& $adb -s $Serial shell dumpsys package $package) -match 'android.permission.POST_NOTIFICATIONS: granted=true'
+    try {
+        & $adb -s $Serial shell pm revoke $package $permission
+        if ($LASTEXITCODE) { throw "Cannot revoke notification permission" }
+        Invoke-DemoSuite -Filter @('-e','class','vn.scamshield.LocalFirebaseTest#localNotificationHonorsSessionAndPermission') -Minimum 1
+        & $adb -s $Serial shell pm grant $package $permission
+        if ($LASTEXITCODE) { throw "Cannot grant notification permission" }
+        Invoke-DemoSuite -Filter @() -Minimum 25
+    } finally {
+        $action = if ($prior) { 'grant' } else { 'revoke' }
+        & $adb -s $Serial shell pm $action $package $permission
+        if ($LASTEXITCODE) { throw "Cannot restore notification permission" }
+    }
+} else {
+    Invoke-DemoSuite -Filter @() -Minimum 25
 }
-$serial = "emulator-5554"
-$package = "vn.scamshield.demo"
-foreach ($artifact in @("debug", "androidTest/debug")) {
-    $dir = Join-Path $PSScriptRoot "../app/build/outputs/apk/$artifact"
-    $meta = Get-Content -Raw (Join-Path $dir "output-metadata.json") | ConvertFrom-Json
-    if ($meta.applicationId -ne $package) { throw "Build debug with -PuseFirebaseEmulators=true first" }
-    & $adb -s $serial install -r (Join-Path $dir $meta.elements[0].outputFile)
-    if ($LASTEXITCODE -ne 0) { throw "APK install failed" }
-    $package = "vn.scamshield.demo.test"
-}
-$result = & $adb -s $serial shell am instrument -w vn.scamshield.demo.test/androidx.test.runner.AndroidJUnitRunner
-$result | Where-Object { $_ -notmatch "oobCode|apiKey|[Tt]oken|[Pp]assword" }
-if ($LASTEXITCODE -ne 0 -or !($result -match 'OK \(\d+ tests\)') -or ($result -match "FAILURES|INSTRUMENTATION_FAILED")) { throw "Device tests failed" }
