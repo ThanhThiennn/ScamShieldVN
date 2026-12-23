@@ -129,14 +129,14 @@ private fun CameraReader(found: (Barcode) -> Unit, failed: () -> Unit) {
                         camera.bindToLifecycle(owner, lens, preview, analysis)
                         true
                     } catch (e: Exception) {
-                        android.util.Log.w("ShieldCamera", "Camera configuration unavailable", e)
+                        android.util.Log.w("ShieldCamera", "Camera configuration unavailable: " + e.javaClass.simpleName)
                         camera.unbind(preview, analysis)
                         false
                     }
                 }
                 if (!bound) failed()
             } catch (e: Exception) {
-                android.util.Log.w("ShieldCamera", "Camera initialization failed", e)
+                android.util.Log.w("ShieldCamera", "Camera initialization failed: " + e.javaClass.simpleName)
                 failed()
             }
         }, executor)
