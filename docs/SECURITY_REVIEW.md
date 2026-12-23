@@ -1,5 +1,11 @@
 # Rà soát bảo mật ngày 22/12/2026
 
+## App Check trên AVD QA ngày 23/12/2026
+
+Đã kiểm tra đúng app Android và dự án trước khi tạo duy nhất một đăng ký debug qua REST. Bí mật được trích từ Logcat chỉ trong bộ nhớ thao tác, không lưu tệp hoặc chèn vào APK. SDK Debug tự ghi bí mật vào Logcat. Không chia sẻ đầu ra Logcat nguyên bản, bản sao dữ liệu máy ảo hoặc bản sao lưu thiết bị. Token debug cho phép vượt qua kiểm định thiết bị cho app nên chỉ giữ trong thời gian thử và thu hồi khi không còn dùng. App Check của AI Logic vẫn ENFORCED. Xác minh trên AVD không kiểm chứng Play Integrity ở bản release. CloudGeminiTest kiểm tra đúng project, đúng package, không đăng nhập và cờ bật rõ ràng trước khi dùng mẫu tổng hợp. Khi lỗi, test chỉ hiện nhãn tĩnh. Bản ae2c809 không log ngoại lệ Gemini, không gửi lại tự động.
+
+Từ 95d1f9f, phải xác nhận thêm khi 1–2 phiếu làm tăng mức lên HIGH. Chặn mở QR khi đang tra cứu hoặc khi địa chỉ xác nhận cũ. Quyền người thân và Rules không thay đổi.
+
 ## Rà soát tích hợp 0.5
 
 - Không ghi nội dung dán, QR, URI, mã người nhận hay ảnh vào signal. Room vẫn lưu hai số tiền đã xác nhận. Hạn chế chia sẻ thiết bị và xóa lịch sử sau demo. Room không có mã hóa cấp ứng dụng. SHA-256 của số điện thoại có thể bị dò theo miền giá trị nhỏ. Chỉ tra cứu khi nhấn và có tài khoản đã xác minh.

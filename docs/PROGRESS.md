@@ -1,6 +1,18 @@
 # Tiến độ 0.5 · nhánh integration/final-scamshield-vn
 
-## Q · bàn giao review
+## App Check và Gemini · 23/12/2026
+
+- Đã đồng bộ nhánh tích hợp với 95d1f9f của Sơn. Nội dung trùng main ở 8f11119, PR #4 đã hợp nhất.
+- Kiểm tra App Check Debug Provider và dependency, tạo AVD API 36 tách riêng, cài Cloud Debug QA. Đăng ký một mã bằng API chính thức sau khi xác minh app, dự án, Spark và enforcement.
+- Tin nhắn mẫu đã nhận đủ bốn phần qua Gemini thật trên 74c8be8. Khi chạy lại trên 95d1f9f có lần dịch vụ trả UNAVAILABLE. Đã tách lỗi SDK trong GeminiRequest.kt, thêm test hồi quy và CloudGeminiTest chỉ chạy khi chỉ định. Không thay đổi provider, model, Rules, quyền truy cập hoặc billing.
+
+### Hồi quy và bàn giao ae2c809
+
+Đã build bốn APK chuẩn và một APK QA riêng. 70/70 JVM ở mỗi chế độ, lint không có lỗi. Đã kiểm tra package, chữ ký và SHA-256. Guest 18/18 ngoại tuyến, Demo 24/24 và từ chối quyền thông báo 1/1. Rules 18/18 và backend giả lập gửi 3/3. Xem [kết quả Gemini](TEST_REPORT.md), [đăng ký AVD](MANUAL_SETUP.md) và [bảng APK](RELEASE_GUIDE.md). Tiếp theo cần kiểm tra thiết bị thật, TalkBack, camera, ký Release và nghiệm thu Play Integrity trước khi cân nhắc bật Gemini cho phát hành. FCM nền tiếp tục tắt.
+
+## Lịch sử ngày 22/12/2026
+
+### Q · bàn giao review
 
 Đã cập nhật README, FULL_PROJECT_AUDIT, tài liệu kiến trúc, kiểm thử, cấu hình, phát hành và demo 5/10 phút. Nhánh đích review là integration/final-scamshield-vn vào main, giữ nguyên PR #2 và #3. Xác định commit tài liệu và URL PR bằng git log -1 và gh pr view integration/final-scamshield-vn. Chưa có phê duyệt merge. Chưa thử máy thật, email thật, Gemini, FCM nền, Safe Browsing hoặc LiteRT. Không có khóa ký release trong Git.
 

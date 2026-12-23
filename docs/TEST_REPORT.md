@@ -1,4 +1,30 @@
-# Nghiệm thu 0.5 · ngày 22/12/2026
+# Nghiệm thu ScamShield VN 0.5
+
+## App Check và Gemini · 23/12/2026
+
+Máy thử riêng ScamShield AppCheck API 36, vn.scamshield, không đăng nhập. Dùng tin nhắn mẫu, chỉ chuyển loại, điểm, mức và mã luật cho Gemini Developer API qua Firebase AI Logic. Model gemini-3.5-flash-lite. Không có dữ liệu tài chính. Chỉ lưu kết quả kiểm tra, không lưu giá trị mã debug hoặc văn bản AI.
+
+| Phạm vi | Kết quả thực tế |
+|---|---|
+| Cấu hình | Spark, billingEnabled=false, freeTier=true, AI Logic ENFORCED. Một đăng ký debug qua API App Check. Không đổi Firestore Rules. Debug dùng Debug Provider, Release dùng Play Integrity |
+| Mốc 74c8be8 | Một lần kiểm thử giao diện bằng ADB thành công với dịch vụ thật. Thấy Tóm tắt, Dấu hiệu, Lý do và Khuyến nghị. Điểm trước và sau là 80/100 |
+| Mốc 95d1f9f của Sơn | 68/68 JVM ở Cloud QA. Lượt Android đầu thiếu nhãn. Sau bổ sung kiểm tra trạng thái lỗi, phát hiện ứng dụng về lời giải thích tại máy. Chẩn đoán có ServerException với UNAVAILABLE. Không suy diễn nguyên nhân từ lỗi đầu tiên. Đã bỏ mã chẩn đoán tạm |
+| Bản sửa ae2c809 | Cloud Debug QA build thành công, 70/70 JVM, lint 0 lỗi và 18 cảnh báo. Hai ca mới kiểm tra lỗi SDK lồng nhau, không tự thử lại, không lộ nội dung lỗi. Thiết bị không có mạng mặc định hiển thị Mất kết nối, vẫn có giải thích tại máy, điểm 80/100 không đổi. Đã khôi phục mạng |
+| Kiểm thử trực tuyến sau sửa | Lượt đầu CloudGeminiTest trên ae2c809 lấy được chứng thực App Check nhưng **không đạt** bước bốn mục. Thông báo mới đã chỉ đúng nhóm lỗi dịch vụ. Không xem việc ứng dụng giữ phần giải thích cục bộ là một lần Gemini trả lời thành công |
+| Kiểm tra lại sau khởi động AVD | Vẫn đúng một đăng ký App Check. Lượt thử thứ hai trên ae2c809 qua bước lấy chứng thực và cũng gặp lỗi dịch vụ. Tổng CloudGeminiTest trên bản sửa **0/2**. Dừng yêu cầu trực tuyến. Giữ giải thích cục bộ làm phương án trình diễn chính |
+| Local Emulator Suite | Chạy lại 18/18 Firestore Rules và 3/3 backend bằng demo-scamshield-vn. Không gửi FCM thật |
+
+### Build chuẩn từ ae2c809
+
+Trên AVD API 36 sau khi khởi động lại, Guest **18/18** trong 50,859 giây, không có mạng mặc định trước và sau. Demo **24/24** trong 47,852 giây với Auth và Firestore Emulator, thêm **1/1** trong 1,723 giây khi từ chối quyền thông báo. Các thời gian này là thời lượng bộ test, không phải tốc độ khởi động ứng dụng. Không cài đè APK Cloud chuẩn lên ứng dụng QA.
+
+Guest, Demo và Cloud Debug đều build thành công, mỗi chế độ chạy 70/70 JVM, không bỏ qua ca nào. Không cộng gộp số lượt chạy lặp thành số ca độc lập. Cloud Release unsigned build thành công. Các APK chuẩn đều tắt Gemini, chỉ bản QA riêng có cờ geminiReady=true. Đã đối chiếu SHA-256 bản QA với APK trong máy ảo sau khi khởi động lại.
+
+Lint của từng bản Debug có 0 lỗi và 18 cảnh báo phiên bản. Bản Cloud Debug gồm một AndroidGradlePluginVersion, 13 GradleDependency và bốn NewerVersionAvailable. Lint Release có 0 lỗi và bốn cảnh báo phiên bản. Giữ nguyên toolchain và dependency đã thử. Không tắt lint. Kiểm tra aapt, apksigner và [SHA-256](RELEASE_GUIDE.md) cho cả bốn APK. Chưa có benchmark mới trên điện thoại vật lý.
+
+Chạy lại có chủ đích theo [hướng dẫn QA](MANUAL_SETUP.md), chỉ khi Spark, quota và enforcement còn phù hợp. Không chạy vòng lặp. [Hướng dẫn của Google về lỗi dịch vụ](https://ai.google.dev/gemini-api/docs/troubleshooting) khuyến nghị giãn thời gian giữa các lần thử lại. Chưa kiểm thử Play Integrity trên bản phát hành, điện thoại thật hay push nền. Không chạy lại kịch bản tạo hai tài khoản cloud trong phiên này. Kết quả của nó được lưu theo ngày bên dưới.
+
+## Mốc cũ ngày 22/12/2026
 
 Source **e66b8be** trên integration/final-scamshield-vn. Các con số dưới đây thay thế kết quả bản 0.3. Không thay đổi app hoặc Gradle sau khi kiểm thử.
 

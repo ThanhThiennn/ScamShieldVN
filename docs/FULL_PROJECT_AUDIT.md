@@ -2,9 +2,13 @@
 
 Đã đối chiếu tài liệu Word đề xuất gốc trong docs, lịch sử Git và mã nguồn. Tên tệp Kotlin dưới đây tính từ `app/src/main/java/vn/scamshield/`. Đọc [báo cáo QA](TEST_REPORT.md) để xem kết quả chạy cụ thể và [bảng phát hành](RELEASE_GUIDE.md) để nhận đúng APK.
 
+## Cập nhật 23/12/2026
+
+PR #4 đã được Sơn merge vào main ở 8f11119. Cây nguồn tích hợp 95d1f9f có cùng nội dung. ScanViewModelSafetyTest bổ sung năm ca về xác nhận cảnh báo khi ít phiếu, phản hồi đến muộn, tính duy nhất của HIGH và xác nhận URL gắn với kết quả QR. Xem [quy trình thử Cloud Debug](MANUAL_SETUP.md).
+
 ## Mốc nhận bàn giao
 
-Sơn đã gộp ac9cc8b và 1524230 vào 2ec3740. Nhánh integration/scamshield-0.4 tại 85c0492 đã chứa cả hai. Giữa 1524230 và 85c0492 có 45 tệp đổi, +1.247/−73 dòng. Dùng `git diff --name-status 1524230 85c0492` để lấy đủ đường dẫn. Nhánh integration/final-scamshield-vn kế thừa nguyên tác giả và lịch sử. Chưa merge vào main.
+Sơn đã gộp ac9cc8b và 1524230 vào 2ec3740. Nhánh integration/scamshield-0.4 tại 85c0492 đã chứa cả hai. Giữa 1524230 và 85c0492 có 45 tệp đổi, +1.247/−73 dòng. Dùng `git diff --name-status 1524230 85c0492` để lấy đủ đường dẫn. Nhánh integration/final-scamshield-vn kế thừa nguyên tác giả và lịch sử. Sơn đã hợp nhất PR #4 sau mốc bàn giao này.
 
 | Yêu cầu | Thực trạng ở 85c0492 và vấn đề | Xử lý trên bản tích hợp | Bằng chứng kiểm thử và giới hạn |
 |---|---|---|---|
@@ -17,7 +21,7 @@ Sơn đã gộp ac9cc8b và 1524230 vào 2ec3740. Nhánh integration/scamshield-
 | Room | data/local/HistoryDatabase.kt, RoomHistory.kt | Giữ schema 2, migration 1→2 và phân vùng chủ sở hữu | RoomHistoryTest. Lịch sử khách dùng chung trên bản cài |
 | Auth và cộng đồng | data/remote/Cloud.kt, FirestoreCommunity.kt, feature/auth/AuthViewModel.kt | Giữ project, Rules và các giao dịch. Demo hỗ trợ ADB loopback. Không đổi cấu hình riêng | LocalFirebaseTest, CloudPairTest và rules-tests. Không gửi phiếu công khai khi test cloud |
 | Người thân | data/remote/FirestoreFamily.kt, feature/family/FamilyViewModel.kt | Giữ đồng thuận, giới hạn HIGH, hộp thư, thông báo cục bộ | LocalFirebaseTest và CloudPairTest. Thiếu hai thiết bị vật lý cùng lúc |
-| Gemini | feature/scan/GeminiExplanation.kt, GeminiRequest.kt, OfflineExplanation.kt đã có yêu cầu SDK và fallback. Bật mặc định trước cấu hình, nhận văn bản tự do | Chặn theo build, App Check, giới hạn lượt, JSON bốn trường và ExplanationValidation.kt | ExplanationPromptTest, GeminiRequestTest, OfflineExplanationTest. Chưa gọi Gemini thật |
+| Gemini | feature/scan/GeminiExplanation.kt, GeminiRequest.kt, OfflineExplanation.kt đã có yêu cầu SDK và fallback. Bật mặc định trước cấu hình, nhận văn bản tự do | Chặn theo build, App Check, giới hạn lượt, JSON bốn trường và ExplanationValidation.kt | ExplanationPromptTest, GeminiRequestTest, OfflineExplanationTest. Trên 74c8be8 AVD nhận đủ bốn mục từ Gemini thật, điểm 80/100 không đổi. Sau đó có lỗi dịch vụ. Từ ae2c809 có CloudGeminiTest và thông báo riêng, xem [kết quả từng lượt](TEST_REPORT.md). Chưa kiểm chứng Play Integrity |
 | Luyện phản xạ | feature/practice/PracticeScreen.kt đã có 5 câu và giao diện. Chưa test, điểm có thể tăng khi bấm dồn | 9 tình huống, trạng thái dựa trên đáp án, có giải thích, khôi phục và tổng kết | PracticeTest. Nội dung biên soạn ngoại tuyến, chưa có hội thoại AI |
 | Safe Browsing và gỡ link | Không có client hoặc cơ chế giữ credential ngoài APK | Chỉ phân tích tĩnh và tra cứu cộng đồng | Không kiểm tra dịch vụ Google, không gửi request tới URL mẫu |
 | LiteRT | Không có model phân loại, dữ liệu cấp phép hay tập đánh giá độc lập | Giữ luật. ML Kit dùng cho OCR và QR | Không có chỉ số mô hình phân loại |

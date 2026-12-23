@@ -1,6 +1,10 @@
-# Kế hoạch triển khai của Thiện
+# Kế hoạch triển khai của Thiên
 
-## Tích hợp toàn nhóm 0.5
+## Sau PR #4 · 23/12/2026
+
+Đã đăng ký AVD thử nghiệm, kiểm tra Gemini thật qua AI Logic với App Check. Tiếp tục giữ cờ AI riêng cho Cloud Debug thử nghiệm. Nghiệm thu Play Integrity và thiết bị vật lý là hạng mục riêng. Không bổ sung dịch vụ tính phí.
+
+## Tích hợp toàn nhóm 0.5 · mốc trước PR #4
 
 1. A–B đã nhận lịch sử của hai phía từ 85c0492, xem [kiểm toán](FULL_PROJECT_AUDIT.md).
 2. C–F đã nối điểm cộng đồng, tăng kiểm tra URL, quyền chia sẻ, QR và giới hạn bộ nhớ ảnh.

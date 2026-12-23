@@ -2,9 +2,13 @@
 
 ## Chọn môi trường
 
-- **Cloud** là lựa chọn chính cho đăng nhập và liên kết nếu có Internet ổn định và hai tài khoản trình diễn của nhóm đã xác minh, chưa liên kết với người thật. CloudPairTest 0.5 đã qua trên thiết bị ảo với Firebase thật. Phải chọn APK Cloud Debug có checksum trong RELEASE_GUIDE.md. Gemini và push nền đều tắt. Hai tài khoản QA đã thu hồi. Không dùng cloud cho thao tác tạo báo cáo mẫu.
+- **Cloud** là lựa chọn chính cho đăng nhập và liên kết nếu có Internet ổn định và hai tài khoản trình diễn của nhóm đã xác minh, chưa liên kết với người thật. CloudPairTest 0.5 đã qua trên thiết bị ảo với Firebase thật. Phải chọn APK Cloud Debug có checksum trong RELEASE_GUIDE.md. Bốn bản bàn giao chuẩn tắt Gemini và push nền. Riêng AVD nội bộ đã có APK QA bật Gemini. Không thay APK QA bằng bản Cloud thường nếu muốn trình diễn AI. Hai tài khoản QA đã thu hồi. Không dùng cloud cho thao tác tạo báo cáo mẫu.
 - **Demo** dùng cho toàn bộ phần ghi phiếu tổng hợp. Có thể chạy toàn bộ kịch bản trên Demo để tránh chuyển bản cài khi trình diễn. Nếu chọn cả hai, chuẩn bị sẵn hai bản cài song song, chỉ rõ app đang mở cho giảng viên, trở lại Cloud trước đoạn liên kết. Không có đồng bộ chéo.
 - **Khách** dùng khi không có mạng và máy tính không chạy được Local Emulator Suite. Chỉ trình bày phần cục bộ.
+
+## Phần giải thích AI tùy chọn trong bản 10 phút
+
+Ưu tiên giải thích cục bộ. Hai lượt thử trên ae2c809 gặp lỗi dịch vụ. Chỉ trình diễn tùy chọn AI nếu đã kiểm tra thành công ngay trước buổi bảo vệ. Dùng đúng AVD đã đăng ký, bản Cloud Debug QA và tín hiệu mẫu. Trong phần tin nhắn, chỉ ra điểm 80/100 có sẵn khi chưa dùng mạng. Nhấn Giải thích bằng Gemini một lần. Chỉ ra bốn mục và điểm không đổi. Thông tin gửi đi chỉ gồm loại, điểm, mức và mã luật được cho phép. Không trình chiếu Logcat, Console quản lý debug token hoặc tài khoản. Dịch vụ từng trả UNAVAILABLE trong QA. Khi gặp lỗi mạng hay giới hạn dịch vụ, dùng giải thích trên thiết bị và nói rõ trạng thái. Không bấm thử lại liên tục. Dành khoảng 30 giây cho đoạn này trong phút thứ hai.
 
 ## Chuẩn bị trước buổi demo
 
@@ -41,7 +45,7 @@ Nếu không chạy được Local Emulator Suite, dùng APK Khách trên điệ
 | 5–6 phút | Hai tài khoản trong cùng môi trường mời, xác minh mã và đồng ý. Nếu hai AVD hoạt động, bật thông báo cục bộ ở B. Giữ ứng dụng B đang mở |
 | 6–7 phút | A phân tích lại SMS HIGH. B xem hộp thư, đánh dấu đã đọc, kiểm tra không có nội dung riêng tư. Thử hủy liên kết. Không giới thiệu push khi ứng dụng đóng |
 | 7–8 phút | Mở lịch sử trên A, phân biệt lịch sử Room với báo cáo Firestore. Nói về quyền chủ sở hữu, giới hạn truy vấn và chống lặp. Sau 60 giây có thể quét lại để xác nhận đã hủy |
-| 8–9 phút | Dùng bảng TEST_REPORT.md trình bày JVM, Android, Rules và phạm vi cloud. Nêu giới hạn OCR, 48 mẫu chỉ dùng cho hồi quy, chưa có push nền hoặc Gemini thật |
+| 8–9 phút | Dùng bảng TEST_REPORT.md trình bày JVM, Android, Rules và phạm vi cloud. Nêu giới hạn OCR, 48 mẫu chỉ dùng cho hồi quy, chưa có push nền. Bản QA dùng Gemini thật có thể gặp lỗi dịch vụ. Khi đó hãy chỉ rõ phần giải thích cục bộ |
 | 9–10 phút | Trả lời một câu trong Luyện phản xạ và chỉ ra giải thích. Kết thúc bằng giới hạn và kế hoạch kiểm thử thiết bị thật. Không giới thiệu dữ liệu tự tạo là dữ liệu thống kê thực tế |
 
 Không đưa tài khoản QA tạm lên slide hoặc dựa vào chúng sau khi đã thu hồi. Nếu dùng Cloud, chỉ dùng tài khoản nhóm kiểm soát đã xác minh và không gửi báo cáo mẫu. Với một máy ảo, đăng xuất A rồi đăng nhập B để xem hộp thư, không hứa hiện thông báo cục bộ cho sự kiện cũ. Không có Internet vẫn có thể dùng Demo khi SDK, APK và Emulator Suite đã cài đủ trên máy. Nếu máy tính thiếu RAM, chuyển sang Khách.

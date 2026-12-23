@@ -1,5 +1,11 @@
 # Đóng gói Android
 
+## Cloud Debug riêng để kiểm thử App Check
+
+Tệp `app/build/outputs/appcheck-qa/ScamShieldVN-cloud-gemini-debug.apk` chỉ dùng trên AVD QA đã đăng ký theo [MANUAL_SETUP.md](MANUAL_SETUP.md). Bản này ký debug và dùng cùng tên gói vn.scamshield với Cloud thông thường. Khi cài bản Cloud khác, cờ Gemini có thể bị tắt. Không dùng Wipe Data và không gỡ ứng dụng để cập nhật. Không phát hành APK QA hoặc tệp CloudQa-androidTest.apk.
+
+SHA-256 của APK ứng dụng QA sau khi xử lý lỗi dịch vụ là `89FCA283342231F5B8AD2FF8704BD1291E7AA43D3E31E60F7A63A4DC0BAC3653`. Kiểm tra lại bằng Get-FileHash sau mọi lần build.
+
 ## APK bàn giao
 
 Thư mục `app/build/outputs/handoff/` là bản sao cục bộ, bị bỏ qua bởi Git. Sao lưu riêng trước khi clean. Không dùng các APK androidTest trong thư mục tests để trình diễn.
@@ -31,13 +37,13 @@ Manifest hợp nhất có CAMERA, INTERNET, POST_NOTIFICATIONS và các quyền 
 
 ## SHA-256 của bản tích hợp 0.5
 
-Phiên 22/12/2026, nhánh integration/final-scamshield-vn, source e66b8be (sau sửa Share), cờ geminiReady tắt cả bốn bản, không deploy lại Rules. APK được lưu trên máy build, không nằm trong Git. Sau khi ký release cần tính lại checksum vì chữ ký thay đổi file.
+Phiên 23/12/2026, nhánh integration/final-scamshield-vn, source ae2c809, cờ geminiReady tắt cả bốn bản, không deploy lại Rules. APK được lưu trên máy build, không nằm trong Git. Sau khi ký release cần tính lại checksum vì chữ ký thay đổi file.
 
 ```text
-4E4541FF85FD1D0939BAE645CA351568978C927810BFEACBD5C84FD36FFB4397  ScamShieldVN-cloud-debug.apk
-DA49512B4C3815F3A9C6F5013D6A30522F844C4CD59876D4D39F495BAE6DFB77  ScamShieldVN-cloud-release-unsigned.apk
-93EBF8C1B8B357243961AAF90DEAF311A151C151298C8D839116E89791108776  ScamShieldVN-demo-debug.apk
-134622564E650B49D1F58D4CF4BB538BC02A1DC6DA84D99E2E9B88F216920192  ScamShieldVN-guest-debug.apk
+4AFB2D8618A72E0FECA5CA867694EF3016EFCB0A0F49A0185CBB954E3E56BDB9  ScamShieldVN-cloud-debug.apk
+338A6E9D56A90BE67B85B9D966638094A7686C8DA85D4CD91D12B022F37C0CD7  ScamShieldVN-cloud-release-unsigned.apk
+5229086D6E18E91D97C7DBB82C01E2DE6674585989649B37ED4E8972042EC99F  ScamShieldVN-demo-debug.apk
+F8E4E7398E3FF57AA85D1E4387A9295AECECD55B3B8479840379EE50A112D683  ScamShieldVN-guest-debug.apk
 ```
 
 Kiểm tra cấu hình Gradle, BuildConfig và manifest. Có bộ lọc ACTION_SEND trong cả bốn bản. Guest tắt FIRESTORE_ENABLED và LOCAL_FIREBASE. Demo bật cả hai. Cloud debug và release bật FIRESTORE_ENABLED, tắt LOCAL_FIREBASE. PUSH_ENABLED=false ở tất cả các bản. APK AndroidTest phục vụ QA có tên khác và không phân phối cho người dùng.
