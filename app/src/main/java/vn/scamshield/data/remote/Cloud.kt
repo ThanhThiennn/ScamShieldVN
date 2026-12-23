@@ -42,6 +42,8 @@ object Cloud {
 internal suspend fun <T> cloudResult(block: suspend () -> T): Result<T> = try {
     Result.success(withTimeout(15_000) { block() })
 } catch (e: TimeoutCancellationException) {
+    // Re-throw a parent deadline instead of converting caller cancellation to a UI error.
+    kotlinx.coroutines.currentCoroutineContext().ensureActive()
     Result.failure(e)
 } catch (e: CancellationException) {
     throw e

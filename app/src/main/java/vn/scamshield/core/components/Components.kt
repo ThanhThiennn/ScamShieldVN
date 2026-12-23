@@ -61,7 +61,8 @@ fun BottomNavBar(active: Screen, navigate: (Screen) -> Unit) {
         tabs.forEach { tab ->
             NavigationBarItem(
                 selected = active == tab, onClick = { navigate(tab) },
-                icon = { Icon(tab.icon, null) }, label = { Text(tab.title) }
+                icon = { Icon(tab.icon, null) },
+                label = { Text(tab.title, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
             )
         }
     }
