@@ -12,37 +12,9 @@ adb -s SERIAL shell am instrument -w -e class vn.scamshield.CloudLogoutTest -e v
 
 Cần thấy OK (1 test). Nếu còn phiên, dừng kiểm thử ghi. Kiểm tra mục Tài khoản trên máy thử. Chỉ đăng xuất tài khoản QA đã xác nhận thuộc đợt thử. Không xóa dữ liệu, không gỡ ứng dụng và không thu thập địa chỉ hoặc mã đăng nhập.
 
-## Gemini Cloud Debug · đã đăng ký AVD QA
+## Phạm vi bàn giao
 
-**Tạm dừng gọi Gemini thật.** Phép đo gần nhất đã qua App Check và nhận lỗi có cả từ khóa unavailable và billing. Không đăng ký lại token hoặc thử thêm model để vượt hạn chế. Xem [chẩn đoán](TEST_REPORT.md).
-
-1. Nếu cần tiếp tục thử AI, vào [Google AI Studio](https://aistudio.google.com/) bằng tài khoản đang có quyền. Mở Dashboard → Projects, đối chiếu đúng ID scamshieldvn-mmb. Không tạo project mới, không tạo key, không chọn Upgrade, Set up billing hoặc trả trước.
-2. Nếu thấy Restricted, Free tier unavailable, yêu cầu thanh toán hoặc không thấy project, giữ AI tắt. Nếu thấy Verification needed, chỉ xác minh tài khoản qua giao diện chính thức khi chủ tài khoản đồng ý và không yêu cầu thanh toán. Thiếu quyền thì nhờ Owner kiểm tra. Không gửi thông tin xác thực trong chat.
-3. Nếu hiện Free tier hợp lệ, kiểm tra Dashboard → Usage / Rate limits, chọn đúng model và xác nhận còn quota. Đối chiếu Firebase Console → Project settings → Usage and billing, Spark, App Check → APIs → Firebase AI Logic vẫn Enforced. Không kết luận đủ điều kiện chỉ từ bảng quota.
-4. Chỉ khi đủ điều kiện, sau khi cài bộ QA dưới đây, chạy một lần với `adb -s SERIAL shell am instrument -w -e probe minimal -e class vn.scamshield.CloudGeminiProbeTest vn.scamshield.test/androidx.test.runner.AndroidJUnitRunner`. Xem tag ShieldQaProbe cho nhóm lỗi và thời lượng. Nếu OK, đợi ít nhất 15 giây rồi thay minimal bằng structured. Dừng khi có lỗi về quyền, hạn mức hoặc gói. Không trình chiếu Logcat.
-
-### Cách mở và quản lý thiết bị thử
-
-Ngày 23/12/2026 đã xác minh Spark, AI Logic và Gemini Developer API đang bật. App Check cho AI Logic phải luôn ở trạng thái **Enforced**. Máy thử **ScamShield AppCheck API 36** dùng package vn.scamshield. Chỉ bản Cloud Debug thử riêng có cờ `-PgeminiReady=true`. Dùng đúng APK ở `app/build/outputs/appcheck-qa/ScamShieldVN-cloud-gemini-debug.apk`. APK Cloud Debug thông thường có cùng package nhưng tắt Gemini. Không cài bản này đè lên bản QA khi cần trình diễn AI.
-
-1. Trong Android Studio → Device Manager, mở **ScamShield AppCheck API 36** nếu thiết bị chưa chạy. Nếu đã chạy không cửa sổ, chọn đúng thiết bị trong Logcat hoặc dùng Device Mirroring khi khả dụng. Phiên chạy ẩn đã đóng sau QA. Bản QA đã cài sẵn. Không cần chạy lại Gradle để xem ứng dụng trên máy này.
-2. Firebase Console → **ScamShieldVN** (scamshieldvn-mmb) → **Security → App Check → Apps → vn.scamshield → ⋮ → Manage debug tokens**. Đã có đăng ký **ScamShield AVD API 36 QA 2026-12-23**. Không cần thêm lại trên cùng bản cài. Dùng cài đặt cập nhật `adb -s SERIAL install -r` cùng chữ ký. Gỡ app, xóa dữ liệu hoặc Wipe Data có thể làm đổi mã.
-3. Chỉ khi có thiết bị mới, mở **View → Tool Windows → Logcat**, chọn đúng máy, lọc `package:vn.scamshield tag:DebugAppCheckProvider level:DEBUG` hoặc tìm theo `message:"debug secret"`. Tag đầy đủ ở SDK hiện tại là `com.google.firebase.appcheck.debug.internal.DebugAppCheckProvider`. Đóng hẳn rồi chạy lại APK QA nếu chưa thấy. Sao chép riêng UUID ở cuối thông báo vào **Add debug token** trên Console, đặt tên riêng rồi **Save**. Không chép cả dòng, không đưa vào tài liệu, Git, ảnh màn hình hoặc chat. Xóa clipboard và lịch sử clipboard sau khi dùng. Console không cho đọc lại giá trị bí mật.
-4. Mở **Tin nhắn → Dùng mẫu → Phân tích**. Xác nhận 80/100, đọc thông báo về dữ liệu rồi nhấn **Giải thích bằng Gemini** một lần. Xem bốn mục, trở lại đầu trang để xác nhận điểm giữ nguyên. Khi thấy “Dịch vụ Gemini chưa thể trả lời”, dùng phần giải thích tại máy. Đây là lỗi phía dịch vụ, không cần cấp lại mã debug vì thông báo này. Mất mạng hoặc hết quota cũng dùng giải thích tại máy. Không dùng tài khoản hoặc nội dung riêng tư để thử.
-5. Khi kết thúc QA vào **Manage debug tokens** và thu hồi đúng đăng ký không còn sử dụng. Không tắt enforcement. Không đưa Debug Provider vào Release. Release cần kiểm chứng [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider) với đúng chứng chỉ và phương thức phân phối trước khi bật AI.
-
-### Chạy lại trên máy phát triển
-
-Kiểm tra Project settings, gói Spark, billing=false, quota và trạng thái Enforced trước mỗi phiên có gọi dịch vụ. Không bật thanh toán, không dùng Vertex AI. Chạy trong thư mục gốc, thay SERIAL bằng thiết bị QA đã đăng ký và đã đăng xuất. Không chạy ca live trong CI mặc định.
-
-```powershell
-.\gradlew.bat -PfirebaseMode=cloud -PgeminiReady=true -PcloudQa=true :app:assembleDebug :app:assembleDebugAndroidTest
-adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
-adb -s SERIAL install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb -s SERIAL shell am instrument -w -e liveGemini synthetic-once -e class vn.scamshield.CloudGeminiTest vn.scamshield.test/androidx.test.runner.AndroidJUnitRunner
-```
-
-[Hướng dẫn Debug Provider](https://firebase.google.com/docs/app-check/android/debug-provider) · [Thiết lập AI Logic](https://firebase.google.com/docs/ai-logic/get-started?api=dev) · [Điều kiện miễn phí](https://firebase.google.com/docs/ai-logic/pricing?api=dev).
+Đã chốt dừng Gemini. Không cài lại bản thử AI, không gọi API, đổi model hoặc kiểm tra điều kiện gói AI. Bốn bản dùng giải thích ngoại tuyến. Giữ AVD đã đăng ký App Check và không Wipe Data. Xem [hướng dẫn hiện hành](../HANDOVER.md) và [kiểm thử phần cứng](../PHYSICAL_DEVICE_TEST_GUIDE.md). Tài liệu cũ bên dưới dùng tra cứu lịch sử, ưu tiên bộ bàn giao ở thư mục gốc nếu có khác biệt.
 
 ## Nghiệm thu thiết bị
 

@@ -1,6 +1,8 @@
 # Đóng gói Android
 
-## Cloud Debug riêng để kiểm thử App Check
+**Dùng [manifest bàn giao PR #5](../APK_MANIFEST.md) cho bản mới.** Các SHA dưới đây thuộc bản cũ d296083. Giữ hướng dẫn ký và cách xác minh nhưng không dùng APK QA bật Gemini. Dừng thử nghiệm AI theo quyết định của chủ dự án.
+
+## Lịch sử Cloud Debug riêng để kiểm thử App Check
 
 Tệp `app/build/outputs/appcheck-qa/ScamShieldVN-cloud-gemini-debug.apk` chỉ dùng trên AVD QA đã đăng ký theo [MANUAL_SETUP.md](MANUAL_SETUP.md). Bản này ký debug và dùng cùng tên gói vn.scamshield với Cloud thông thường. Khi cài bản Cloud khác, cờ Gemini có thể bị tắt. Không dùng Wipe Data và không gỡ ứng dụng để cập nhật. Không phát hành APK QA hoặc tệp CloudQa-androidTest.apk.
 

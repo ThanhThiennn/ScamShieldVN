@@ -11,7 +11,7 @@
 7. Dùng ảnh tổng hợp trong test-fixtures, ngắt mạng, chọn ảnh, kiểm tra preview và năm trường, sửa số tiền, đối chiếu, kiểm tra và xóa lịch sử. Chia sẻ ảnh từ bộ sưu tập và liên kết .example từ ứng dụng ghi chú khi app đã đóng và khi đang mở. Không dùng tin nhắn hoặc biên lai thật.
 8. Trong Cài đặt → Hỗ trợ tiếp cận, tăng cỡ chữ và bật TalkBack. Kiểm tra thứ tự focus, tên nút, nhãn rủi ro bằng chữ, thông báo lỗi, kiểm tra với sáng/tối, dọc/ngang. Thử ẩn bàn phím, trở về và hủy tác vụ.
 9. Cloud chỉ dùng tài khoản thử đã xác minh của nhóm. Không gửi báo cáo mẫu công khai. Thử đổi tài khoản, kiểm tra cách ly lịch sử, đồng ý liên kết hai chiều, từ chối rồi cấp POST_NOTIFICATIONS trên Android 13+, cho phép thông báo trong phiên, xoay máy, tạo HIGH trên máy đối tác. Kiểm tra một thông báo tối thiểu khi đang mở, nhấn để xem hộp thư, đánh dấu đọc và hủy liên kết. Không kỳ vọng FCM nền.
-10. Gemini chỉ dành cho thiết bị QA đã đăng ký riêng theo MANUAL_SETUP.md. Không chuyển mã từ AVD sang điện thoại. Kiểm tra gói Spark, enforcement, dùng mẫu, hủy khi đang tải, ngắt mạng và xác minh điểm không đổi. Tắt gỡ lỗi USB khi hoàn tất. Ghi loại máy, API, chế độ, phiên bản, bước tái hiện và kết quả đã ẩn danh.
+10. Dùng giải thích cục bộ, không gọi Gemini. Tắt gỡ lỗi USB sau thử nghiệm và ghi kết quả đã ẩn danh. Thực hiện theo [quy trình phần cứng](../PHYSICAL_DEVICE_TEST_GUIDE.md).
 
 [Hướng dẫn ADB của Android](https://developer.android.com/tools/adb) · [Thiết bị phần cứng](https://developer.android.com/studio/run/device).
 

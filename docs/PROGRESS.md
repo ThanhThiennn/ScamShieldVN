@@ -132,3 +132,9 @@ Các đường dẫn sau tính từ app/src/main/java/vn/scamshield/.
 | Gắn vào luồng ứng dụng | ScamShieldApp.kt, core/navigation/Screen.kt, feature/home/HomeScreen.kt, feature/ScanViewModel.kt |
 
 Ở gốc dự án có firestore.rules, firebase.json, rules-tests/community.test.js, rules-tests/family.test.js, rules-tests/android.ps1. Cấu hình mạng cục bộ ở app/src/localFirebase/. Test Kotlin ở app/src/test/java/vn/scamshield/domain/. Test tích hợp ở app/src/androidTest/java/vn/scamshield/LocalFirebaseTest.kt và app/src/androidTest/java/vn/scamshield/data/local/.
+
+## Bàn giao cuối PR #5
+
+Các mốc trước merge nằm trong Git. Sau khi merge, xem khối kết quả cuối tại [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5) và hai tệp máy build `app/build/outputs/handoff/PROGRESS.md`, `app/build/outputs/handoff/APK_MANIFEST.md`. Mốc source của ứng dụng là fcaba0a. Các thay đổi sau đó chỉ thuộc kiểm thử và bàn giao. Khi tiếp quản, chạy git status -sb, git fetch origin, gh pr view 5 --json state,mergedAt,mergeCommit và git log -1 origin/main trước khi quyết định làm tiếp.
+
+Ưu tiên [nhật ký gốc](../PROGRESS.md), [tóm tắt kỹ thuật](../HANDOVER.md) và [hạng mục chưa hoàn tất](../REMAINING_TASKS.md). Mọi hướng dẫn cũ về thử nghiệm Gemini đã dừng.

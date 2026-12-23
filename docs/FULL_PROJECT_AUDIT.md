@@ -2,6 +2,10 @@
 
 Đã đối chiếu tài liệu Word đề xuất gốc trong docs, lịch sử Git và mã nguồn. Tên tệp Kotlin dưới đây tính từ `app/src/main/java/vn/scamshield/`. Đọc [báo cáo QA](TEST_REPORT.md) để xem kết quả chạy cụ thể và [bảng phát hành](RELEASE_GUIDE.md) để nhận đúng APK.
 
+## Đợt bàn giao PR #5
+
+Xem [ma trận yêu cầu đề xuất, source, bằng chứng và giới hạn](../REPORT_INPUT_INDEX.md), [QA mới](../PROGRESS.md) và [APK](../APK_MANIFEST.md). Mã fcaba0a giữ ngưỡng, bổ sung nhận diện OTP cách dấu chấm, ký tự tên miền tương tự và tách cấu hình Demo. Gemini dừng thử nghiệm, giải thích ngoại tuyến độc lập. Đọc các mốc dưới theo thời điểm tương ứng.
+
 ## Cập nhật 23/12/2026
 
 PR #4 đã được Sơn merge vào main ở 8f11119. Cây nguồn tích hợp 95d1f9f có cùng nội dung. ScanViewModelSafetyTest bổ sung năm ca về xác nhận cảnh báo khi ít phiếu, phản hồi đến muộn, tính duy nhất của HIGH và xác nhận URL gắn với kết quả QR. Xem [quy trình thử Cloud Debug](MANUAL_SETUP.md).

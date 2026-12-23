@@ -1,5 +1,7 @@
 # ScamShield VN - NHÓM 7 NT118.R11
 
+**Bàn giao PR #5** · [Hướng dẫn tiếp tục](HANDOVER.md) · [Nghiệm thu](PROGRESS.md) · [APK và SHA-256](APK_MANIFEST.md) · [Điện thoại thật](PHYSICAL_DEVICE_TEST_GUIDE.md) · [Đối chiếu đề xuất](REPORT_INPUT_INDEX.md). Ưu tiên các tài liệu này trước các mốc lịch sử dưới đây.
+
 **Bản tích hợp 0.5 · Nhóm 7** — [Đối chiếu yêu cầu và mã nguồn](docs/FULL_PROJECT_AUDIT.md) · [Demo 5 và 10 phút](docs/DEMO_GUIDE.md) · [Kết quả chạy](docs/TEST_REPORT.md).
 
 Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thiên phụ trách OCR, lịch sử, cộng đồng, gia đình, Firebase và tích hợp. Nhánh `integration/final-scamshield-vn` kế thừa cả hai nhánh. Dùng [hướng dẫn thiết lập](docs/MANUAL_SETUP.md) cho phiên bản này.
@@ -12,13 +14,15 @@ Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thi�
 - Sau khi xác minh email, người dùng có thể tra cứu và báo cáo qua Firestore, liên kết gia đình và nhận cảnh báo chung trong ứng dụng. Xem hướng dẫn chạy Local Emulator Suite trước khi thử. Code FCM được chuẩn bị riêng, mặc định tắt và chưa kiểm thử gửi nhận thật.
 - Bản mặc định là Khách (vn.scamshield.guest). Dùng `-PfirebaseMode=demo` với Local Emulator Suite hoặc `-PfirebaseMode=cloud` cho vn.scamshield khi có JSON đúng dự án. Cloud dùng Auth và Firestore với Rules đã phát hành, có thể tắt riêng Firestore bằng -PfirestoreReady=false. Cờ FCM bị khóa trong bản Spark.
 
-## Gemini trên AVD QA · 23/12/2026
+## Giải thích kết quả
 
-Mốc 74c8be8 từng có một phản hồi thật. Phiên sau f409ef7 ghi nhận 0/3 lần đo thành công, lần cuối có dấu hiệu liên quan billing. Tạm ngừng gọi Gemini đến khi xác minh quyền free tier. Bản QA có hủy tác vụ, giới hạn số lần gọi, thử lại có điều kiện khi lỗi tạm thời và giữ giải thích cục bộ. Xem [kết quả từng lượt](docs/TEST_REPORT.md). Chỉ bản riêng tại `app/build/outputs/appcheck-qa/ScamShieldVN-cloud-gemini-debug.apk` bật Gemini. Xem [đăng ký thiết bị và kiểm thử](docs/MANUAL_SETUP.md). Các APK thông thường tiếp tục dùng giải thích cục bộ. Không chia sẻ mã debug, quyền truy cập AVD hoặc bản cài QA.
+Bốn bản dùng luật và giải thích ngoại tuyến. Gemini đã dừng ở mức thử nghiệm. Giữ mã và unit test, không gọi dịch vụ hoặc sử dụng APK QA cũ. Cảnh báo trong app và thông báo cục bộ không phụ thuộc AI.
 
-Sơn đã merge [PR #4](https://github.com/ThanhThiennn/ScamShieldVN/pull/4) vào main và bổ sung 95d1f9f. Khi mức HIGH phụ thuộc vào 1–2 phiếu, người dùng cần xác nhận thêm trước khi gửi cảnh báo gia đình. QR chỉ mở đúng địa chỉ đã phân tích sau xác nhận, chặn mở trong lúc tra cứu.
+## Nghiệm thu cuối PR #5
 
-## Tình trạng nghiệm thu 0.5 ngày 23/12/2026
+Đã build bốn APK từ mã ứng dụng fcaba0a. 86/86 JVM từng cấu hình Guest, Demo và Cloud Debug cùng 86/86 Cloud Release. AVD API 36 có Guest offline 19/19, Demo 25/25 và 1/1 từ chối thông báo. CloudPairTest và CloudLogoutTest mỗi bộ 1/1. Emulator có Rules 18/18, backend mock 3/3. Lint 0 lỗi, còn 17 cảnh báo phiên bản mỗi Debug và 3 Release. [Báo cáo](docs/TEST_REPORT.md) ghi riêng sự cố ANR và hết thời gian chờ khi chạy AVD. Chưa kiểm thử vật lý hoặc ký Release.
+
+## Mốc trước đợt bàn giao · Tình trạng nghiệm thu 0.5 ngày 23/12/2026
 
 Cloud QA trên AVD đã qua luồng Auth, Firestore và cảnh báo người thân bằng hai tài khoản tổng hợp, gồm kiểm tra phiên sau khi mở lại. Chỉ thử ghi báo cáo cộng đồng trên Emulator. Gemini thật không có phản hồi dùng được trong 3 lần đo mới, có dấu hiệu hạn chế gói. Giữ giải thích cục bộ cho cả bốn APK bàn giao.
 
@@ -186,7 +190,7 @@ Nếu OCR đọc sai hoặc không gợi ý số tiền, hãy đối chiếu v�
 
 ### Bật Gemini trong Firebase
 
-Gemini tắt trên toàn bộ APK bàn giao. Chỉ sau khi hoàn thành [App Check](docs/MANUAL_SETUP.md), build thử riêng bằng `.\gradlew.bat -PfirebaseMode=cloud -PgeminiReady=true :app:assembleDebug`. Chế độ Khách và Demo không gửi yêu cầu đến Gemini. Demo dùng Auth và Firestore Emulator cục bộ.
+Gemini tắt trên toàn bộ APK bàn giao. Không bật lại khi chạy thử. Demo dùng Auth và Firestore Emulator cục bộ.
 
 Trên thiết bị QA đã đăng ký, chạy bản có cờ Gemini, dùng mẫu tin nhắn và nhấn Giải thích bằng Gemini. Thiết bị khác cần đăng ký riêng. Release dùng Play Integrity và chưa qua nghiệm thu.
 

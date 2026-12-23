@@ -1,5 +1,25 @@
 # Nghiệm thu ScamShield VN 0.5
 
+## Nghiệm thu PR #5 trên nhánh tích hợp
+
+| Bộ test | Baseline 51ca2bd | Đợt hiện tại | Môi trường |
+|---|---|---|---|
+| testDebugUnitTest | 82/82 | 86/86 mỗi Guest, Demo, Cloud, 0 skip | JVM, có giải thích cục bộ, kiểm tra hủy và fallback |
+| testReleaseUnitTest | Chưa ghi nhận | Cloud Release 86/86, 0 skip, bật riêng thành phần test theo [AGP](https://developer.android.com/build/releases/agp-9-0-0-release-notes) | JVM, không phải bản ký trên máy thật |
+| Rule Engine | F1 91,7% | F1 91,7%, không đổi bộ 48 mẫu | Hồi quy đã biết, không suy ra tỷ lệ thực tế |
+| Guest Android | 19/19 | 19/19, 77,539 s ở kích thước gốc sau sửa đồng bộ test | AVD 36 offline, 7 OCR, 4 Room gồm migration, 3 QR, 3 Share, 2 fixture |
+| Demo Android | 25/25 | 25/25 trong 83,291 s | AVD 36 và Auth + Firestore Emulator |
+| Từ chối thông báo | 1/1 | 1/1 trong 2,945 s | Chạy riêng, khôi phục quyền |
+| Rules | 18/18 | 18/18 | Emulator, 0 skip |
+| Backend | 3/3 | 3/3 | Emulator, gửi FCM mock, 0 skip |
+| CloudPairTest | 1/1 | 1/1 | Auth và Firestore thật, AVD, không ghi phiếu công khai |
+| CloudLogoutTest | 1/1 | 1/1 | Tiến trình mới, phiên trống |
+| Lint | 17 Debug, 3 Release | 0 lỗi, 17 Debug mỗi chế độ, 3 Cloud Release | Cảnh báo phiên bản, không tắt Lint |
+
+Bản phát hành dùng nguồn ứng dụng fcaba0a. Xem [chi tiết các lần không đạt và chạy lại](../PROGRESS.md), [APK](../APK_MANIFEST.md), [ma trận yêu cầu](../REPORT_INPUT_INDEX.md). Không gửi yêu cầu Gemini, không deploy. Không có điện thoại được ADB cấp quyền. Kiểm tra nhãn UI Automator trên hai cấu hình không thay thế TalkBack. Chưa test trực tiếp ống kính, cold start Release, FCM nền hay Play Integrity trên APK sideload. Không có kiểm thử áp lực dài hạn.
+
+Guest Debug trên AVD 36 1080×2400 báo COLD 5.110, 5.619, 5.406 ms, HOT 740 ms, WARM 1.016 ms. PSS sau WARM 133.715 kB. Đã có ANR lúc AVD khởi động và 3 lần hụt deadline chia sẻ ảnh ở độ phân giải gốc trước khi điều chỉnh test. Ca đầu đo được 21.406 ms quan sát thấy trạng thái đang đọc. Đây là độ trễ cần kiểm tra trên phần cứng, không phải kết quả tối ưu. Có ghi nhận tốc độ thấp hơn baseline, chưa kiểm soát được khác biệt tải máy. Các mốc còn lại dưới đây là lịch sử.
+
 ## Kiểm tra kỹ thuật sau f409ef7
 
 ### QA cục bộ và lint
