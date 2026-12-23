@@ -78,6 +78,7 @@ internal class MlKitBillTextRecognizer(private val open: (Uri) -> java.io.InputS
 
     suspend fun read(uri: Uri): ReadBill = withContext(Dispatchers.Default) {
         val (image, editor) = decoding.withLock { withContext(Dispatchers.IO) { decode(uri) } }
+        ensureActive()
         val text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use {
             it.process(InputImage.fromBitmap(image, 0)).await().text
         }

@@ -1,5 +1,10 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 24/12/2026 · 01:49 ICT · Giao diện và OCR
+
+- Commit trước 105e0ae. LOW có tín hiệu dùng nhãn riêng và cảnh báo bằng chữ. Nút phân tích phản ánh trạng thái, kiểm tra độ dài, ngăn dán quá dài rồi phân tích nhầm nội dung cũ. Thêm thông tin riêng tư của lịch sử, mở cài đặt sau khi từ chối camera. OCR có hủy và thời hạn coroutine 60 giây, cho nhập tay nếu quá hạn. Không cam kết dừng tức thời I/O chặn hoặc tác vụ native.
+- Guest assembleDebug, assembleDebugAndroidTest, 95/95 JVM, lintDebug 0 lỗi và 17 cảnh báo phiên bản. Gồm kiểm thử nhãn và thời hạn bằng đồng hồ ảo. Rules 18/18 và mô phỏng backend 3/3 trên Auth + Firestore Emulator, không skip. Chưa chạy Android với APK mới, Demo và Cloud chờ build.
+
 ## 24/12/2026 · 01:46 ICT · Luật và đường cơ sở
 
 - AVD API 36 chỉ đọc, 1080×2400, 420 dpi, 100%, không có mạng trước và sau. Guest gốc khớp SHA. am start -W cho COLD 3711, 3241, 2627, 2923, 2976 ms, trung vị 2976. HOT 109, WARM 759 ms. PSS 137329 kB. SharedImageTest thay ảnh 1/1, thời gian nhìn thấy đang đọc 5578/3728 ms, không ghi nhận am_crash hoặc am_anr của app trong bộ đệm sự kiện.

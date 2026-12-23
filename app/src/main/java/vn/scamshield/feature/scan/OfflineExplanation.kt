@@ -4,6 +4,13 @@ import vn.scamshield.domain.Level
 import vn.scamshield.domain.ScanResult
 import vn.scamshield.domain.ScanType
 
+internal fun riskLabel(result: ScanResult): String = when (result.level) {
+    Level.HIGH -> "Nguy hiểm"
+    Level.SUSPICIOUS -> "Đáng ngờ"
+    Level.LOW -> if (result.signals.isEmpty()) "Chưa phát hiện bất thường" else "Mức thấp · Cần lưu ý"
+    Level.UNKNOWN -> "Chưa đủ dữ liệu"
+}
+
 private data class OfflineGuidance(val reason: String, val action: String)
 
 private val guidanceBySignal = mapOf(

@@ -29,8 +29,8 @@ fun ShieldCard(onClick: (() -> Unit)? = null, content: @Composable ColumnScope.(
 }
 
 @Composable
-fun PrimaryButton(label: String, action: () -> Unit) {
-    Button(action, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = MaterialTheme.shapes.medium) {
+fun PrimaryButton(label: String, enabled: Boolean = true, action: () -> Unit) {
+    Button(action, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled, shape = MaterialTheme.shapes.medium) {
         Text(label, style = MaterialTheme.typography.titleMedium)
     }
 }

@@ -14,8 +14,13 @@ internal sealed interface OcrState {
     data object Idle : OcrState
     data object Loading : OcrState
     data object Error : OcrState
+    data object TimedOut : OcrState
     data class Ready(val data: ReadBill) : OcrState
 }
+
+// An outer cancellation (leaving the screen or replacing the image) must propagate.
+internal suspend fun <T : Any> awaitBillRead(read: suspend () -> T): T? =
+    withTimeoutOrNull(60_000) { read() }
 
 class BillOcrViewModel(application: Application) : AndroidViewModel(application) {
     private val reader = MlKitBillTextRecognizer(application.contentResolver)
@@ -28,6 +33,12 @@ class BillOcrViewModel(application: Application) : AndroidViewModel(application)
 
     private var reading: Job? = null
 
+    fun cancelRead() {
+        if (state != OcrState.Loading) return
+        reading?.cancel()
+        state = OcrState.Idle
+    }
+
     fun read(uri: Uri) {
         reading?.cancel()
         state = OcrState.Loading
@@ -36,13 +47,16 @@ class BillOcrViewModel(application: Application) : AndroidViewModel(application)
         error = ""
         reading = viewModelScope.launch {
             state = try {
-                val data = reader.read(uri)
+                val data = awaitBillRead { reader.read(uri) }
                 ensureActive()
-                fields = data.bill.fields
-                OcrState.Ready(data)
+                if (data == null) OcrState.TimedOut else {
+                    fields = data.bill.fields
+                    OcrState.Ready(data)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
+                ensureActive()
                 OcrState.Error
             }
         }

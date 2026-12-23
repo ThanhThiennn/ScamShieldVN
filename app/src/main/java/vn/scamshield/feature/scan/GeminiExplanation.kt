@@ -104,7 +104,7 @@ internal fun GeminiExplanationCard(result: ScanResult) {
             OutlinedButton(onClick = { request?.cancel() }) { Text("Hủy yêu cầu Gemini") }
         }
         if (!configured) {
-            Text("Bản này dùng giải thích cục bộ. Gemini đang tắt.", style = MaterialTheme.typography.bodySmall)
+            Text("Nội dung được giải thích ngay trên thiết bị.", style = MaterialTheme.typography.bodySmall)
         } else if (explanation == null && failure != GeminiFailure.ACCESS && failure != GeminiFailure.BLOCKED) {
             Text("Gemini chỉ nhận loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu khi bạn yêu cầu. Nếu dịch vụ tạm bận, ứng dụng thử lại tối đa hai lần. Google có thể dùng dữ liệu của gói miễn phí để cải thiện sản phẩm.",
                 style = MaterialTheme.typography.bodySmall)

@@ -3,6 +3,9 @@ package vn.scamshield.feature.qr
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.os.Build
 import android.os.PersistableBundle
 import android.widget.Toast
@@ -70,6 +73,18 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
             !permission -> {
                 Hint(error.ifEmpty { "Cấp quyền camera để đọc QR trên thiết bị." })
                 PrimaryButton("Cho phép dùng camera") { request.launch(Manifest.permission.CAMERA) }
+                if (error.isNotEmpty()) {
+                    TextButton({
+                        try {
+                            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", context.packageName, null)))
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            error = "Mở Cài đặt Android, chọn Ứng dụng và cấp quyền camera cho ScamShield VN."
+                        } catch (_: SecurityException) {
+                            error = "Thiết bị đang hạn chế quyền truy cập Cài đặt."
+                        }
+                    }) { Text("Mở cài đặt ứng dụng") }
+                }
             }
             error.isNotEmpty() -> {
                 Hint(error)

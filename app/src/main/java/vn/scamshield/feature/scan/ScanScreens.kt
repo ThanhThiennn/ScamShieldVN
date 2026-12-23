@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import vn.scamshield.core.navigation.*
 import vn.scamshield.core.theme.*
@@ -30,13 +32,15 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
     val value = if (isUrl) vm.url else vm.message
     var analyzing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
+    var tooLong by remember { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var clipboardError by remember { mutableStateOf(false) }
     val update: (TextFieldValue) -> Unit = {
         clipboardError = false
+        tooLong = it.text.length > (if (isUrl) 4096 else ScanInput.MAX_TEXT_LENGTH)
         error = false
-        vm.edit(it, isUrl)
+        if (!tooLong) vm.edit(it, isUrl)
     }
     fun replace(text: String) = update(TextFieldValue(text, TextRange(text.length)))
     Page {
@@ -46,22 +50,27 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             value, update, Modifier.fillMaxWidth(), singleLine = isUrl, minLines = if (isUrl) 1 else 6,
             maxLines = if (isUrl) 1 else 10, shape = MaterialTheme.shapes.medium,
             label = { Text(if (isUrl) "URL" else "Nội dung") },
-            isError = error,
+            isError = error || tooLong,
             supportingText = {
-                val host = if (isUrl) runCatching { UrlRules.parse(value.text).host }.getOrNull() else null
+                val host = remember(isUrl, value.text) {
+                    if (isUrl && value.text.length in 1..4096) runCatching { UrlRules.parse(value.text).host }.getOrNull() else null
+                }
                 Text(when {
-                    error && isUrl -> "URL HTTP(S) không hợp lệ."
+                    tooLong -> "Nội dung quá dài nên chưa được áp dụng. Hãy sửa hoặc xóa nội dung hiện tại."
+                    error && isUrl -> "Cần URL HTTP(S) hợp lệ, tối đa 4.096 ký tự."
                     error -> "Cần nhập từ 1 đến 5.000 ký tự."
                     !isUrl -> "${value.text.length} / 5.000"
                     else -> "Tên miền: ${host ?: "—"}"
                 })
             }
         )
-        if (clipboardError) Text("Bộ nhớ tạm chưa có văn bản.", color = MaterialTheme.colorScheme.error)
-        Row {
+        if (clipboardError) Text("Không đọc được văn bản từ bộ nhớ tạm.", color = MaterialTheme.colorScheme.error)
+        FlowRow {
             TextButton({
                 scope.launch {
-                    val text = clipboard.getClipEntry()?.clipData?.let { if (it.itemCount > 0) it.getItemAt(0).text?.toString() else null }
+                    val text = try {
+                        clipboard.getClipEntry()?.clipData?.let { if (it.itemCount > 0) it.getItemAt(0).text?.toString() else null }
+                    } catch (_: SecurityException) { null }
                     if (text.isNullOrBlank()) clipboardError = true else replace(text)
                 }
             }) { Text("Dán") }
@@ -69,7 +78,7 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
                 else "Bạn đã trúng thưởng 5 triệu đồng! Gửi mã OTP ngay để nhận quà.") }) { Text("Dùng mẫu") }
             TextButton({ replace("") }) { Text("Xóa") }
         }
-        PrimaryButton("Phân tích") {
+        PrimaryButton(if (analyzing) "Đang phân tích…" else "Phân tích", enabled = !analyzing && !tooLong) {
             if (!analyzing) {
                 analyzing = true
                 scope.launch {
@@ -87,16 +96,18 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
 
 @Composable
 fun RiskBadge(result: ScanResult) {
-    val (label, bg, fg) = when (result.level) {
-        Level.HIGH -> Triple("Nguy hiểm", Color(0xFFFEE4E4), Color(0xFFA9232D))
-        Level.SUSPICIOUS -> Triple("Đáng ngờ", Color(0xFFFFEFCC), Color(0xFF834500))
-        Level.LOW -> Triple("Chưa phát hiện bất thường", Color(0xFFD9F3EF), Color(0xFF075F59))
-        Level.UNKNOWN -> Triple("Chưa đủ dữ liệu", Color.LightGray, Color.Black)
+    val (bg, fg) = when (result.level) {
+        Level.HIGH -> Color(0xFFFEE4E4) to Color(0xFFA9232D)
+        Level.SUSPICIOUS -> Color(0xFFFFEFCC) to Color(0xFF834500)
+        Level.LOW -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        Level.UNKNOWN -> Color.LightGray to Color.Black
     }
     Surface(shape = MaterialTheme.shapes.large, color = bg, contentColor = fg) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(if (result.level == Level.LOW) Icons.Default.Shield else Icons.Default.Warning, null)
-            Text(label, style = MaterialTheme.typography.titleLarge)
+        Column(Modifier.fillMaxWidth().padding(20.dp).semantics(mergeDescendants = true) {
+            liveRegion = LiveRegionMode.Polite
+        }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(if (result.signals.isEmpty()) Icons.Default.Shield else Icons.Default.Warning, null)
+            Text(riskLabel(result), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Text("${result.score ?: "—"} / 100", style = MaterialTheme.typography.headlineLarge)
             Text("Điểm rủi ro")
         }
@@ -116,9 +127,10 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composa
                 Hint("Kết quả chỉ đối chiếu số tiền trên ảnh. " + result.advice)
             } else {
                 RiskBadge(result)
-                Text("Điểm rủi ro được tính bằng bộ luật trên máy.")
+                Text("Điểm dựa trên các dấu hiệu, tối đa 100. Điểm thấp vẫn có thể bỏ sót rủi ro.")
                 ShieldCard {
-                    Text("Dấu hiệu (${result.signals.size})", style = MaterialTheme.typography.titleMedium)
+                    Text("Dấu hiệu (${result.signals.size})", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                    if (result.signals.isEmpty()) Text("Không có dấu hiệu nào khớp với bộ luật hiện tại.")
                     result.signals.forEach {
                         HorizontalDivider()
                         Row {
@@ -127,10 +139,12 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composa
                         }
                     }
                 }
-                Hint(result.advice + " Điểm thấp không đảm bảo an toàn.")
+                Hint(result.advice)
                 urlReports()
                 key(result.id, result.score) { GeminiExplanationCard(result) }
-                TextButton({ go(Screen.Community) }) { Text("Báo cáo cộng đồng") }
+                if (vn.scamshield.BuildConfig.FIRESTORE_ENABLED) {
+                    TextButton({ go(Screen.Community) }) { Text("Báo cáo cộng đồng") }
+                }
             }
         }
         PrimaryButton("Về trang chủ") { go(Screen.Home) }
