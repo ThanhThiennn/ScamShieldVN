@@ -99,6 +99,71 @@ class GeminiRequestTest {
     private fun <T : Throwable> sdkError(type: Class<T>, cause: Throwable? = null): T =
         type.getConstructor(String::class.java, Throwable::class.java).newInstance("Synthetic SDK error", cause)
 
+    private fun serverError(message: String): Throwable =
+        ServerException::class.java.getConstructor(String::class.java, Throwable::class.java)
+            .newInstance(message, null)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test fun temporaryServerFailureUsesBoundedBackoffAndJitter() = kotlinx.coroutines.test.runTest {
+        val times = mutableListOf<Long>()
+        val result = requestGemini(scan, { true }) {
+            times += testScheduler.currentTime
+            throw serverError("503 UNAVAILABLE")
+        }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.SERVER), result)
+        assertEquals(3, times.size)
+        assertTrue(times[1] - times[0] in 1500L..2249L)
+        assertTrue(times[2] - times[1] in 3000L..4499L)
+    }
+
+    @Test fun retryRecoversOnceAndRespectsPermanentErrors() = kotlinx.coroutines.test.runTest {
+        var calls = 0
+        val result = requestGemini(scan, { true }) {
+            if (++calls == 1) throw serverError("UNAVAILABLE")
+            """{"summary":"Có rủi ro.","signs":"Xin mã.","reason":"Dễ bị lộ.","advice":"Tự xác minh."}"""
+        }
+        assertTrue(result is GeminiOutcome.Explained)
+        assertEquals(2, calls)
+        for (code in listOf("403 PERMISSION_DENIED", "429 quota unavailable", "400 invalid")) {
+            calls = 0
+            requestGemini(scan, { true }) { calls++; throw serverError(code) }
+            assertEquals(1, calls)
+        }
+    }
+
+    @Test fun billingOrTierRestrictionOverridesUnavailableAndPreventsRetries() = kotlinx.coroutines.test.runTest {
+        for (message in listOf("UNAVAILABLE billing", "Free tier unavailable", "503 PERMISSION_DENIED",
+            "FAILED_PRECONDITION: free-tier", "UNAVAILABLE restricted")) {
+            var calls = 0
+            val outcome = requestGemini(scan, { true }) {
+                calls++
+                throw sdkError(UnknownException::class.java, serverError(message))
+            }
+            assertEquals(GeminiOutcome.Failed(GeminiFailure.ACCESS), outcome)
+            assertEquals(1, calls)
+        }
+    }
+
+    @Test fun backoffStopsOnCancellationAndTotalTimeout() = kotlinx.coroutines.test.runTest {
+        var calls = 0
+        suspend fun probe(timeout: Long) = requestGemini(scan, { true }, timeout) {
+            calls++
+            throw serverError("UNAVAILABLE")
+        }
+        assertNull(withTimeoutOrNull(100) { probe(25_000) })
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.TIMEOUT), probe(500))
+        assertEquals(2, calls)
+    }
+
+    @Test fun capIncludesRetriesAcrossScreens() {
+        val limit = ExplanationLimit()
+        repeat(3) { assertTrue(limit.reserveAttempt("a", it.toLong())) }
+        assertFalse(limit.reserveAttempt("a", 5))
+        assertTrue(limit.reserveAttempt("b", 6))
+        assertFalse(limit.reserveAttempt("c", 7))
+        assertTrue(limit.reserveAttempt("a", 60_000))
+    }
+
     @Test fun preservesCallerCancellation() = runBlocking {
         val result = withTimeoutOrNull(20) {
             requestGemini(scan, { true }, timeoutMs = 5000) { awaitCancellation() }

@@ -32,6 +32,17 @@ internal fun validatedExplanation(text: String): String? {
 internal class ExplanationLimit {
     private val requests = mutableListOf<Pair<String, Long>>()
 
+    private val attempts = mutableListOf<Pair<String, Long>>()
+
+    // Includes automatic retries, shared across screens in this process.
+    @Synchronized
+    fun reserveAttempt(id: String, now: Long): Boolean {
+        attempts.removeAll { now - it.second >= 60_000L }
+        if (attempts.size >= 4 || attempts.count { it.first == id } >= 3) return false
+        attempts.add(id to now)
+        return true
+    }
+
     @Synchronized
     fun acquire(id: String, now: Long): Boolean {
         requests.removeAll { now - it.second >= 60_000L }

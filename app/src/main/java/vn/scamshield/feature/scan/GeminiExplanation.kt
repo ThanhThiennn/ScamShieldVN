@@ -14,6 +14,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.appcheck.FirebaseAppCheck
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import vn.scamshield.BuildConfig
 import vn.scamshield.core.components.ShieldCard
@@ -24,7 +25,7 @@ import kotlinx.coroutines.tasks.await
 import vn.scamshield.domain.explanationInput
 
 private val supportedSignals = setOf(
-    "IDENTITY", "AUTHORITY", "NEW_ACCOUNT", "COMMUNITY",
+    "IP_LOGIN", "IDENTITY", "AUTHORITY", "NEW_ACCOUNT", "COMMUNITY",
     "OTP_REQUEST", "PRESSURE", "REWARD", "ADVANCE_PAYMENT", "REMOTE_ACCESS",
     "BRAND_LINK", "LOOKALIKE", "URL_SIGNAL", "SHORT_LINK", "APK", "MISLEADING_USER"
 )
@@ -43,16 +44,19 @@ internal fun explanationPrompt(result: ScanResult): String {
         Mã dấu hiệu OTP_REQUEST: xin mã bí mật; PRESSURE: thúc giục; REWARD: hứa thưởng;
         ADVANCE_PAYMENT: đòi trả phí hoặc đặt cọc trước; REMOTE_ACCESS: yêu cầu điều khiển từ xa;
         BRAND_LINK/LOOKALIKE: tên miền dễ gây nhầm lẫn; URL_SIGNAL: bất thường về cấu trúc URL;
+        IP_LOGIN: đường dẫn đăng nhập hoặc nhập mã trên địa chỉ IP.
         SHORT_LINK: liên kết rút gọn; APK: tệp cài đặt Android; MISLEADING_USER: tên thương hiệu trước dấu @.
         Loại kiểm tra: ${result.type.name}. Mức: ${result.level.name}. Điểm: ${result.score ?: 0}/100.
         Dấu hiệu: ${signals.ifEmpty { "không có" }}.
     """.trimIndent()
 }
 
-private object GeminiExplanation {
+internal const val GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+internal object GeminiExplanation {
     private val model by lazy {
         Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-            "gemini-3.5-flash-lite",
+            GEMINI_MODEL,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
                 responseSchema = Schema.obj(explanationSections.keys.associateWith { Schema.string() })
@@ -60,7 +64,6 @@ private object GeminiExplanation {
             }
         )
     }
-
     val limit = ExplanationLimit()
 
     suspend fun generate(prompt: String): String? {
@@ -84,6 +87,7 @@ internal fun GeminiExplanationCard(result: ScanResult) {
     val scope = rememberCoroutineScope()
     val configured = remember { BuildConfig.GEMINI_ENABLED && runCatching { FirebaseApp.getInstance() }.isSuccess }
     val localText = remember(result) { offlineExplanation(result) }
+    var request by remember(result.id) { mutableStateOf<Job?>(null) }
     var busy by remember(result.id) { mutableStateOf(false) }
     var outcome by remember(result.id) { mutableStateOf<GeminiOutcome?>(null) }
     val explanation = (outcome as? GeminiOutcome.Explained)?.text
@@ -95,11 +99,14 @@ internal fun GeminiExplanationCard(result: ScanResult) {
         Text(explanation ?: localText)
 
         if (failure != null) Text(failure.notice, color = MaterialTheme.colorScheme.error)
-        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (busy) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            OutlinedButton(onClick = { request?.cancel() }) { Text("Hủy yêu cầu Gemini") }
+        }
         if (!configured) {
             Text("Bản này dùng giải thích cục bộ. Gemini đang tắt.", style = MaterialTheme.typography.bodySmall)
-        } else if (explanation == null) {
-            Text("Gemini chỉ nhận loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu khi bạn yêu cầu. Google có thể dùng dữ liệu của gói miễn phí để cải thiện sản phẩm.",
+        } else if (explanation == null && failure != GeminiFailure.ACCESS && failure != GeminiFailure.BLOCKED) {
+            Text("Gemini chỉ nhận loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu khi bạn yêu cầu. Nếu dịch vụ tạm bận, ứng dụng thử lại tối đa hai lần. Google có thể dùng dữ liệu của gói miễn phí để cải thiện sản phẩm.",
                 style = MaterialTheme.typography.bodySmall)
             Button(
                 enabled = !busy,
@@ -110,11 +117,15 @@ internal fun GeminiExplanationCard(result: ScanResult) {
                         outcome = GeminiOutcome.Failed(GeminiFailure.LIMIT)
                         return@Button
                     }
-                    busy = true
                     outcome = null
-                    scope.launch {
+                    request = scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                        busy = true
                         try {
-                            outcome = requestGemini(result, context::hasInternet, generate = GeminiExplanation::generate)
+                            outcome = requestGemini(
+                                result, context::hasInternet,
+                                reserve = { GeminiExplanation.limit.reserveAttempt(result.id, android.os.SystemClock.elapsedRealtime()) },
+                                generate = GeminiExplanation::generate
+                            )
                         } finally {
                             busy = false
                         }
