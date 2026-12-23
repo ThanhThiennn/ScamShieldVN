@@ -82,9 +82,9 @@ class SharedImageTest {
             val noAmount = photo("qr-url.png")
             ActivityScenario.launch<MainActivity>(share(receipt)).use { scenario ->
                 awaitText("Đối chiếu bill")
-                awaitText("100.000 ₫")
+                awaitText("100.000 ₫", waitForOcr = true)
                 scenario.onActivity { it.startActivity(share(noAmount)) }
-                awaitText("Không nhận ra số tiền rõ ràng. Hãy đọc lại ảnh hoặc chọn ảnh khác.")
+                awaitText("Không nhận ra số tiền rõ ràng. Hãy đọc lại ảnh hoặc chọn ảnh khác.", waitForOcr = true)
                 assertFalse(nodesContain("100.000 ₫"))
             }
         } finally {
@@ -92,13 +92,28 @@ class SharedImageTest {
         }
     }
 
-    private fun awaitText(text: String) {
-        val deadline = SystemClock.uptimeMillis() + 20_000
+    private fun awaitText(text: String, waitForOcr: Boolean = false) {
+        val started = SystemClock.uptimeMillis()
+        var loadingMs = 0L
         // Compose only exposes visible nodes. OCR can finish between two accessibility
         // frames, so repeatedly scrolling forward can skip the result and stay at the footer.
         var round = 0
-        while (SystemClock.uptimeMillis() < deadline) {
-            if (nodesContain(text)) return
+        while (SystemClock.uptimeMillis() - started - loadingMs < 20_000) {
+            // A cold ML Kit load can outlast the UI search on a software-rendered AVD.
+            // Do not scroll away from the loading state. Only observed loading gets
+            // a separate bounded budget. Missing UI still fails after 20 seconds.
+            val before = SystemClock.uptimeMillis()
+            if (waitForOcr && nodesContain("Đang đọc ảnh…")) {
+                SystemClock.sleep(300)
+                loadingMs += SystemClock.uptimeMillis() - before
+                if (loadingMs > 60_000) fail("OCR stayed in the loading state")
+                continue
+            }
+            if (nodesContain(text)) {
+                if (waitForOcr) android.util.Log.i("ShieldQaTiming",
+                    "resultMs=${SystemClock.uptimeMillis() - started} observedLoadingMs=$loadingMs")
+                return
+            }
             val root = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
             if (++round % 3 == 0 && root != null) {
                 val action = if (round % 6 == 0) AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
