@@ -1,14 +1,20 @@
 # Thiết lập thủ công
 
-## 0.5 · Gemini tùy chọn, chưa hoạt động trên APK bàn giao
+[Điện thoại, ADB, ký APK và Play Integrity](DEVICE_AND_INTEGRITY.md). Không có thiết bị vật lý kết nối ở đầu phiên này.
 
-Mặc định dùng giải thích cục bộ. Không cần AI để chạy các luồng chấm điểm hay demo ngoại tuyến. Dùng đúng project `scamshieldvn-mmb`. Chưa chạy wizard hay thay đổi thiết lập dịch vụ. Cần chủ dự án hoàn tất các bước có giao diện Console và đăng ký chính thiết bị kiểm thử. Không gửi mã xác thực cho người khác.
+## Kiểm tra lại phiên sau Cloud E2E
 
-1. Firebase Console → chọn ScamShieldVN → Project settings → General. Đối chiếu Project ID, ứng dụng Android vn.scamshield và gói Spark trong Usage and billing. Dừng nếu xuất hiện yêu cầu thanh toán, nâng gói hoặc liên kết thẻ.
-2. Đọc [hướng dẫn AI Logic](https://firebase.google.com/docs/ai-logic/get-started?api=dev) và [điều kiện miễn phí](https://firebase.google.com/docs/ai-logic/pricing?api=dev). Vào **AI Services → AI Logic → Get started → Gemini Developer API**. Xác nhận phạm vi các API, giữ App Check bắt buộc cho AI Logic. Không chọn Agent Platform/Vertex AI. Không chép khóa Gemini vào ứng dụng. Không thay đổi enforcement cho Auth hay Firestore trong thao tác này.
-3. Trong **Security → App Check → Apps**, chọn vn.scamshield. Debug trên thiết bị riêng bằng `.\gradlew.bat -PfirebaseMode=cloud -PgeminiReady=true :app:assembleDebug`. Dùng Logcat cục bộ lọc DebugAppCheckProvider. Chỉ nhập mã của máy này vào **⋮ → Manage debug tokens → Add → Save** theo [hướng dẫn Debug](https://firebase.google.com/docs/app-check/android/debug-provider). Không chụp màn hình hoặc lưu mã vào Git. Gỡ token khi xong.
-4. **App Check → APIs → Firebase AI Logic** phải ở trạng thái Enforced. Thử một mẫu tổng hợp bằng nút Giải thích bằng Gemini sau khi xem thông báo dữ liệu. Kiểm tra bốn mục, điểm giữ nguyên. Mất mạng phải thấy giải thích cục bộ. Không thử làm cạn quota. Hủy cờ build nếu có lỗi. Kiểm tra lại billing và Spark.
-5. Release chỉ dùng [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider). Xác nhận khả năng phân phối, chứng chỉ SHA-256, liên kết project và cấu hình attestation trước khi bật. Nếu cần đăng ký tài khoản có phí, giữ nguyên bản phát hành không AI.
+Chỉ dùng bộ Cloud QA trên AVD của nhóm. CloudPairTest yêu cầu bộ điều phối xác minh tài khoản và dọn riêng dữ liệu tổng hợp. Không chạy trực tiếp với địa chỉ thật hay tự thêm tham số pairRun. Sau khi bộ điều phối hoàn tất, chạy lệnh sau trong tiến trình mới. Đây là phép kiểm tra chỉ đọc, không tạo tài khoản.
+
+```powershell
+adb -s SERIAL shell am instrument -w -e class vn.scamshield.CloudLogoutTest -e verifyPairLogout true vn.scamshield.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Cần thấy OK (1 test). Nếu còn phiên, dừng kiểm thử ghi. Kiểm tra mục Tài khoản trên máy thử. Chỉ đăng xuất tài khoản QA đã xác nhận thuộc đợt thử. Không xóa dữ liệu, không gỡ ứng dụng và không thu thập địa chỉ hoặc mã đăng nhập.
+
+## Phạm vi bàn giao
+
+Đã chốt dừng Gemini. Không cài lại bản thử AI, không gọi API, đổi model hoặc kiểm tra điều kiện gói AI. Bốn bản dùng giải thích ngoại tuyến. Giữ AVD đã đăng ký App Check và không Wipe Data. Xem [hướng dẫn hiện hành](../HANDOVER.md) và [kiểm thử phần cứng](../PHYSICAL_DEVICE_TEST_GUIDE.md). Tài liệu cũ bên dưới dùng tra cứu lịch sử, ưu tiên bộ bàn giao ở thư mục gốc nếu có khác biệt.
 
 ## Nghiệm thu thiết bị
 

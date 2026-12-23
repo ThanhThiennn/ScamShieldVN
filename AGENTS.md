@@ -1,0 +1,10 @@
+# Quy ước ScamShield VN
+
+- Đọc HANDOVER.md, PROGRESS.md và REMAINING_TASKS.md trước khi sửa. Xác minh git status, HEAD và remote. Giữ lịch sử Thiên, Sơn, các nhánh và dữ liệu chưa commit. Không force push, bỏ qua CI, sửa main trực tiếp hoặc xóa dữ liệu thiết bị.
+- Kotlin, Compose Material 3, MVVM, StateFlow, coroutines. app/src/main/java/vn/scamshield gồm core, domain, data, feature và platform. Giữ luật thuần Kotlin, truy cập dữ liệu qua repository, scope UI theo vòng đời và UID. Dùng Room migration có test, không destructive migration.
+- Windows, Android Studio, AGP 9.4.1, Gradle Wrapper 9.6.0, compileSdk 37, minSdk 26. Không nâng toolchain theo gợi ý phiên bản của Lint. Chạy .\gradlew.bat -PfirebaseMode=guest :app:assembleDebug :app:testDebugUnitTest :app:lintDebug. Xem HANDOVER.md cho Demo, Cloud và kiểm thử thiết bị. Sao lưu APK từng chế độ trước khi chuyển cấu hình.
+- Ngân sách 0 đồng. Chỉ dùng Spark scamshieldvn-mmb, (default), asia-southeast1. Emulator dùng demo-scamshield-vn. Giữ Guest độc lập, Demo không ghi cloud. Không bật billing, Blaze hay deploy Functions. Không thay Rules, App Check hoặc tài nguyên cloud tùy tiện.
+- Dừng Gemini theo quyết định chủ dự án. Giữ mã, timeout, kiểm thử cục bộ và fallback. Không gọi API, thử model, điều tra billing AI hay bật cờ nếu chưa có yêu cầu mới. Không đưa debug provider vào Release. Không dùng khóa server trong APK.
+- Không commit google-services.json, local.properties, APK, keystore, token, thông tin tài khoản, log hoặc dữ liệu cá nhân. Chỉ dùng mẫu tổng hợp, không ghi báo cáo thử công khai. Không gửi ảnh bill, nội dung riêng hay OTP ra ngoài. Không đăng thông tin nhạy cảm trong chat.
+- Duy trì ngưỡng 35/70 và giải thích cục bộ, consent gia đình, chống trùng HIGH, phân quyền theo UID, không tự mở URL. OCR không chứng minh giao dịch. Không gọi FCM nền là đã hoạt động.
+- Ghi kết quả thực và phần chưa chạy vào PROGRESS.md sau mỗi nhóm thay đổi. Tài liệu chi tiết trong docs/, chỉ mục bằng chứng ở REPORT_INPUT_INDEX.md. Không viết Word khi chưa được yêu cầu.

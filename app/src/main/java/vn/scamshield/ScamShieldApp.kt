@@ -52,7 +52,7 @@ internal fun ScamShieldApp(
     }
     val owner = auth.account?.uid?.let { "user:$it" } ?: "guest"
     val context = LocalContext.current.applicationContext
-    val vm: ScanViewModel = viewModel(key = owner) {
+    val vm: ScanViewModel = viewModel(viewModelStoreOwner = auth.profile, key = owner) {
         ScanViewModel(RoomHistory(HistoryDatabase.get(context).scans(), owner))
     }
     DisposableEffect(owner) {
@@ -70,7 +70,7 @@ private fun ProfileApp(
 ) {
     val account = auth.account
     val family = if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) {
-        viewModel<FamilyViewModel>(key = "family:" + account.uid) {
+        viewModel<FamilyViewModel>(viewModelStoreOwner = auth.profile, key = "family:" + account.uid) {
             FamilyViewModel(account.uid, FirestoreFamily(account.uid))
         }
     } else null

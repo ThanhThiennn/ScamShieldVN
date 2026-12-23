@@ -2,9 +2,13 @@
 
 ## Chọn môi trường
 
-- **Cloud** là lựa chọn chính cho đăng nhập và liên kết nếu có Internet ổn định và hai tài khoản trình diễn của nhóm đã xác minh, chưa liên kết với người thật. CloudPairTest 0.5 đã qua trên thiết bị ảo với Firebase thật. Phải chọn APK Cloud Debug có checksum trong RELEASE_GUIDE.md. Gemini và push nền đều tắt. Hai tài khoản QA đã thu hồi. Không dùng cloud cho thao tác tạo báo cáo mẫu.
+- **Cloud** là lựa chọn chính cho đăng nhập và liên kết nếu có Internet ổn định và hai tài khoản trình diễn của nhóm đã xác minh, chưa liên kết với người thật. CloudPairTest 0.5 đã qua trên thiết bị ảo với Firebase thật. Phải chọn APK Cloud Debug có checksum theo [APK_MANIFEST.md](../APK_MANIFEST.md). Bốn bản bàn giao chuẩn tắt Gemini và push nền. Không trình diễn AI. Hai tài khoản QA đã thu hồi. Không dùng cloud cho thao tác tạo báo cáo mẫu.
 - **Demo** dùng cho toàn bộ phần ghi phiếu tổng hợp. Có thể chạy toàn bộ kịch bản trên Demo để tránh chuyển bản cài khi trình diễn. Nếu chọn cả hai, chuẩn bị sẵn hai bản cài song song, chỉ rõ app đang mở cho giảng viên, trở lại Cloud trước đoạn liên kết. Không có đồng bộ chéo.
 - **Khách** dùng khi không có mạng và máy tính không chạy được Local Emulator Suite. Chỉ trình bày phần cục bộ.
+
+## Phần giải thích AI tùy chọn trong bản 10 phút
+
+Dùng giải thích trên thiết bị cho cả hai kịch bản. Có thể trình bày sơ đồ App Check → Firebase AI Logic và kết quả từng lượt trong TEST_REPORT.md. Ba lượt đo sau f409ef7 đều không nhận được lời giải thích, có dấu hiệu liên quan billing. Không gửi yêu cầu online khi điều kiện miễn phí chưa được xác nhận. Không trình chiếu Logcat hoặc màn hình quản lý token.
 
 ## Chuẩn bị trước buổi demo
 
@@ -25,6 +29,10 @@ Trong 15 giây đầu nêu rủi ro giao hàng chỉ dựa trên ảnh giao dị
 4. Phút thứ tư. A chọn Tin nhắn → Dùng mẫu → Phân tích. B mở Bảo vệ người thân và đánh dấu đã đọc. Chỉ thấy mã người gửi, thời gian và thông báo chung. Với một AVD, chỉ minh họa hộp thư sau khi đăng nhập lại. Với hai AVD, có thể thấy thêm thông báo cục bộ. Không có FCM chạy nền.
 5. Phút cuối. B hủy liên kết. Kiểm tra A không còn B trong danh sách. Qua 60 giây, quét lại. Không có cảnh báo mới. Kết luận bằng phạm vi kiểm chứng và hạn chế trong TEST_REPORT.md.
 
+## Kiểm tra sau f409ef7
+
+Trong cả hai kịch bản, dùng giải thích cục bộ. Gemini đã dừng theo quyết định của nhóm. Dữ liệu thử đã có phản hồi liên quan billing. Khi giảng viên hỏi về mô hình, dùng [kết quả thí nghiệm](SMS_EXPERIMENT.md) và nêu rõ nhãn gộp spam, chưa tích hợp LiteRT. Chỉ so sánh các phương pháp trên cùng tập. Không gọi kiểm tra URL ngoại tuyến là Google Safe Browsing.
+
 ## Phương án dự phòng
 
 Nếu không chạy được Local Emulator Suite, dùng APK Khách trên điện thoại thật cho bill, tin nhắn, URL, QR và lịch sử. Trình bày kết quả test đã ghi trong báo cáo. Không thay thế số liệu bằng báo cáo tự sinh hoặc dùng cloud thật làm nơi thử.
@@ -41,7 +49,7 @@ Nếu không chạy được Local Emulator Suite, dùng APK Khách trên điệ
 | 5–6 phút | Hai tài khoản trong cùng môi trường mời, xác minh mã và đồng ý. Nếu hai AVD hoạt động, bật thông báo cục bộ ở B. Giữ ứng dụng B đang mở |
 | 6–7 phút | A phân tích lại SMS HIGH. B xem hộp thư, đánh dấu đã đọc, kiểm tra không có nội dung riêng tư. Thử hủy liên kết. Không giới thiệu push khi ứng dụng đóng |
 | 7–8 phút | Mở lịch sử trên A, phân biệt lịch sử Room với báo cáo Firestore. Nói về quyền chủ sở hữu, giới hạn truy vấn và chống lặp. Sau 60 giây có thể quét lại để xác nhận đã hủy |
-| 8–9 phút | Dùng bảng TEST_REPORT.md trình bày JVM, Android, Rules và phạm vi cloud. Nêu giới hạn OCR, 48 mẫu chỉ dùng cho hồi quy, chưa có push nền hoặc Gemini thật |
+| 8–9 phút | Dùng bảng PROGRESS.md ở gốc kho trình bày JVM, Android, Rules và phạm vi cloud. Nêu giới hạn OCR, 48 mẫu chỉ dùng cho hồi quy, chưa có push nền. Bản QA dùng Gemini thật có thể gặp lỗi dịch vụ. Khi đó hãy chỉ rõ phần giải thích cục bộ |
 | 9–10 phút | Trả lời một câu trong Luyện phản xạ và chỉ ra giải thích. Kết thúc bằng giới hạn và kế hoạch kiểm thử thiết bị thật. Không giới thiệu dữ liệu tự tạo là dữ liệu thống kê thực tế |
 
 Không đưa tài khoản QA tạm lên slide hoặc dựa vào chúng sau khi đã thu hồi. Nếu dùng Cloud, chỉ dùng tài khoản nhóm kiểm soát đã xác minh và không gửi báo cáo mẫu. Với một máy ảo, đăng xuất A rồi đăng nhập B để xem hộp thư, không hứa hiện thông báo cục bộ cho sự kiện cũ. Không có Internet vẫn có thể dùng Demo khi SDK, APK và Emulator Suite đã cài đủ trên máy. Nếu máy tính thiếu RAM, chuyển sang Khách.

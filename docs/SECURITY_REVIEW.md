@@ -1,4 +1,24 @@
-# Rà soát bảo mật ngày 22/12/2026
+# Rà soát bảo mật
+
+## Sau f409ef7
+
+Kiểm tra cả sau khi khởi động lại. Trên AVD, Auth báo phiên trống trong instrumentation nhưng có lần app mở lại vẫn hiển thị tài khoản QA đã thu hồi. Không có bằng chứng đọc được dữ liệu máy chủ sau thu hồi. Đăng xuất từ giao diện rồi mở lại cho kết quả đúng. Đã sửa dọn phiên test và xác minh ở tiến trình mới qua CloudLogoutTest. Vẫn cần kiểm tra ứng dụng bị đóng đột ngột khi đang đổi phiên trên điện thoại thật.
+
+Đã đối chiếu năm APK sau cập nhật EXIF. Tất cả chứa ExifInterface 1.4.2 theo META-INF. Cloud Release chỉ có PlayIntegrityAppCheckProviderFactory trong hai provider đã kiểm tra. Các bản debug có DebugAppCheckProviderFactory trong dependency, chỉ khởi tạo khi GEMINI_ENABLED. Không có lớp CloudGeminiProbeTest trong APK ứng dụng. Quét tên tệp nhạy cảm và chuỗi DEX phát hiện một tiêu đề PEM kết thúc ngay bằng byte 0, không có nội dung khóa. Tìm thấy cùng hằng định dạng trong io/grpc/util/CertificateUtils của thư viện gRPC. Không đưa mã Debug Provider tạo lúc chạy vào mã nguồn hay APK. Cấu hình Google Services của ứng dụng Firebase có mặt trong Cloud như dự kiến, không phải khóa Gemini Developer API riêng.
+
+- Từ API 26 dùng network_security.xml cấm HTTP rõ cho Guest và Cloud. Manifest riêng của Demo thay bằng local_firebase_network.xml, chỉ chấp nhận HTTP đến 10.0.2.2 và 127.0.0.1. Trình duyệt ngoài ứng dụng có chính sách riêng. Không mở URL thử.
+- Khi UID thay đổi, hủy ViewModel cũ và các scope qua ViewModelStore. Vẫn cần kiểm tra UID tại giao dịch và Rules vì hủy coroutine không đảm bảo hủy tác vụ Firebase đã gửi. Không dựa vào giao diện để kiểm soát quyền. Cấu hình Auth và Firestore App Check vẫn UNENFORCED như trước, AI Logic ENFORCED. Không thay đổi chính sách trên cloud.
+- Không tự thử lại lỗi có dấu hiệu billing, hạn mức hoặc phân quyền. CloudGeminiProbeTest chỉ thuộc androidTest tùy chọn, nhận mẫu cố định và ghi thống kê với mã cho phép. Không có dữ liệu SDK nguyên bản trong báo cáo. Mã Debug App Check do SDK tạo vẫn có thể đọc qua Logcat trên máy thử, cần bảo vệ quyền ADB.
+- Backup tắt ở manifest. data_extraction_rules.xml loại database, file, root và shared preferences khỏi sao lưu và chuyển máy. Room vẫn lưu hai số tiền khi cần đối chiếu, chưa mã hóa riêng. Lịch sử theo owner trong sandbox, người dùng chung chế độ Khách vẫn xem chung lịch sử Khách. Không coi quét secret theo mẫu là kiểm chứng toàn diện.
+- Ảnh giới hạn 12 MiB, lấy mẫu khoảng 2,5 triệu pixel, đọc qua stream đóng bằng use, scale preview 1.200 px. QR có KEEP_ONLY_LATEST, đóng frame khi tác vụ xong và giải phóng khi rời màn hình. Chưa đo rò rỉ dài hạn. Room observeHistory vẫn đọc mọi hàng của owner khi có người xem, cần kiểm tra tập lớn trước khi bổ sung phân trang cùng bộ lọc.
+
+## Các mốc trước
+
+## App Check trên AVD QA ngày 23/12/2026
+
+Đã kiểm tra đúng app Android và dự án trước khi tạo duy nhất một đăng ký debug qua REST. Bí mật được trích từ Logcat chỉ trong bộ nhớ thao tác, không lưu tệp hoặc chèn vào APK. SDK Debug tự ghi bí mật vào Logcat. Không chia sẻ đầu ra Logcat nguyên bản, bản sao dữ liệu máy ảo hoặc bản sao lưu thiết bị. Token debug cho phép vượt qua kiểm định thiết bị cho app nên chỉ giữ trong thời gian thử và thu hồi khi không còn dùng. App Check của AI Logic vẫn ENFORCED. Xác minh trên AVD không kiểm chứng Play Integrity ở bản release. CloudGeminiTest kiểm tra đúng project, đúng package, không đăng nhập và cờ bật rõ ràng trước khi dùng mẫu tổng hợp. Khi lỗi, test chỉ hiện nhãn tĩnh. Bản ae2c809 không log ngoại lệ Gemini, không gửi lại tự động.
+
+Từ 95d1f9f, phải xác nhận thêm khi 1–2 phiếu làm tăng mức lên HIGH. Chặn mở QR khi đang tra cứu hoặc khi địa chỉ xác nhận cũ. Quyền người thân và Rules không thay đổi.
 
 ## Rà soát tích hợp 0.5
 
@@ -61,3 +81,12 @@ Bài test thiết bị chỉ nằm trong APK androidTest khi chọn cloudQa=true
 Ứng dụng thử đọc khóa tổng hợp ngẫu nhiên, không tạo phiếu chung. Liên kết và cảnh báo chỉ có hai thành viên của phiên. Kiểm tra quyền người nhận, giới hạn gửi và trạng thái sau khi hủy. Thu hồi dữ liệu thử bằng cách kiểm tra tài khoản theo tên ngẫu nhiên, thời điểm tạo, hai UID, ID sự kiện và updateTime. Không xóa theo collection. Không ghi đè thông tin xác thực hiện hành. Không dùng Admin SDK thay cho thao tác đọc và ghi của client khi đánh giá Rules.
 
 Phát hiện rủi ro khi gán account từ cả khối finally lẫn collector, khiến việc dọn thông báo có thể mất tín hiệu chuyển UID. Chuyển về một nguồn cập nhật, hủy trực tiếp sau đăng xuất. Cơ chế hủy khi dispose vẫn giữ lại. Đã bổ sung bài test đăng xuất sử dụng AuthViewModel và kiểm tra Android NotificationManager, gồm thao tác thử hiện lại sau khi thoát.
+
+
+## Cổng kiểm tra PR #5 · mã ứng dụng fcaba0a
+
+- Chỉ Demo có địa chỉ 10.0.2.2 trong DEX. Guest/Cloud có DEMO_HOST rỗng, hai port bằng 0. Release kiểm tra DEBUG=false, LOCAL_FIREBASE=false, GEMINI_ENABLED=false, PUSH_ENABLED=false. Không có DebugAppCheckProviderFactory, có PlayIntegrityAppCheckProviderFactory. Không coi sự có mặt của lớp là bằng chứng attestation đã thành công.
+- Manifest Release đã hợp nhất. MainActivity được xuất để mở app và chia sẻ. Hai activity đăng nhập GenericIdpActivity và RecaptchaActivity do Firebase Auth thêm. Receiver của Firebase giới hạn quyền SEND, dịch vụ thu hồi Google yêu cầu REVOCATION_NOTIFICATION, ProfileInstallReceiver yêu cầu DUMP. Backup tắt, chính sách network_security áp dụng. Không có quyền SMS hoặc đọc toàn bộ bộ sưu tập. Cảnh báo camera chỉ ghi tên lớp lỗi. Tệp google-services.json và khóa ký nằm ngoài Git, ứng dụng Cloud chứa cấu hình Firebase công khai cần cho SDK, không có khóa Gemini riêng.
+- Xem xét trường hợp chữ Cyrillic và Hy Lạp giống chữ Latin. Chỉ so hình dạng với một số thương hiệu để giải thích, không dùng kết quả thay thế địa chỉ đích hay chuẩn hóa khóa báo cáo. Không mở URL trong thử nghiệm. Không cam kết phát hiện mọi tên miền quốc tế.
+- Lint không báo lỗi kỹ thuật khác ngoài gợi ý phiên bản. Không nâng toolchain. Không suy diễn Lint là quét CVE toàn bộ dependency. R8 và thu gọn resource đang tắt vì chưa có kênh kiểm thử bản ký, giữ rủi ro kích thước APK. Không có bằng chứng loại trừ mọi memory leak, ANR hoặc lỗi thiết bị cụ thể.
+- Đọc tools/qa/verify_apks.py để biết phạm vi kiểm tra tĩnh. Đã đối chiếu riêng mã nguồn, manifest và tệp đóng gói theo mẫu. Không thay đổi enforcement, quyền dịch vụ hay Rules. Không dùng mật khẩu hay khóa riêng trong script E2E. Script máy chủ yêu cầu đúng hai APK trên máy thử, Spark và bản Rules đã duyệt trước mọi ghi. Xem [quy trình](../HANDOVER.md).

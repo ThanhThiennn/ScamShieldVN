@@ -1,8 +1,12 @@
-# Firebase Spark • kiểm tra lại ngày 22/12/2026
+# Firebase Spark • kiểm tra lại ngày 23/12/2026
+
+## Sau f409ef7
+
+API bật và quota có giá trị không bảo đảm quyền dùng Gemini miễn phí. Chẩn đoán chỉ ra thông điệp có cả unavailable và billing. Tạm ngừng thử model, xem [điều kiện tiếp tục](MANUAL_SETUP.md) và [giới hạn](FREE_TIER_LIMITATIONS.md). Không tạo project, dùng API key Gemini trực tiếp, chuyển sang Vertex AI hoặc thêm thanh toán. Không deploy lại Rules.
 
 ## Đối chiếu 0.5
 
-Kiểm tra chỉ đọc xác nhận project và Android app khớp, một database Native (default) asia-southeast1, freeTier=true, billingEnabled=false. Email/Password và Firestore bật. Rules phát hành lúc 07:08:41 UTC ngày 22/12/2026 khớp từng byte. Không cần đổi Rules, index hay deploy lại. Firebase AI Logic, Generative Language, App Check và Cloud Functions đều DISABLED khi kiểm tra. FCM API có sẵn nhưng không gửi push. Xem [các bước Console](MANUAL_SETUP.md). Cờ geminiReady độc lập với firestoreReady, mặc định false. Sau lần chạy CloudPairTest của 0.5, kiểm tra lại billing vẫn false, freeTier true và Rules không đổi. Đã thu hồi hai tài khoản cùng dữ liệu riêng của lượt thử.
+Kiểm tra chỉ đọc xác nhận project và Android app khớp, một database Native (default) asia-southeast1, freeTier=true, billingEnabled=false. Email/Password và Firestore bật. Rules phát hành lúc 07:08:41 UTC ngày 22/12/2026 khớp từng byte. Không cần đổi Rules, index hay deploy lại. Ngày 23/12/2026, Firebase AI Logic, Generative Language và App Check đã ENABLED. Cloud Functions vẫn DISABLED. AI Logic hiển thị dưới service firebaseml.googleapis.com trong API quản lý App Check và có enforcement ENFORCED. Không thay đổi chính sách Auth hay Firestore. Đã dùng [API đăng ký debug token](https://firebase.google.com/docs/reference/appcheck/rest/v1/projects.apps.debugTokens/create) và xác nhận một đăng ký cho AVD QA. Chỉ có quyền sử dụng trên thiết bị được kiểm soát. FCM API có sẵn nhưng không gửi push. Xem [các bước Console](MANUAL_SETUP.md). Cờ geminiReady độc lập với firestoreReady, mặc định false. Sau lần chạy CloudPairTest của 0.5, kiểm tra lại billing vẫn false, freeTier true và Rules không đổi. Đã thu hồi hai tài khoản cùng dữ liệu riêng của lượt thử.
 
 ## Xác minh metadata và phát hành
 

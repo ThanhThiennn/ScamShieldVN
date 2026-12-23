@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import androidx.exifinterface.media.ExifInterface
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -18,6 +19,33 @@ import vn.scamshield.domain.BillAmounts
 @RunWith(AndroidJUnit4::class)
 class BillOcrTest {
     private val sample = android.net.Uri.parse("content://fixture/bill")
+
+    @Test fun rotatesJpegFromOneSnapshotWithoutInventingAnAmount() = runBlocking {
+        val cache = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val file = java.io.File.createTempFile("synthetic-rotation", ".jpg", cache)
+        try {
+            val bitmap = Bitmap.createBitmap(640, 320, Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(Color.WHITE)
+            file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+            bitmap.recycle()
+            ExifInterface(file).apply {
+                setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_ROTATE_90.toString())
+                saveAttributes()
+            }
+            var opens = 0
+            val result = vn.scamshield.data.ocr.MlKitBillTextRecognizer {
+                check(++opens == 1)
+                file.inputStream()
+            }.read(sample)
+            assertEquals(1, opens)
+            assertEquals(320, result.image.width)
+            assertEquals(640, result.image.height)
+            org.junit.Assert.assertTrue(result.bill.amounts.isEmpty())
+        } finally {
+            file.delete()
+        }
+        Unit
+    }
 
     @Test fun badImageAndUnexpectedSchemeFailClosed() = runBlocking {
         val reader = vn.scamshield.data.ocr.MlKitBillTextRecognizer { byteArrayOf(0, 1, 2).inputStream() }

@@ -1,8 +1,10 @@
 # ScamShield VN - NHÓM 7 NT118.R11
 
+**Bàn giao PR #5** · [Hướng dẫn tiếp tục](HANDOVER.md) · [Nghiệm thu](PROGRESS.md) · [APK và SHA-256](APK_MANIFEST.md) · [Điện thoại thật](PHYSICAL_DEVICE_TEST_GUIDE.md) · [Đối chiếu đề xuất](REPORT_INPUT_INDEX.md). Ưu tiên các tài liệu này trước các mốc lịch sử dưới đây.
+
 **Bản tích hợp 0.5 · Nhóm 7** — [Đối chiếu yêu cầu và mã nguồn](docs/FULL_PROJECT_AUDIT.md) · [Demo 5 và 10 phút](docs/DEMO_GUIDE.md) · [Kết quả chạy](docs/TEST_REPORT.md).
 
-Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thiện phụ trách OCR, lịch sử, cộng đồng, gia đình, Firebase và tích hợp. Nhánh `integration/final-scamshield-vn` kế thừa cả hai nhánh. Dùng [hướng dẫn thiết lập](docs/MANUAL_SETUP.md) cho phiên bản này.
+Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thiên phụ trách OCR, lịch sử, cộng đồng, gia đình, Firebase và tích hợp. Nhánh `integration/final-scamshield-vn` kế thừa cả hai nhánh. Dùng [hướng dẫn thiết lập](docs/MANUAL_SETUP.md) cho phiên bản này.
 
 Ứng dụng Android hỗ trợ kiểm tra tin nhắn, liên kết, mã QR và biên lai chuyển khoản. Bản Khách chạy trên thiết bị mà không cần đăng nhập Firebase.
 
@@ -12,11 +14,21 @@ Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thi�
 - Sau khi xác minh email, người dùng có thể tra cứu và báo cáo qua Firestore, liên kết gia đình và nhận cảnh báo chung trong ứng dụng. Xem hướng dẫn chạy Local Emulator Suite trước khi thử. Code FCM được chuẩn bị riêng, mặc định tắt và chưa kiểm thử gửi nhận thật.
 - Bản mặc định là Khách (vn.scamshield.guest). Dùng `-PfirebaseMode=demo` với Local Emulator Suite hoặc `-PfirebaseMode=cloud` cho vn.scamshield khi có JSON đúng dự án. Cloud dùng Auth và Firestore với Rules đã phát hành, có thể tắt riêng Firestore bằng -PfirestoreReady=false. Cờ FCM bị khóa trong bản Spark.
 
-## Tình trạng nghiệm thu 0.5
+## Giải thích kết quả
 
-Build Guest, Demo, Cloud Debug và Cloud Release chưa ký. Đã kiểm tra 63 ca JVM mỗi chế độ, Guest ngoại tuyến 18/18, Demo 24/24, cặp tài khoản Cloud 1/1, Rules 18/18. Chưa nghiệm thu thiết bị thật. Không dùng các APK cũ cho bản tích hợp. [Bảng checksum](docs/RELEASE_GUIDE.md) tham chiếu source e66b8be.
+Bốn bản dùng luật và giải thích ngoại tuyến. Gemini đã dừng ở mức thử nghiệm. Giữ mã và unit test, không gọi dịch vụ hoặc sử dụng APK QA cũ. Cảnh báo trong app và thông báo cục bộ không phụ thuộc AI.
 
-Sau khi phân tích tin nhắn hoặc URL, có thể chủ động tra cứu tối đa ba khóa băm. Tín hiệu mạnh nhất cộng 10 điểm từ một phiếu hoặc 20 từ ba phiếu, một lần mỗi kết quả. Điểm được cập nhật cùng mục lịch sử. Báo cáo chưa xác minh, không phải kết luận. Không có Google Safe Browsing, gỡ link rút gọn hay mô hình LiteRT phân loại. Chín tình huống luyện phản xạ và giải thích cục bộ chạy ngoại tuyến.
+## Nghiệm thu cuối PR #5
+
+Đã build bốn APK từ mã ứng dụng fcaba0a. 86/86 JVM từng cấu hình Guest, Demo và Cloud Debug cùng 86/86 Cloud Release. AVD API 36 có Guest offline 19/19, Demo 25/25 và 1/1 từ chối thông báo. CloudPairTest và CloudLogoutTest mỗi bộ 1/1. Emulator có Rules 18/18, backend mock 3/3. Lint 0 lỗi, còn 17 cảnh báo phiên bản mỗi Debug và 3 Release. [Báo cáo](docs/TEST_REPORT.md) ghi riêng sự cố ANR và hết thời gian chờ khi chạy AVD. Chưa kiểm thử vật lý hoặc ký Release.
+
+## Mốc trước đợt bàn giao · Tình trạng nghiệm thu 0.5 ngày 23/12/2026
+
+Cloud QA trên AVD đã qua luồng Auth, Firestore và cảnh báo người thân bằng hai tài khoản tổng hợp, gồm kiểm tra phiên sau khi mở lại. Chỉ thử ghi báo cáo cộng đồng trên Emulator. Gemini thật không có phản hồi dùng được trong 3 lần đo mới, có dấu hiệu hạn chế gói. Giữ giải thích cục bộ cho cả bốn APK bàn giao.
+
+Đã build Guest, Demo, Cloud Debug và Cloud Release chưa ký từ d296083. 82/82 JVM mỗi chế độ, Guest ngoại tuyến 19/19, Demo 25/25, từ chối thông báo 1/1, Rules 18/18 và backend mô phỏng gửi 3/3. Lint 0 lỗi, 17 cảnh báo Debug và 3 cảnh báo Release. [Kiểm tra điện thoại thật](docs/DEVICE_AND_INTEGRITY.md) còn chờ thiết bị. Xem [bảng checksum](docs/RELEASE_GUIDE.md).
+
+Sau khi phân tích tin nhắn hoặc URL, có thể chủ động tra cứu tối đa ba khóa băm. Tín hiệu mạnh nhất cộng 10 điểm từ một phiếu hoặc 20 từ ba phiếu, một lần mỗi kết quả. Điểm được cập nhật cùng mục lịch sử. Báo cáo chưa xác minh, không phải kết luận. Không có Google Safe Browsing, gỡ link rút gọn hay mô hình LiteRT phân loại. Thử nghiệm [mô hình SMS tiếng Việt](docs/SMS_EXPERIMENT.md) ở máy phát triển gộp spam và lừa đảo, chưa dùng để chấm điểm. Chín tình huống luyện phản xạ và giải thích cục bộ chạy ngoại tuyến.
 
 ## Bản bàn giao Spark
 
@@ -178,11 +190,9 @@ Nếu OCR đọc sai hoặc không gợi ý số tiền, hãy đối chiếu v�
 
 ### Bật Gemini trong Firebase
 
-Gemini tắt trên toàn bộ APK bàn giao. Chỉ sau khi hoàn thành [App Check](docs/MANUAL_SETUP.md), build thử riêng bằng `.\gradlew.bat -PfirebaseMode=cloud -PgeminiReady=true :app:assembleDebug`. Chế độ Khách và Demo không gửi yêu cầu đến Gemini. Demo dùng Auth và Firestore Emulator cục bộ.
+Gemini tắt trên toàn bộ APK bàn giao. Không bật lại khi chạy thử. Demo dùng Auth và Firestore Emulator cục bộ.
 
-1. Trong Firebase Console, mở **AI Services → AI Logic → Get started** và chọn **Gemini Developer API**. Làm theo các bước cho ứng dụng Android `vn.scamshield`. Mã nguồn gọi Gemini qua Firebase AI Logic và sử dụng `google-services.json` của dự án hiện tại. Không chèn API key Gemini vào mã Android.
-2. Để thử bằng APK debug, bấm **Giải thích bằng Gemini** một lần rồi tìm tag `DebugAppCheckProvider` trong Logcat. Trong Firebase Console, mở **App Check → Apps → vn.scamshield → Manage debug tokens** và thêm token hiển thị trên máy đó. Giữ token riêng trên thiết bị phát triển, không đưa vào ảnh báo cáo hoặc Git. Thử lại trong app sau khi đăng ký.
-3. Bản release sử dụng **Play Integrity**. Cấu hình nhà cung cấp và xác minh từ bản phân phối thử trên Google Play trước khi dùng Gemini trong bản phát hành.
+Trên thiết bị QA đã đăng ký, chạy bản có cờ Gemini, dùng mẫu tin nhắn và nhấn Giải thích bằng Gemini. Thiết bị khác cần đăng ký riêng. Release dùng Play Integrity và chưa qua nghiệm thu.
 
 Kết quả tin nhắn và URL luôn có mục **Giải thích trên thiết bị**. Bản Khách và Demo dùng mục này ngoại tuyến. Bản Cloud có cờ thử nghiệm chỉ gọi Gemini Developer API khi người dùng nhấn **Giải thích bằng Gemini**. Yêu cầu chỉ chứa loại kiểm tra, điểm, mức rủi ro và mã dấu hiệu từ danh sách cố định. App báo riêng mất mạng, chạm hạn mức và hết thời gian chờ, giữ giải thích trên thiết bị và điểm Rule Engine.
 

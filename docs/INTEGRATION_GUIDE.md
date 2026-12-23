@@ -1,12 +1,18 @@
 # Tích hợp với Sơn
 
-## Nhánh cuối integration/final-scamshield-vn
+## Cập nhật sau merge
+
+Tiếp tục trên [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5), checkpoint f409ef7. Giữ nguyên tác giả, không rebase hay force push. Nhóm thay đổi mới gồm Gemini có giới hạn và hủy, tín hiệu SMS/URL theo ngữ cảnh, benchmark SMS offline, quản lý vòng đời phiên và bố cục chữ lớn, chính sách mạng và Release, EXIF và test JPEG, kiểm tra trạng thái đăng xuất ở tiến trình mới. Không đưa ảnh chụp AVD, tệp CSV, APK, cấu hình máy hay dữ liệu xác thực vào PR.
+
+Sơn đã bổ sung 95d1f9f và merge PR #4 tại 8f11119. Hai commit có cùng cây mã nguồn. Kiểm thử App Check và Gemini tiếp nối trên nhánh integration/final-scamshield-vn. Không cần merge lại PR #2, #3 hoặc #4.
+
+## Lịch sử nhánh integration/final-scamshield-vn
 
 - Thiên đưa OCR và chế độ build vào 2f673bd, Firestore và người thân vào b505c74, push tham khảo 8b51a1e, hồi quy eaca165, Spark 4db83f4, Rules test c297153, Cloud 47294f8. Tài liệu c5825a9, 3420aa2 và 1524230.
 - Sơn phát triển quét và luyện tập ở 0b2c968, merge 2ec3740 với nhánh Thiên, nối luồng f4fd321, ADB loopback 72a2fb1, P0 43d9050, Gemini và fallback 85c0492. Đã có ac9cc8b của main. Không cherry-pick lại.
 - Sau 85c0492, 198a631 hoàn thiện luyện tập, 5a0578f giới hạn AI và kiểm tra JSON, 789b26b nối tín hiệu, QR và cộng đồng, e66b8be sửa chia sẻ và giải mã bill. Bốn commit gồm 30 tệp mã và cấu hình. Commit tài liệu không thay đổi APK.
 - Giữ [PR #2](https://github.com/ThanhThiennn/ScamShieldVN/pull/2) và [PR #3](https://github.com/ThanhThiennn/ScamShieldVN/pull/3) để đối chiếu. Chỉ xem xét merge nhánh cuối sau duyệt. Ưu tiên merge commit để giữ tác giả. Không merge riêng các PR cũ sau đó.
-- Kiểm tra `git fetch origin --prune`, `git log --oneline 85c0492..HEAD`, `git diff --name-status origin/main...HEAD`, và `git merge-tree --write-tree --name-only origin/main HEAD`. Nếu nhánh gốc tiến thêm, đối chiếu phần chênh trước khi hợp nhất, chạy lại kiểm thử liên quan. Chưa có lệnh merge vào main.
+- Kiểm tra `git fetch origin --prune`, `git log --oneline 85c0492..HEAD`, `git diff --name-status origin/main...HEAD`, và `git merge-tree --write-tree --name-only origin/main HEAD`. Nếu nhánh gốc tiến thêm, đối chiếu phần chênh trước khi hợp nhất, chạy lại kiểm thử liên quan. Các thay đổi mới sau 8f11119 cần PR riêng và xác nhận trước khi merge.
 
 ## Lưu trữ hướng dẫn PR #2 trước khi Sơn tích hợp
 

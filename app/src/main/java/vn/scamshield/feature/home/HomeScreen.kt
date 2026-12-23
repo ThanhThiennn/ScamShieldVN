@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import vn.scamshield.core.navigation.*
 import vn.scamshield.core.theme.*
@@ -26,6 +27,22 @@ private val fills = listOf(0xFFD4F5ED, 0xFFE0EBFF, 0xFFEBE5FF, 0xFFFFF0D3)
 
 @Composable
 fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> Unit, signedIn: Boolean = false, unread: Int = 0) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val stacked = maxWidth / LocalDensity.current.fontScale < 285.dp
+        HomeContent(recent, go, open, signedIn, unread, stacked)
+    }
+}
+
+@Composable
+private fun HomeContent(
+    recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> Unit,
+    signedIn: Boolean, unread: Int, stacked: Boolean
+) {
+    val accountButton: @Composable () -> Unit = {
+        OutlinedButton({ go(Screen.Account) }, border = BorderStroke(1.dp, Color.White.copy(.4f))) {
+            Text(if (signedIn) "Cá nhân" else "Khách", color = Color.White)
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(Modifier.fillMaxWidth().background(
             Brush.linearGradient(listOf(Navy, Teal)), RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)
@@ -34,10 +51,9 @@ fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> 
                 Icon(Icons.Default.VerifiedUser, null, tint = Color.White)
                 Text("ScamShield VN", Modifier.weight(1f).padding(start = 8.dp),
                     color = Color.White, style = MaterialTheme.typography.titleMedium)
-                OutlinedButton({ go(Screen.Account) }, border = BorderStroke(1.dp, Color.White.copy(.4f))) {
-                    Text(if (signedIn) "Cá nhân" else "Khách", color = Color.White)
-                }
+                if (!stacked) accountButton()
             }
+            if (stacked) accountButton()
             Spacer(Modifier.height(24.dp))
             Text("Bạn muốn kiểm tra gì?", color = Color.White, style = MaterialTheme.typography.headlineSmall)
             Text("Chọn nội dung để tìm dấu hiệu lừa đảo.", color = Color(0xFFCCF5F1),
@@ -46,7 +62,7 @@ fun HomeScreen(recent: ScanResult?, go: (Screen) -> Unit, open: (ScanResult) -> 
         }
         Column(Modifier.offset(y = (-24).dp).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            actions.chunked(2).forEach { pair ->
+            actions.chunked(if (stacked) 1 else 2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     pair.forEach { screen ->
                         val index = actions.indexOf(screen)

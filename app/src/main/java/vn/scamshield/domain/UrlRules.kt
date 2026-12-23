@@ -6,7 +6,9 @@ import java.util.Locale
 
 object UrlRules {
     private val brands = mapOf("shopee" to "shopee.vn", "lazada" to "lazada.vn", "vietcombank" to "vietcombank.com.vn")
-    private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd")
+    private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd", "t.co", "cutt.ly", "tiny.cc")
+    private val numericAddress = Regex("""(?:[0-9]+|0x[a-f0-9]+)(?:\.(?:[0-9]+|0x[a-f0-9]+)){0,3}""")
+    private val credentialPath = Regex("""(?:^|/)(?:login|sign-in|password|otp|nhap-ma|dang-nhap|xac-thuc)(?:$|[./;_-])""")
     private val explicitScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
     private val brandWords = Regex("(^|[-.])(login|verify|voucher|gift|pay|sale|secure|support)([-.]|$)")
     private val link = Regex("""(?i)https?://[^\s<>"“”]+|(?<![\p{L}\p{N}_.@:/+%-])(?:(?:[\p{L}\p{N}-]{1,63}+\.){1,126}[\p{L}]{2,63}|(?:[0-9]{1,3}\.){3}[0-9]{1,3})(?::[0-9]+)?(?:[/?#][^\s<>"“”]*)?(?![\p{L}\p{N}_@-])""")
@@ -31,6 +33,7 @@ object UrlRules {
         require(host.contains('.') || host.startsWith("["))
         require(normalized.port == -1 || normalized.port in 1..65535)
         require(explicit || normalized.userInfo == null)
+        require('%' !in server)
         return normalized
     }
 
@@ -54,6 +57,22 @@ object UrlRules {
 
     private fun String.under(domain: String) = this == domain || endsWith(".$domain")
 
+    // Limited resemblance check for known brands only. Never use this representation
+    // to open a URL, trust a domain, or derive a community key.
+    private fun brandShape(label: String): String = buildString {
+        for (c in IDN.toUnicode(label).lowercase(Locale.ROOT)) append(when (c) {
+            '0', '\u043e', '\u03bf' -> 'o'
+            '1', '\u04cf' -> 'l'
+            '\u0430', '\u03b1' -> 'a'
+            '\u0435' -> 'e'
+            '\u0440', '\u03c1' -> 'p'
+            '\u0455' -> 's'
+            '\u0456', '\u03b9' -> 'i'
+            '\u0441' -> 'c'
+            else -> c
+        })
+    }
+
     // One insertion, deletion, substitution or adjacent transposition.
     private fun close(a: String, b: String): Boolean {
         if (a == b || kotlin.math.abs(a.length - b.length) > 1) return false
@@ -75,17 +94,21 @@ object UrlRules {
         for (uri in links) {
             val host = uri.host.lowercase(Locale.ROOT).trimEnd('.')
             val labels = host.split('.')
+            val address = host.startsWith("[") || numericAddress.matches(host)
+            val path = uri.path.orEmpty().lowercase(Locale.ROOT)
+            if (address && credentialPath.containsMatchIn(path))
+                flag("IP_LOGIN", "Địa chỉ IP dẫn tới đường dẫn có dấu hiệu đăng nhập hoặc nhập mã", 25)
             if (host.under("vietbank-login.example"))
                 flag("BRAND_LINK", "Tên miền giả thương hiệu trong danh sách mẫu", 15)
+            val words = host.split('.', '-')
+            val shapes = labels.dropLast(1).flatMap { it.split('-') + it }.distinct()
+                .associateWith(::brandShape)
             for ((brand, official) in brands) {
                 if (host.under(official)) continue
-                val words = host.split('.', '-')
                 val misleading = host.startsWith("$official.") || host.contains(".$official.") ||
                     (brand in words && brandWords.containsMatchIn(host))
-                val typo = labels.dropLast(1).flatMap { it.split('-') + it }.distinct().any {
-                    val decoded = IDN.toUnicode(it).lowercase(Locale.ROOT)
-                    val folded = decoded.replace('0', 'o').replace('1', 'l')
-                    close(folded, brand) || (folded == brand && it != brand)
+                val typo = shapes.any { (label, folded) ->
+                    close(folded, brand) || (folded == brand && label != brand)
                 }
                 if (misleading || typo) flag("LOOKALIKE",
                     "Tên miền dễ nhầm với $official nhưng không thuộc tên miền này. Kiểm tra lại từng ký tự.", 45)
@@ -93,14 +116,16 @@ object UrlRules {
             val reasons = listOfNotNull(
                 if (uri.scheme.equals("http", true)) "HTTP không mã hóa" else null,
                 if (uri.userInfo != null) "có thông tin trước dấu @" else null,
-                if (host.startsWith("[") || host.matches(Regex("""[\d.]+"""))) "dùng địa chỉ IP" else null,
+                if (address) "dùng địa chỉ IP" else null,
                 if (labels.any { it.startsWith("xn--") }) "tên miền mã hóa Punycode" else null
             )
             structures.addAll(reasons)
             if (shorteners.any { host.under(it) }) flag("SHORT_LINK", "Link rút gọn ẩn địa chỉ đích", 15)
-            if (uri.path.orEmpty().lowercase(Locale.ROOT).endsWith(".apk"))
+            if (path.trimEnd('/').substringAfterLast('/').substringBefore(';').endsWith(".apk"))
                 flag("APK", "Đường dẫn tới tệp cài đặt Android", 35)
-            if (uri.userInfo?.lowercase(Locale.ROOT)?.let { name -> brands.values.any { name.under(it) } } == true)
+            if (uri.userInfo?.substringBefore(':')?.lowercase(Locale.ROOT)?.trimEnd('.')?.let { name ->
+                    brands.values.any { name.under(it) }
+                } == true)
                 flag("MISLEADING_USER", "Tên thương hiệu nằm trước @, không phải máy chủ đích", 45)
         }
         if (structures.isNotEmpty()) flag("URL_SIGNAL", structures.joinToString(", "), 15)

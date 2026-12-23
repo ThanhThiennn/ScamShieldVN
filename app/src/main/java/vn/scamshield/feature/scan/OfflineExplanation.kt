@@ -47,6 +47,10 @@ private val guidanceBySignal = mapOf(
         "Cấu trúc URL có dấu hiệu cần kiểm tra, chẳng hạn giao thức HTTP, địa chỉ IP hoặc tên miền mã hóa.",
         "Đối chiếu tên miền đích và tránh nhập dữ liệu nhạy cảm qua đường dẫn nhận được."
     ),
+    "IP_LOGIN" to OfflineGuidance(
+        "Liên kết đăng nhập dùng địa chỉ IP nên khó đối chiếu tên miền của tổ chức.",
+        "Không nhập thông tin. Tự mở ứng dụng chính thức để kiểm tra."
+    ),
     "SHORT_LINK" to OfflineGuidance(
         "Liên kết rút gọn che điểm đến nên khó xác minh trang sẽ mở.",
         "Hãy yêu cầu địa chỉ đầy đủ từ một nguồn bạn tin cậy."

@@ -73,7 +73,7 @@ internal fun ForegroundFamilyNotifications(vm: FamilyViewModel) {
     val manager = remember(context) { context.getSystemService(NotificationManager::class.java) }
     DisposableEffect(vm) {
         onDispose {
-            vm.localAlerts = false
+            // The profile store owns this session preference across rotations.
             manager.cancel(LocalNotification.ID)
         }
     }

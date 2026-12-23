@@ -1,0 +1,71 @@
+# Nhật ký nghiệm thu và bàn giao
+
+## 23/12/2026 18:48 ICT · khởi tạo
+
+- integration/final-scamshield-vn tại 51ca2bd. Cây làm việc sạch trước khi tạo AGENTS.md, HANDOVER.md, NEXT_SESSION_PROMPT.md, PROGRESS.md và REMAINING_TASKS.md. Trạng thái PR #5 và main chờ kiểm tra lại.
+- Kết quả lịch sử ở docs/TEST_REPORT.md. Lượt mới chưa chạy test, chưa xác minh APK. Đóng phạm vi Gemini, không gọi thật. Bước kế tiếp chạy git fetch origin, gh pr view 5, adb devices và kiểm tra Spark chỉ đọc.
+
+## 18:52 ICT · kiểm tra cấu hình
+
+- HEAD 51ca2bd, origin/main 8f11119, PR #5 đang nháp. Không có thay đổi mới của Sơn. GitHub cho phép merge commit, không tự xóa nhánh. Spark đúng (default), billingEnabled=false, Rules khớp. ADB chưa có thiết bị. Gradle tasks đã xác nhận.
+- Đang sửa app/build.gradle.kts để chỉ Demo có host/port giả lập, QrScreen.kt giảm dữ liệu lỗi ghi log, RuleEngine.kt và UrlRules.kt nhận diện OTP có dấu chấm và nhiều ký tự dễ nhầm cùng lúc. Thêm ReleaseSignalsTest.kt. Chưa commit, chưa tính pass. Tiếp theo chạy Gradle testDebugUnitTest, assembleDebug, assembleDebugAndroidTest, lintDebug từng chế độ rồi assembleRelease, lintRelease cho cloud.
+
+## 18:56 ICT · kiểm tra hồi quy
+
+- HEAD 51ca2bd. Guest và Demo build thành công, 86/86 JVM mỗi cấu hình, 0 lỗi và 17 cảnh báo Lint về phiên bản. Không chỉnh TSV. TP 22, FP 2, TN 22, FN 2. Cloud đang build.
+- Phát hiện lỗi cú pháp PowerShell có sẵn trong rules-tests/android.ps1, đã thay phần bị lặp, kiểm tra bộ phân tích PowerShell không lỗi. Thêm công cụ máy chủ tools/qa/cloud-pair.cjs có kiểm tra SHA, Spark và Rules. node --check đạt và chạy thiếu tham số bị chặn đúng. Chưa tính là E2E. Chưa có điện thoại, đã tạo PHYSICAL_DEVICE_TEST_GUIDE.md.
+- Tiếp theo firebase.cmd emulators:exec cho Auth và Firestore demo-scamshield-vn, kiểm thử instrumentation trên AVD và rà APK. Tránh chạy Gradle cùng AVD để giảm áp lực bộ nhớ.
+
+## 18:59 ICT · mã nguồn ứng dụng
+
+- aa93efa sửa RuleEngine.kt, UrlRules.kt và thêm ReleaseSignalsTest.kt. fcaba0a tách host Emulator, giảm chi tiết Logcat camera và thêm tools/qa/verify_apks.py. Chưa merge. Thay đổi đang chờ ở script thiết bị và tài liệu.
+- Đã build Guest, Demo, Cloud Debug, Cloud Release. Ba bộ testDebugUnitTest chạy lại 86/86, không bỏ qua ca nào. F1 91,7% không đổi. Lint 0 lỗi, mỗi Debug có 1 AndroidGradlePluginVersion, 12 GradleDependency và 4 NewerVersionAvailable, Release có 3 NewerVersionAvailable. Không tắt lint.
+- Bốn APK ở app/build/outputs/final-qa/ đã qua verify_apks.py. Chưa ký Release. Lần thu kết quả Emulator đầu hỏng biểu thức lọc, không dùng làm bằng chứng. Tiếp tục chạy lại bộ Rules và mock, sau đó Guest ngoại tuyến, Demo rồi CloudPairTest.
+
+## 19:04 ICT · kiểm thử Firebase cục bộ
+
+- HEAD fcaba0a. Rules 18/18 và backend mock 3/3, mỗi bộ có 0 skip trên Emulator. AVD đã cài -r Guest, không wipe. Lượt đầu Guest AndroidJUnitRunner không hoàn tất startup. ActivityManager ghi ANR ở app và nhiều tiến trình hệ thống trong lúc máy ảo quá tải. Không tính pass. Đang chạy lại khi giảm tải. Công cụ kiểm tra Cloud chấp nhận cấu trúc đường dẫn APK AVD có tiền tố ~~.
+- Đã soạn REPORT_INPUT_INDEX.md, điều chỉnh README, hướng dẫn thiết lập và demo để dừng AI. Không tạo báo cáo Word. Tiếp theo kiểm tra Demo bằng rules-tests/android.ps1, sau đó tools/qa/cloud-pair.cjs và đo Guest.
+
+## 19:10 ICT · điều tra ca chia sẻ ảnh
+
+- Ở fcaba0a trên API 36, sau sự cố startup, hai lượt Guest lần lượt 18/19 trong 61,911 s và 18/19 trong 61,367 s. Cùng lỗi chờ nhãn 100.000 ₫ ở SharedImageTest.kt dòng 85. Ảnh chụp từ fixture cho thấy vẫn trong trạng thái đọc. Ca coldImageAndWarmReplacementReachOcr chạy riêng đạt 1/1 trong 42,836 s (thời lượng toàn ca). Chưa đủ bằng chứng kết luận nguyên nhân.
+- Đang kiểm tra lại AVD với cùng kích thước dp nhưng số pixel thấp hơn. Giữ nguyên ngưỡng điểm, dữ liệu, assertion và timeout. Sau thử nghiệm trả wm size và density về mặc định. Chưa merge.
+
+## 19:13 ICT · Guest và thông báo
+
+- fcaba0a. Guest toàn bộ 19/19 trong 67,510 giây khi không có mạng trước và sau. AVD 720×1600 px, 280 dpi cùng khung dp với 1080×2400 px ở 420 dpi. Không thay test. Chưa khẳng định nguyên nhân trễ ở độ phân giải gốc.
+- rules-tests/android.ps1 đã cài hai APK Demo dưới Emulator, từ chối thông báo đạt 1/1 trong 3,072 s. Đang chạy đủ 25 ca. Đã bổ sung ghi chú security, release, thiết bị và kiểm toán ở docs/. Tiếp tục Cloud, phục hồi cấu hình và chạy lại diện kiểm thử cần thiết.
+
+## 19:15 ICT · fba1720
+
+- Commit fba1720 gồm rules-tests/android.ps1 và tools/qa/cloud-pair.cjs. Demo 25/25 (92,761 giây) và quyền thông báo bị từ chối riêng 1/1 (3,072 giây) trên AVD 36 sau sửa runner. Backend mô phỏng gửi, không dùng FCM thật.
+- Cloud APK thường (AI tắt) cài -r trên AVD. CloudPairTest 1/1, CloudLogoutTest 1/1 trong tiến trình mới. Qua các bước người chưa xác minh bị từ chối, lookup .invalid, offline và reconnect, đồng ý hai chiều, HIGH, chặn trùng, thông báo, đọc, hủy và từ chối sau hủy. Đã thu hồi đúng 2 tài khoản tạm và 2 tài liệu còn lại. Không tạo báo cáo thử công khai.
+- Đã khôi phục kích thước AVD, chạy lại Guest. Tiếp theo đo am start -W, kiểm tra UI và xem điều kiện hợp nhất bằng gh pr view 5. Chưa merge.
+
+## 19:17 ICT · xác minh lại trên độ phân giải gốc
+
+- HEAD fba1720. AVD 1080×2400 lần cuối trước điều chỉnh test vẫn 18/19 sau 59,511 s, cùng lỗi chờ số tiền. Đã giữ nguyên tất cả assertion và deadline tìm kiếm UI 20 giây trong SharedImageTest.kt. Chỉ khi quan sát thấy “Đang đọc ảnh…” tách tối đa 60 giây và không cuộn mất trạng thái tiến độ. Thêm log test chỉ gồm thời lượng. Cần chạy lại Guest và Demo. Không sửa APK ứng dụng hoặc nghiệp vụ.
+- Guest Debug cùng AVD ở 1080×2400. am start -W báo COLD 5110/5619/5406 ms, trung vị 5406 ms, HOT 740 ms, WARM 1016 ms. Focus đều ở MainActivity. Trang chủ sau WARM có PSS 133715 kB và RSS 234416 kB. Chậm hơn mốc cũ ở cold/hot trên môi trường có ANR hệ thống, không thể quy nguyên nhân từ vài lượt đo hay suy rộng sang Release. Không khẳng định tối ưu tốc độ.
+
+## 19:19 ICT · instrumentation và cấu hình JVM
+
+- AVD 36 Guest qua kiểm tra cây trợ năng bằng UI Automator ở 840×1680, chữ 180%, nền tối và 1600×2100, chữ 100%, nền sáng. Có sáu nhãn gồm tên app, Tin nhắn và bốn mục điều hướng. Đã trả 1080×2400, 420 dpi, chữ 100%, nền sáng. Chưa có bằng chứng TalkBack trên điện thoại.
+- :app:testReleaseUnitTest không tồn tại với mặc định AGP 9.4.1. Không tính là pass. Cần thử lại lệnh riêng với "-Pandroid.onlyEnableUnitTestForTheTestedBuildType=false" theo tài liệu Android, không đổi toolchain hoặc bỏ qua test. Đang biên dịch hai APK instrumentation với SharedImageTest mới. Chưa thay đổi mã đóng gói sau fcaba0a.
+
+## 19:24 ICT · xác nhận nguyên nhân trượt deadline
+
+- HEAD fba1720 và sửa test SharedImageTest.kt chưa commit. Cùng APK Guest đã qua 19/19 ở độ phân giải gốc trong 77,539 s, không mạng trước và sau. Lượt 1 từ lúc chờ nhãn đến khi thấy kết quả 21.413 ms, trong đó 21.406 ms quan sát thấy nhãn đang đọc. Lượt 2 là 13.389 ms và 12.632 ms tương ứng. Mốc 20 giây trước đây bao gồm cả chờ xử lý nên có thể hết trước khi tìm nhãn số tiền. Không đo riêng thời gian mô hình hoặc cam kết độ trễ trên máy thật. Chỉ sửa đồng bộ trong test, chưa cải thiện độ trễ sản phẩm.
+- Đang chạy lại Demo ở cấu hình gốc. Bước tiếp theo xác minh cấu hình Cloud Release JVM, ghi bằng chứng, quét diff và kiểm tra GitHub.
+
+## 19:26 ICT · a6eb735
+
+- Đã commit riêng SharedImageTest.kt. Guest 19/19, Demo chạy lại ở độ phân giải gốc 25/25 trong 83,291 s, quyền bị từ chối 1/1 trong 2,945 s. Đã khôi phục cài đặt, kết thúc AVD giữ dữ liệu. Không có điện thoại vật lý. Cloud trước đó dùng cùng APK ứng dụng. Thay đổi chỉ trong test chia sẻ, không chạm CloudPairTest hay CloudLogoutTest.
+- Đang chạy testReleaseUnitTest với cờ một lần. Còn kiểm tra GitHub, rà staged, push, kiểm tra CI, merge có điều kiện, xác minh main và tái đóng gói. Bốn tệp QA ở final-qa đã qua verify_apks.py. Tài liệu bàn giao đang sửa.
+
+## 19:27 ICT · trước chuyển PR
+
+- HEAD a6eb735, chưa thay đổi mã ứng dụng fcaba0a. Đã chạy được Cloud Release JVM với cờ AGP một lần, 86/86 không lỗi, không skip. Cập nhật toàn bộ tệp bàn giao ở gốc, README, docs/TEST_REPORT, SECURITY_REVIEW, PROGRESS, MANUAL_SETUP, FULL_PROJECT_AUDIT, IMPLEMENTATION_PLAN, DEMO_GUIDE, DEVICE_AND_INTEGRITY và RELEASE_GUIDE. Tất cả kết quả ở đây là trước merge. Chờ xác minh Git, quyền, CI và dựng lại mã main. Không tiếp tục Gemini.
+- Tiếp theo chạy git diff --cached --check, git fetch origin, gh pr view 5, xác nhận cây merge và kiểm tra bắt buộc. Không ghi đè main hoặc tự xóa nhánh.
+
+Các mốc trước merge nằm trong Git. Sau khi merge, xem khối kết quả cuối tại [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5) và hai tệp máy build `app/build/outputs/handoff/PROGRESS.md`, `app/build/outputs/handoff/APK_MANIFEST.md`. Mốc source của ứng dụng là fcaba0a. Các thay đổi sau đó chỉ thuộc kiểm thử và bàn giao. Khi tiếp quản, chạy git status -sb, git fetch origin, gh pr view 5 --json state,mergedAt,mergeCommit và git log -1 origin/main trước khi quyết định làm tiếp.

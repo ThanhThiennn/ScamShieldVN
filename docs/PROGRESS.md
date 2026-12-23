@@ -1,6 +1,28 @@
 # Tiến độ 0.5 · nhánh integration/final-scamshield-vn
 
-## Q · bàn giao review
+## Kiểm tra kỹ thuật sau f409ef7
+
+- Checkpoint mã ứng dụng d296083, thay đổi cuối 298a1ff chỉ thuộc cloudQa. Tám mốc gồm e829d37 điều phối Gemini, 864e3cf ngữ cảnh SMS và URL, b9e2c4d so sánh mô hình, 10fd2da phiên và giao diện, b25ab43 mạng và release, d296083 EXIF, 298a1ff đăng xuất và bản ghi tài liệu ở đầu nhánh. Xem [đối chiếu chức năng](FULL_PROJECT_AUDIT.md) và [kết quả chi tiết](TEST_REPORT.md).
+- Đã kiểm tra checksum bốn APK chuẩn và bản QA riêng. JVM 82/82 mỗi cấu hình. Lint 0 lỗi, 17 cảnh báo Debug và 3 Release. Guest 19/19, Demo 25/25 và 1/1 từ chối thông báo, Rules 18/18, backend giả lập 3/3. CloudPairTest 1/1 và CloudLogoutTest 1/1 trong tiến trình khác sau khi sửa dọn phiên QA. Đã đóng AVD, giữ dữ liệu và đăng ký. Trang chủ đã thử hai kích thước, có mốc thời gian mở ứng dụng Guest Debug.
+- Còn chặn Gemini thật, 0/3 lần đo dùng được. Dừng vì có chỉ dấu billing. Không đổi gói. [Kiểm tra điều kiện miễn phí](MANUAL_SETUP.md) trước mọi yêu cầu tiếp theo. Giữ AI tắt trên bốn APK bàn giao. Safe Browsing, LiteRT và FCM nền chưa tích hợp chạy thật. Cần điện thoại để thử camera, TalkBack và bản ký. Chưa merge main.
+- PR #5 còn mở dạng nháp. Không có mã mới của Sơn sau 95d1f9f. Đã đọc lại đề xuất Word, không chỉnh sửa tệp.
+- Spark và App Check còn hiệu lực, một đăng ký debug. Không bật billing hoặc sửa Rules. Hạn mức miễn phí khác nhau theo model, xem TEST_REPORT.md.
+- P0 đã thêm giới hạn số lượt, nút hủy, thời hạn tổng và khoảng chờ ngẫu nhiên cho lỗi dịch vụ tạm thời. Lượt build đầu 74/74 JVM. Lượt đo tối giản và JSON riêng trên 3.5 Flash-Lite đều lỗi dịch vụ. Không coi thời gian chạy instrumentation là độ trễ Gemini.
+- P1 giữ bộ mẫu đánh giá cũ, thêm quy tắc theo ngữ cảnh và thí nghiệm SMS độc lập ở tools/evaluation. P2 thu hồi ViewModel theo phiên, bảo toàn lựa chọn thông báo khi đổi cấu hình. P3 khóa cờ AI cho Release.
+
+## App Check và Gemini · 23/12/2026
+
+- Đã đồng bộ nhánh tích hợp với 95d1f9f của Sơn. Nội dung trùng main ở 8f11119, PR #4 đã hợp nhất.
+- Kiểm tra App Check Debug Provider và dependency, tạo AVD API 36 tách riêng, cài Cloud Debug QA. Đăng ký một mã bằng API chính thức sau khi xác minh app, dự án, Spark và enforcement.
+- Tin nhắn mẫu đã nhận đủ bốn phần qua Gemini thật trên 74c8be8. Khi chạy lại trên 95d1f9f có lần dịch vụ trả UNAVAILABLE. Đã tách lỗi SDK trong GeminiRequest.kt, thêm test hồi quy và CloudGeminiTest chỉ chạy khi chỉ định. Không thay đổi provider, model, Rules, quyền truy cập hoặc billing.
+
+### Hồi quy và bàn giao ae2c809
+
+Đã build bốn APK chuẩn và một APK QA riêng. 70/70 JVM ở mỗi chế độ, lint không có lỗi. Đã kiểm tra package, chữ ký và SHA-256. Guest 18/18 ngoại tuyến, Demo 24/24 và từ chối quyền thông báo 1/1. Rules 18/18 và backend giả lập gửi 3/3. Xem [kết quả Gemini](TEST_REPORT.md), [đăng ký AVD](MANUAL_SETUP.md) và [bảng APK](RELEASE_GUIDE.md). Tiếp theo cần kiểm tra thiết bị thật, TalkBack, camera, ký Release và nghiệm thu Play Integrity trước khi cân nhắc bật Gemini cho phát hành. FCM nền tiếp tục tắt.
+
+## Lịch sử ngày 22/12/2026
+
+### Q · bàn giao review
 
 Đã cập nhật README, FULL_PROJECT_AUDIT, tài liệu kiến trúc, kiểm thử, cấu hình, phát hành và demo 5/10 phút. Nhánh đích review là integration/final-scamshield-vn vào main, giữ nguyên PR #2 và #3. Xác định commit tài liệu và URL PR bằng git log -1 và gh pr view integration/final-scamshield-vn. Chưa có phê duyệt merge. Chưa thử máy thật, email thật, Gemini, FCM nền, Safe Browsing hoặc LiteRT. Không có khóa ký release trong Git.
 
@@ -110,3 +132,9 @@ Các đường dẫn sau tính từ app/src/main/java/vn/scamshield/.
 | Gắn vào luồng ứng dụng | ScamShieldApp.kt, core/navigation/Screen.kt, feature/home/HomeScreen.kt, feature/ScanViewModel.kt |
 
 Ở gốc dự án có firestore.rules, firebase.json, rules-tests/community.test.js, rules-tests/family.test.js, rules-tests/android.ps1. Cấu hình mạng cục bộ ở app/src/localFirebase/. Test Kotlin ở app/src/test/java/vn/scamshield/domain/. Test tích hợp ở app/src/androidTest/java/vn/scamshield/LocalFirebaseTest.kt và app/src/androidTest/java/vn/scamshield/data/local/.
+
+## Bàn giao cuối PR #5
+
+Các mốc trước merge nằm trong Git. Sau khi merge, xem khối kết quả cuối tại [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5) và hai tệp máy build `app/build/outputs/handoff/PROGRESS.md`, `app/build/outputs/handoff/APK_MANIFEST.md`. Mốc source của ứng dụng là fcaba0a. Các thay đổi sau đó chỉ thuộc kiểm thử và bàn giao. Khi tiếp quản, chạy git status -sb, git fetch origin, gh pr view 5 --json state,mergedAt,mergeCommit và git log -1 origin/main trước khi quyết định làm tiếp.
+
+Ưu tiên [nhật ký gốc](../PROGRESS.md), [tóm tắt kỹ thuật](../HANDOVER.md) và [hạng mục chưa hoàn tất](../REMAINING_TASKS.md). Mọi hướng dẫn cũ về thử nghiệm Gemini đã dừng.

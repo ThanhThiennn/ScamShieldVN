@@ -54,9 +54,10 @@ android {
             "guest" -> "vn.scamshield.guest"
             else -> "vn.scamshield"
         }
-        buildConfigField("String", "DEMO_HOST", "\"$demoHost\"")
-        buildConfigField("int", "DEMO_AUTH_PORT", demoAuthPort.toString())
-        buildConfigField("int", "DEMO_FIRESTORE_PORT", demoFirestorePort.toString())
+        // Keep emulator coordinates out of Guest and Cloud, including non-minified Release.
+        buildConfigField("String", "DEMO_HOST", if (localFirebase) "\"$demoHost\"" else "\"\"")
+        buildConfigField("int", "DEMO_AUTH_PORT", if (localFirebase) demoAuthPort.toString() else "0")
+        buildConfigField("int", "DEMO_FIRESTORE_PORT", if (localFirebase) demoFirestorePort.toString() else "0")
         buildConfigField("boolean", "GEMINI_ENABLED", geminiReady.toString())
         buildConfigField("boolean", "FIRESTORE_ENABLED", onlineFeatures.toString())
         buildConfigField("boolean", "PUSH_ENABLED", push.toString())
@@ -86,7 +87,11 @@ android {
         debug {
             buildConfigField("boolean", "LOCAL_FIREBASE", localFirebase.toString())
         }
-        release { buildConfigField("boolean", "LOCAL_FIREBASE", "false") }
+        release {
+            buildConfigField("boolean", "LOCAL_FIREBASE", "false")
+            // A developer's debug opt-in must never enable a sideloaded release.
+            buildConfigField("boolean", "GEMINI_ENABLED", "false")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

@@ -3,6 +3,8 @@ package vn.scamshield.feature.auth
 import androidx.compose.runtime.*
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -58,7 +60,14 @@ private class FirebaseAccounts(private val auth: FirebaseAuth) : AuthRepository 
     }
 }
 
+/** Keep only the current profile across configuration changes. */
+internal class ProfileModels : ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+    fun clear() = viewModelStore.clear()
+}
+
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
+    internal val profile = ProfileModels()
     private val repo = runCatching { FirebaseAccounts(FirebaseAuth.getInstance(FirebaseApp.getInstance())) }.getOrNull()
     val configured = repo != null
     var account by mutableStateOf(repo?.session?.value)
@@ -74,6 +83,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repo?.session?.collect { updated ->
                 if (account?.uid != updated?.uid) {
+                    profile.clear()
                     notice = ""
                     LocalNotification.cancel(getApplication())
                 }
@@ -81,7 +91,10 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
-    override fun onCleared() { repo?.close() }
+    override fun onCleared() {
+        repo?.close()
+        profile.clear()
+    }
 
     private var cooldownJob: Job? = null
     private fun runAction(block: suspend FirebaseAccounts.() -> Unit) {
