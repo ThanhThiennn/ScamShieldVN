@@ -1,0 +1,26 @@
+# Thí nghiệm phân loại SMS tiếng Việt trên máy phát triển
+
+## Mục tiêu và phạm vi
+
+So sánh hai cách phân biệt nhãn 0 và 1 của bộ dữ liệu bên ngoài. Nhãn 1 gộp **tin rác và lừa đảo**. Tin quảng cáo có thể thuộc nhãn 1 dù không có yêu cầu OTP, thanh toán trước hoặc đường dẫn bất thường. Không dùng kết quả này làm bằng chứng ứng dụng nhận biết được từng ấy phần trăm vụ lừa đảo.
+
+Nguồn [Trần Nguyễn Thái Tuấn và cộng sự, Vietnamese SMS Dataset with Quality Assurance](https://github.com/trannguyenthaituan251209/vietnamese_sms_dataset), [bản lưu cụ thể](https://huggingface.co/datasets/trannguyenthaituan/vietnamese_sms_dataset/tree/a90e2bd7e8df2376939658075ba8094dcee488ad), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tác giả mô tả sự đồng ý và quy trình ẩn danh. Chỉ dùng hai CSV đã ẩn danh có checksum cố định. Chuẩn hóa NFKC, khoảng trắng, che thêm chuỗi dạng email và dãy số dài. Không ghi mẫu vào Git, tệp tạm, APK, Firestore, Gemini hay log.
+
+## Tái lập
+
+Từ gốc kho mã, đặt GRADLE_USER_HOME đúng cache của bản build. Cần JDK hỗ trợ Java source-file mode và Python 3.10 trở lên. Không cần cài gói Python. Chỉ tải hai CSV công khai, không mở địa chỉ nào có trong SMS.
+
+```powershell
+.\gradlew.bat -PfirebaseMode=guest :app:compileDebugKotlin
+python tools/evaluation/evaluate_sms.py
+```
+
+- Tệp train gốc có 2.394 dòng. Giữ nguyên 597 dòng test do tác giả tách. Nhóm mẫu theo Jaccard của tập chuỗi năm ký tự trên khuôn văn bản đã ẩn URL, số và ký hiệu. Hợp nhất nhóm giao nhau từ 0,80. Bỏ 178 dòng train có nhóm trùng với test, dùng 1.812 dòng học và 404 dòng validation không giao nhóm. Không dùng nhãn test để chọn đặc trưng hay ngưỡng. Bộ lọc có thể bỏ sót mẫu diễn đạt lại.
+- Hồi quy logistic với 8.192 đặc trưng băm ba ký tự, chuẩn hóa L2, SGD 18 epoch và seed cố định. Chọn ngưỡng 0,55 bằng F1 trên validation. Làm tròn tham số đến float32 trước đánh giá. Rule Engine dùng ngưỡng 35, lớp Java chuyển tiếp vào Kotlin đã biên dịch qua stdin, không sao chép công thức chấm điểm.
+
+| Phương pháp | TP | FP | TN | FN | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Rule Engine | 2 | 26 | 413 | 156 | 69,51% | 7,14% | 1,27% | 2,15% |
+| Logistic | 100 | 20 | 419 | 58 | 86,93% | 83,33% | 63,29% | 71,94% |
+
+Dung lượng lý thuyết phần trọng số là 32.772 byte. Thời gian trung bình lần đầu trên Python desktop gồm cả trích đặc trưng là 0,267 ms/SMS. Chạy lại cùng dữ liệu và thuật toán sau khi thêm đo RAM được cùng ma trận nhầm lẫn, 0,307 ms/SMS. tracemalloc đo đỉnh 70.244 byte cấp phát tạm trong vòng suy luận Python sau khi đã nạp tập và tham số. Không bao gồm trình thông dịch, mô hình đã nạp hay bộ nhớ native. Chưa có số đo LiteRT hay Android. Tập test có thể lặp mẫu nội bộ và chứa dấu vết từ quy trình ẩn danh. Cần đánh giá thêm trên tập có nhãn lừa đảo tách khỏi quảng cáo, kiểm tra độ lệch do token ẩn danh rồi kiểm chứng tương đương tiền xử lý, RAM, tốc độ và kích thước trên thiết bị. Chưa xuất tệp .tflite và chưa cộng điểm mô hình vào cảnh báo người thân.
