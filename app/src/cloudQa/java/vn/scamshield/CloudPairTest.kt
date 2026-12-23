@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Bundle
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.firebase.FirebaseApp
@@ -154,9 +155,29 @@ class CloudPairTest {
                 throw AssertionError("Cloud QA failed ($category) at " +
                     error.stackTrace.firstOrNull { it.fileName == "CloudPairTest.kt" }?.lineNumber)
             } finally {
-                db.enableNetwork().await()
-                auth.signOut()
+                try {
+                    db.enableNetwork().await()
+                } finally {
+                    auth.signOut()
+                    // Instrumentation may kill the process immediately after the last assertion.
+                    // Let Android finish pending preferences writes through a real Activity stop.
+                    ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                        scenario.onActivity { check(auth.currentUser == null) }
+                    }
+                    runner.waitForIdleSync()
+                }
             }
         }
+    }
+}
+
+// Run separately, in a fresh process after isolatedPair. Never sign out an unknown user.
+@RunWith(AndroidJUnit4::class)
+class CloudLogoutTest {
+    @Test fun signedOutAfterRestart() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("verifyPairLogout") == "true")
+        check(BuildConfig.DEBUG && !BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield")
+        check(FirebaseApp.getInstance().options.projectId == "scamshieldvn-mmb")
+        check(FirebaseAuth.getInstance().currentUser == null)
     }
 }
