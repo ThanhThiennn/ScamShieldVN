@@ -78,7 +78,7 @@ class RuleEngine : Analyzer {
     }
 
     private companion object {
-        val spacedOtp = Regex("""(?i)\bo[ _-]{1,3}t[ _-]{1,3}p\b""")
+        val spacedOtp = Regex("""(?i)\bo[ ._-]{1,3}t[ ._-]{1,3}p\b""")
         val localApp = Regex("""\b(?:ung dung|app) (?:ban (?:vua|dang) (?:dung|mo)|chinh thuc|cua ban)\b[^,]{0,20}$""")
         val forwarding = Regex("""\b(?:cho toi|cho minh|gui|doc lai|chup|link|trang web|lien ket|chia se)\b""")
         val investment = Regex("""\b(?:gop von|dau tu|gui von)\b""")
