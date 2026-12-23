@@ -2,7 +2,11 @@ package vn.scamshield.feature.scan
 
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
+import com.google.firebase.ai.type.ContentBlockedException
+import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.ResponseStoppedException
+import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.RequestTimeoutException
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -17,7 +21,9 @@ internal enum class GeminiFailure(val notice: String) {
     QUOTA("Gemini đã chạm giới hạn lượt gọi hoặc hạn mức. Hãy thử lại sau."),
     TIMEOUT("Gemini phản hồi quá thời gian chờ. Hãy thử lại sau."),
     EMPTY_RESPONSE("Gemini chưa trả về lời giải thích."),
-    UNAVAILABLE("Chưa gọi được Gemini. Hãy kiểm tra cấu hình Firebase AI Logic và App Check.")
+    SERVER("Dịch vụ Gemini chưa thể trả lời. Bạn có thể thử lại sau hoặc đọc giải thích trên thiết bị."),
+    BLOCKED("Gemini đã chặn yêu cầu hoặc phản hồi. Đang dùng giải thích trên thiết bị."),
+    UNAVAILABLE("Chưa gọi được Gemini. Bạn vẫn có thể đọc giải thích trên thiết bị.")
 }
 
 internal sealed interface GeminiOutcome {
@@ -57,6 +63,9 @@ private fun classifyFailure(error: Exception, internetAvailable: () -> Boolean):
         !runCatching(internetAvailable).getOrDefault(false) -> GeminiFailure.OFFLINE
         causes.any { it is RequestTimeoutException || it is SocketTimeoutException } -> GeminiFailure.TIMEOUT
         causes.any { it is FirebaseNetworkException || it is IOException } -> GeminiFailure.OFFLINE
+        causes.any { it is ContentBlockedException || it is PromptBlockedException } -> GeminiFailure.BLOCKED
+        causes.any { it is ResponseStoppedException } -> GeminiFailure.INVALID
+        causes.any { it is ServerException } -> GeminiFailure.SERVER
         else -> GeminiFailure.UNAVAILABLE
     }
 }

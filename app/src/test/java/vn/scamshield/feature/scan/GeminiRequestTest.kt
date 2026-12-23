@@ -1,6 +1,8 @@
 package vn.scamshield.feature.scan
 
+import com.google.firebase.ai.type.ContentBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.UnknownException
 import java.net.UnknownHostException
@@ -27,6 +29,24 @@ class GeminiRequestTest {
         }
         assertEquals(GeminiOutcome.Failed(GeminiFailure.QUOTA), outcome)
         assertEquals(1, calls)
+    }
+
+    @Test fun serverFailureKeepsLocalAdviceWithoutRetryOrConfigurationBlame() = runBlocking {
+        var calls = 0
+        val outcome = requestGemini(scan, { true }) {
+            calls++
+            throw sdkError(UnknownException::class.java, sdkError(ServerException::class.java))
+        }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.SERVER), outcome)
+        assertEquals(1, calls)
+        assertFalse(GeminiFailure.SERVER.notice.contains("App Check"))
+        assertTrue(offlineExplanation(scan).isNotBlank())
+    }
+
+    @Test fun blockedResponseDoesNotExposeProviderMessage() = runBlocking {
+        val outcome = requestGemini(scan, { true }) { throw sdkError(ContentBlockedException::class.java) }
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.BLOCKED), outcome)
+        assertFalse(GeminiFailure.BLOCKED.notice.contains("Synthetic SDK error"))
     }
 
     @Test fun mapsWrappedNetworkErrorAndConnectivityLoss() = runBlocking {
