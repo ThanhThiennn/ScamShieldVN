@@ -1,5 +1,17 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 24/12/2026 · 01:46 ICT · Luật và đường cơ sở
+
+- AVD API 36 chỉ đọc, 1080×2400, 420 dpi, 100%, không có mạng trước và sau. Guest gốc khớp SHA. am start -W cho COLD 3711, 3241, 2627, 2923, 2976 ms, trung vị 2976. HOT 109, WARM 759 ms. PSS 137329 kB. SharedImageTest thay ảnh 1/1, thời gian nhìn thấy đang đọc 5578/3728 ms, không ghi nhận am_crash hoặc am_anr của app trong bộ đệm sự kiện.
+- Sửa nhận dạng yêu cầu mã xác nhận, đường dẫn đăng nhập đi cùng thương hiệu ngoài miền chính thức và STK có nhãn. Thêm 6 test. Không đổi TSV hoặc ngưỡng. Guest bỏ khởi tạo dịch vụ trực tuyến thủ công, bỏ đăng nhập không sử dụng được, phân biệt trạng thái lịch sử. Gradle trong sandbox không kết nối được daemon. Chạy lại có phê duyệt, Guest JVM 92/92. Bộ 48 mẫu TP/FP/TN/FN 22/2/22/2, chưa có tập độc lập đúng nhãn.
+- 9 sơ đồ PNG và SVG đã tạo trong FINAL_SUBMISSION/So_do. Báo cáo đang soạn. Chưa nghiệm thu giao diện mới hoặc APK cuối.
+
+## 24/12/2026 · Sprint hoàn thiện · 01:40 ICT
+
+- Main và GitHub cùng 9a7909919585522b2ac0349c16f22c0104c928f6. PR #5 đã merge, lịch sử hai tác giả còn đủ. Nhánh mới completion/final-20261224. Cây sạch khi bắt đầu.
+- Sao lưu 31 tệp handoff vào D:\ScamShieldVN\BACKUP_9a79099_20261224, 4/4 SHA-256 khớp cả hai bộ. Không chạy clean. Loại FINAL_SUBMISSION/ khỏi Git để bảo vệ tài liệu nộp và APK.
+- ADB ban đầu không có máy thật. Khởi động AVD API 36 ở chế độ chỉ đọc, chưa tính kết quả. Bắt đầu đối chiếu nguồn, sơ đồ, đề xuất Word và báo cáo. Chưa chạy build mới, không gọi Gemini hoặc triển khai Firebase.
+
 ## 23/12/2026 18:48 ICT · khởi tạo
 
 - integration/final-scamshield-vn tại 51ca2bd. Cây làm việc sạch trước khi tạo AGENTS.md, HANDOVER.md, NEXT_SESSION_PROMPT.md, PROGRESS.md và REMAINING_TASKS.md. Trạng thái PR #5 và main chờ kiểm tra lại.

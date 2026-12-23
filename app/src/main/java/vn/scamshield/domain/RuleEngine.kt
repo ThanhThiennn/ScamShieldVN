@@ -52,6 +52,7 @@ class RuleEngine : Analyzer {
     private fun messageSignals(text: String, hasLink: Boolean): List<Signal> {
         val folded = Normalizer.normalize(UrlRules.withoutLinks(text).replace(spacedOtp, "otp"), Normalizer.Form.NFD)
             .lowercase(Locale.ROOT).replace('đ', 'd').replace(marks, "")
+            .replace(credentialSeparator, "$1 ")
         val clauses = folded.split(clauseBoundary).map { it.replace(spaces, " ").trim() }
         fun matched(pattern: Regex): Boolean = clauses.any { clause ->
             pattern.findAll(clause).any { match ->
@@ -93,7 +94,11 @@ class RuleEngine : Analyzer {
         val spaces = Regex("""[\p{Zs}\t]+""")
         val clauseBoundary = Regex("""[.!?;:\r\n]+|\b(?:nhung|tuy nhien)\b""")
         val negation = Regex("""\b(?:khong|dung|cho|cam)(?:\s+(?:bao gio|nen|duoc phep|duoc|nen bao gio|can|hay|tuyet doi))*\s*$""")
-        val credential = Regex("""\b(?:gui|chuyen tiep|cho (?:minh|toi) xin|cung cap|chia se|doc|nhap|tiet lo)\b[^,]{0,28}?\b(?:otp|mat khau|ma xac minh|ma xac thuc|ma pin|ma bao mat|ma dang nhap)\b""")
+        const val credentialName = """(?:otp|mat khau|ma xac minh|ma xac thuc|ma xac nhan|ma pin|ma bao mat|ma dang nhap)"""
+        const val requestVerb = """(?:gui|chuyen tiep|cho (?:minh|toi) xin|cung cap|chia se|doc|nhap|tiet lo)"""
+        // Keep a colon inside a direct request ("gửi cho tôi: mã OTP"), not across unrelated clauses.
+        val credentialSeparator = Regex("""\b($requestVerb(?: cho (?:toi|minh))?)[ \t]*:[ \t]*(?=(?:ma )?$credentialName\b)""")
+        val credential = Regex("""\b$requestVerb\b[^,]{0,28}?\b$credentialName\b""")
         val pressure = Regex("""\b(?:khoa tai khoan|bi khoi to|se bi bat|khan cap|ngay lap tuc|(?:gui|chuyen tien|xac minh|xu ly|nop|thanh toan)\b[^,]{0,40}\b(?:ngay(?! (?:mai|kia|mot|\d))|gap)|trong vong \d+ (?:phut|gio))\b""")
         val reward = Regex("""\b(?:trung thuong|viec nhe luong cao|cam ket loi nhuan|loi nhuan dam bao)\b""")
         val payment = Regex("""\b(?:nop phi|dong phi|tra phi|chuyen tien|dat coc)\b[^,]{0,50}\b(?:de nhan|de rut|mo khoa|giai ngan|hoan tien|kich hoat)\b""")
