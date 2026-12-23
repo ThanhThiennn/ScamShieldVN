@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <application android:name=".ShieldApplication"
+        android:networkSecurityConfig="@xml/network_security"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@drawable/ic_shield" android:label="${appLabel}" android:theme="@style/AppTheme" android:allowBackup="false">

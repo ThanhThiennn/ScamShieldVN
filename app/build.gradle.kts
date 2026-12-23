@@ -86,7 +86,11 @@ android {
         debug {
             buildConfigField("boolean", "LOCAL_FIREBASE", localFirebase.toString())
         }
-        release { buildConfigField("boolean", "LOCAL_FIREBASE", "false") }
+        release {
+            buildConfigField("boolean", "LOCAL_FIREBASE", "false")
+            // A developer's debug opt-in must never enable a sideloaded release.
+            buildConfigField("boolean", "GEMINI_ENABLED", "false")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
