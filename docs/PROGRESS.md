@@ -1,5 +1,15 @@
 # Tiến độ 0.5 · nhánh integration/final-scamshield-vn
 
+## Kiểm tra kỹ thuật sau f409ef7
+
+- Checkpoint mã ứng dụng d296083, thay đổi cuối 298a1ff chỉ thuộc cloudQa. Tám mốc gồm e829d37 điều phối Gemini, 864e3cf ngữ cảnh SMS và URL, b9e2c4d so sánh mô hình, 10fd2da phiên và giao diện, b25ab43 mạng và release, d296083 EXIF, 298a1ff đăng xuất và bản ghi tài liệu ở đầu nhánh. Xem [đối chiếu chức năng](FULL_PROJECT_AUDIT.md) và [kết quả chi tiết](TEST_REPORT.md).
+- Đã kiểm tra checksum bốn APK chuẩn và bản QA riêng. JVM 82/82 mỗi cấu hình. Lint 0 lỗi, 17 cảnh báo Debug và 3 Release. Guest 19/19, Demo 25/25 và 1/1 từ chối thông báo, Rules 18/18, backend giả lập 3/3. CloudPairTest 1/1 và CloudLogoutTest 1/1 trong tiến trình khác sau khi sửa dọn phiên QA. Đã đóng AVD, giữ dữ liệu và đăng ký. Trang chủ đã thử hai kích thước, có mốc thời gian mở ứng dụng Guest Debug.
+- Còn chặn Gemini thật, 0/3 lần đo dùng được. Dừng vì có chỉ dấu billing. Không đổi gói. [Kiểm tra điều kiện miễn phí](MANUAL_SETUP.md) trước mọi yêu cầu tiếp theo. Giữ AI tắt trên bốn APK bàn giao. Safe Browsing, LiteRT và FCM nền chưa tích hợp chạy thật. Cần điện thoại để thử camera, TalkBack và bản ký. Chưa merge main.
+- PR #5 còn mở dạng nháp. Không có mã mới của Sơn sau 95d1f9f. Đã đọc lại đề xuất Word, không chỉnh sửa tệp.
+- Spark và App Check còn hiệu lực, một đăng ký debug. Không bật billing hoặc sửa Rules. Hạn mức miễn phí khác nhau theo model, xem TEST_REPORT.md.
+- P0 đã thêm giới hạn số lượt, nút hủy, thời hạn tổng và khoảng chờ ngẫu nhiên cho lỗi dịch vụ tạm thời. Lượt build đầu 74/74 JVM. Lượt đo tối giản và JSON riêng trên 3.5 Flash-Lite đều lỗi dịch vụ. Không coi thời gian chạy instrumentation là độ trễ Gemini.
+- P1 giữ bộ mẫu đánh giá cũ, thêm quy tắc theo ngữ cảnh và thí nghiệm SMS độc lập ở tools/evaluation. P2 thu hồi ViewModel theo phiên, bảo toàn lựa chọn thông báo khi đổi cấu hình. P3 khóa cờ AI cho Release.
+
 ## App Check và Gemini · 23/12/2026
 
 - Đã đồng bộ nhánh tích hợp với 95d1f9f của Sơn. Nội dung trùng main ở 8f11119, PR #4 đã hợp nhất.

@@ -1,4 +1,18 @@
-# Rà soát bảo mật ngày 22/12/2026
+# Rà soát bảo mật
+
+## Sau f409ef7
+
+Kiểm tra cả sau khi khởi động lại. Trên AVD, Auth báo phiên trống trong instrumentation nhưng có lần app mở lại vẫn hiển thị tài khoản QA đã thu hồi. Không có bằng chứng đọc được dữ liệu máy chủ sau thu hồi. Đăng xuất từ giao diện rồi mở lại cho kết quả đúng. Đã sửa dọn phiên test và xác minh ở tiến trình mới qua CloudLogoutTest. Vẫn cần kiểm tra ứng dụng bị đóng đột ngột khi đang đổi phiên trên điện thoại thật.
+
+Đã đối chiếu năm APK sau cập nhật EXIF. Tất cả chứa ExifInterface 1.4.2 theo META-INF. Cloud Release chỉ có PlayIntegrityAppCheckProviderFactory trong hai provider đã kiểm tra. Các bản debug có DebugAppCheckProviderFactory trong dependency, chỉ khởi tạo khi GEMINI_ENABLED. Không có lớp CloudGeminiProbeTest trong APK ứng dụng. Quét tên tệp nhạy cảm và chuỗi DEX phát hiện một tiêu đề PEM kết thúc ngay bằng byte 0, không có nội dung khóa. Tìm thấy cùng hằng định dạng trong io/grpc/util/CertificateUtils của thư viện gRPC. Không đưa mã Debug Provider tạo lúc chạy vào mã nguồn hay APK. Cấu hình Google Services của ứng dụng Firebase có mặt trong Cloud như dự kiến, không phải khóa Gemini Developer API riêng.
+
+- Từ API 26 dùng network_security.xml cấm HTTP rõ cho Guest và Cloud. Manifest riêng của Demo thay bằng local_firebase_network.xml, chỉ chấp nhận HTTP đến 10.0.2.2 và 127.0.0.1. Trình duyệt ngoài ứng dụng có chính sách riêng. Không mở URL thử.
+- Khi UID thay đổi, hủy ViewModel cũ và các scope qua ViewModelStore. Vẫn cần kiểm tra UID tại giao dịch và Rules vì hủy coroutine không đảm bảo hủy tác vụ Firebase đã gửi. Không dựa vào giao diện để kiểm soát quyền. Cấu hình Auth và Firestore App Check vẫn UNENFORCED như trước, AI Logic ENFORCED. Không thay đổi chính sách trên cloud.
+- Không tự thử lại lỗi có dấu hiệu billing, hạn mức hoặc phân quyền. CloudGeminiProbeTest chỉ thuộc androidTest tùy chọn, nhận mẫu cố định và ghi thống kê với mã cho phép. Không có dữ liệu SDK nguyên bản trong báo cáo. Mã Debug App Check do SDK tạo vẫn có thể đọc qua Logcat trên máy thử, cần bảo vệ quyền ADB.
+- Backup tắt ở manifest. data_extraction_rules.xml loại database, file, root và shared preferences khỏi sao lưu và chuyển máy. Room vẫn lưu hai số tiền khi cần đối chiếu, chưa mã hóa riêng. Lịch sử theo owner trong sandbox, người dùng chung chế độ Khách vẫn xem chung lịch sử Khách. Không coi quét secret theo mẫu là kiểm chứng toàn diện.
+- Ảnh giới hạn 12 MiB, lấy mẫu khoảng 2,5 triệu pixel, đọc qua stream đóng bằng use, scale preview 1.200 px. QR có KEEP_ONLY_LATEST, đóng frame khi tác vụ xong và giải phóng khi rời màn hình. Chưa đo rò rỉ dài hạn. Room observeHistory vẫn đọc mọi hàng của owner khi có người xem, cần kiểm tra tập lớn trước khi bổ sung phân trang cùng bộ lọc.
+
+## Các mốc trước
 
 ## App Check trên AVD QA ngày 23/12/2026
 

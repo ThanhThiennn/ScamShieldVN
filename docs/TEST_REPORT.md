@@ -1,5 +1,56 @@
 # Nghiệm thu ScamShield VN 0.5
 
+## Kiểm tra kỹ thuật sau f409ef7
+
+### QA cục bộ và lint
+
+Chạy Gradle trên Windows với cache riêng, một worker. Sau thay đổi EXIF, Guest, Demo và Cloud đều qua assembleDebug, assembleDebugAndroidTest, 82/82 testDebugUnitTest, lintDebug 0 lỗi và 17 cảnh báo. QA Cloud có cờ Gemini cũng build và qua 82/82 JVM. assembleRelease và lintRelease của Cloud thường thành công, 0 lỗi và 3 cảnh báo. Không cộng dồn số lần chạy lại. Ba cảnh báo Release là phiên bản Compose plugin, coroutines-play-services và serialization-json. Đã kiểm tra package, chữ ký, provider, tài nguyên Firebase, chính sách mạng và SHA-256, xem RELEASE_GUIDE.md.
+
+- 18/18 Rules qua Auth và Firestore Emulator, gồm tranh chấp ghi, cooldown, mạo danh, báo cáo chéo tài khoản, giới hạn truy vấn, quyền đối với lời mời và cảnh báo sau hủy. Backend 3/3 dùng giao dịch Emulator và mô phỏng gửi. Không deploy Functions hoặc gửi FCM.
+- JVM thêm 12 ca trong GeminiRequestTest, SignalContextTest và SessionLifecycleTest. Đo luật trên [48 mẫu cũ](RULE_ENGINE_EVALUATION.md) và [597 SMS được cấp phép](SMS_EXPERIMENT.md). Hai bộ khác nhãn và phạm vi, không cộng gộp.
+- Lint ban đầu của đợt này có 18 cảnh báo Debug và 4 Release. ExifInterface 1.3.2 xử lý dữ liệu từ nguồn bên ngoài. [AndroidX](https://developer.android.com/jetpack/androidx/releases/exifinterface) ghi nhận sửa vòng lặp skipBytes từ 1.3.3 và tiếp tục đọc sau offset IFD lỗi từ 1.3.7. Đã nâng riêng lên 1.4.2 và thêm kiểm thử JPEG EXIF xoay 90 độ. Không khẳng định đã tái hiện lỗi treo trên 1.3.2.
+- Cảnh báo còn lại liên quan AGP, Google Services, CameraX, Room, Compose, Activity, Navigation, Lifecycle, Firebase BoM, coroutine và JSON. Không thay phiên bản chỉ theo gợi ý Lint. Ưu tiên kiểm thử tương thích SDK, KSP, camera và Auth trong đợt nâng cấp riêng. Không tắt lint hoặc thêm baseline.
+
+### Android sau cập nhật EXIF · mã ứng dụng d296083
+
+| Môi trường | Kết quả | Phạm vi |
+|---|---|---|
+| Guest Debug, AVD 36, không có mạng mặc định trước và sau lượt chạy | 19/19 trong 48,828 s | 7 OCR, 4 Room gồm migration 1 → 2, 3 QR, 3 Share, 2 hồi quy fixture. Ca JPEG EXIF mới kiểm tra xoay 90°, đọc nguồn một lần và không tự suy ra tiền trên ảnh trống |
+| Demo Debug, AVD 36, dự án demo-scamshield-vn | 25/25 trong 50,853 s | Gồm 6 ca Firebase trên Auth và Firestore Emulator. Không ghi báo cáo thử lên cloud |
+| Demo từ chối quyền thông báo | 1/1 trong 2,203 s | Chạy riêng với trạng thái quyền khác |
+
+Đối chiếu ảnh trang chủ Guest trước và sau chỉnh sửa. Với 840 × 1680 px, mật độ 420 dpi, chữ 180% và nền tối, tên ứng dụng đã nằm gọn một dòng, nút tài khoản xuống dòng riêng, các thẻ xếp dọc và nhãn điều hướng hai dòng căn giữa. Với 1600 × 2100 px, chữ 100% và nền sáng, hai cột thẻ thẳng hàng. Đã trả kích thước, cỡ chữ và chế độ sáng về cấu hình đầu. Chưa kiểm tra trực quan từng màn hình, TalkBack hay camera vật lý.
+
+### Số đo khởi động Guest Debug
+
+Trên ScamShield_AppCheck_API_36, Android báo RAM 2.532.304 kB. Dùng adb shell am start -W, lấy TotalTime theo LaunchState, kiểm tra focus ở MainActivity. Ba lần COLD với -S là 2.910, 2.590 và 2.603 ms, trung vị **2.603 ms**. Một lần HOT sau Home là 191 ms. Lệnh đầu định đo WARM không trả về thời gian và đang ở launcher nên loại. Tạo lại task bằng -f 0x10008000 cho một lần WARM 1.024 ms. Sau 3 giây, dumpsys meminfo ở trang chủ báo PSS 130.678 kB và RSS 149.952 kB. Có áp lực bộ nhớ và hoán trang trên AVD. Các số trên chỉ dùng làm mốc Debug, chưa có dữ liệu để kết luận tăng tốc, loại trừ rò bộ nhớ hay dự đoán Release trên điện thoại.
+
+### Gemini và App Check
+
+Xác minh đúng Android package, SDK Firebase AI 17.5.0 trong BoM 34.5.0, Debug App Check 19.0.1 và Gemini Developer API. Một đăng ký AVD còn tồn tại. AI Logic ENFORCED. So sánh 74c8be8 tới f409ef7 bằng git diff cho thấy mã khởi tạo, model, prompt, schema và provider không đổi. Gradle chỉ thêm coroutines-test cho unit test. 95d1f9f thay quyền mở QR và xác nhận HIGH, ae2c809 phân loại lỗi. Không có bằng chứng hai commit làm hỏng dịch vụ. Cũng không thể quy kết hai lần lỗi cũ cho thanh toán hay tình trạng quá tải.
+
+Kiểm tra bytecode APIControllerKt.validateResponse trong AAR hiện tại bằng javap. Với nhánh lỗi máy chủ mặc định, SDK đưa GRpcError.message vào ServerException và không giữ mã HTTP trong ngoại lệ. Các nhãn dưới đây đến từ danh sách từ khóa cho phép, không phải bản ghi HTTP. Không gán 503 hay 403 khi không có bằng chứng. Không thu gói tin, in prompt, mã xác thực hay phản hồi. Phiên thử đầu bị gián đoạn trước khi có số đo, không tính là phản hồi. Các lần đo độc lập từ CloudGeminiProbeTest với gemini-3.5-flash-lite, sau khi qua bước lấy chứng thực trên AVD API 36, không dùng tự thử lại.
+
+| Nội dung | Độ trễ đoạn gọi SDK | Kết quả |
+|---|---:|---|
+| Yêu cầu trả lời OK | 3.754 ms | ServerException, bộ lọc chỉ tìm mã số hoặc tên trạng thái in hoa, không thấy mã |
+| Prompt từ luật và JSON bốn trường | 3.180 ms | ServerException, không có mã HTTP quan sát được |
+| Tối giản, bổ sung bộ lọc từ khóa | 4.696 ms | ServerException, thông điệp chứa unavailable và billing, không phân biệt hoa thường |
+
+**0/3 lần đo có phản hồi sử dụng được.** Dữ liệu không chứng minh mã HTTP, nguyên nhân chi tiết ở máy chủ hay trạng thái eligibility cụ thể. Cả yêu cầu tối giản cũng lỗi, trước giới hạn 25 giây và trước khi kiểm tra JSON. Giữ responseSchema bốn chuỗi, maxOutputTokens 1024. SDK có thinkingBudget và includeThoughts nhưng không có thinkingLevel phù hợp để tinh chỉnh dòng model này. Không đổi SDK hoặc đặt ngân sách suy luận bằng phỏng đoán. Xem [thinking](https://firebase.google.com/docs/ai-logic/thinking) và [mã lỗi](https://firebase.google.com/docs/ai-logic/error-codes).
+
+Sau khi gặp dấu hiệu liên quan billing đã dừng yêu cầu ngoài. Không dùng model khác để tránh hạn chế. Kiểm tra [điều kiện free tier](https://ai.google.dev/gemini-api/docs/troubleshooting#free-tier-unavailable) trước khi chạy lại. Bản cuối kiểm thử xử lý điều kiện này bằng ngoại lệ tổng hợp trên JVM, chưa nghiệm thu lại với Gemini thật. Với lỗi tạm thời đủ rõ, mã mới chờ ngẫu nhiên, không quá hai lần thử lại, cho phép hủy và dùng chung deadline. Không tự thử lại khi gặp từ khóa hạn chế gói, quyền, quota, dữ liệu sai hoặc khi người dùng hủy. Tài liệu dưới đây về phiên đầu được giữ để đối chiếu.
+
+### Cloud E2E
+
+**Bản cuối** dùng APK ứng dụng Cloud QA d296083 và APK instrumentation 298a1ff. CloudPairTest **1/1** với Auth và Firestore thật trên AVD. Đã xác minh đủ các mốc phân quyền, tra cứu, kết nối lại, liên kết, HIGH, chống trùng, thông báo, đăng xuất, đánh dấu đã đọc, hủy liên kết và chặn truy cập sau hủy. Đã kiểm tra thu hồi hai tài khoản tạm và hai tài liệu còn lại của lượt này. CloudLogoutTest **1/1** trong tiến trình mới. Không chạy lại Gemini trong bộ này. Không ghi báo cáo cộng đồng lên production. Chỉ nghiệm thu luồng ghi báo cáo qua Emulator. Không cố tình làm cạn hạn mức.
+
+Trong lần chạy lại ban đầu, điều kiện không có người đăng nhập chặn test trước khi đăng ký. Xác minh trên AVD chỉ thấy phiên QA tổng hợp đã thu hồi. Sau khi đăng xuất rồi chạy lại, CloudPairTest cũ qua nhưng mở app vẫn thấy phiên cũ. Đăng xuất từ UI, về Home và khởi động nguội cho kết quả đúng. Việc kết thúc tiến trình instrumentation ngay sau signOut có thể xảy ra trước khi ghi trạng thái xong. Chưa chứng minh nguyên nhân bên trong SDK. Đã bổ sung vòng đời Activity thực khi dọn test và kiểm tra riêng ở tiến trình kế tiếp. Không tự đăng xuất phiên lạ, không gỡ app hoặc xóa dữ liệu AVD. Sau lượt cuối, xác minh lại billingEnabled=false, freeTier=true, một đăng ký App Check và AI Logic ENFORCED.
+
+**Lượt trước khi đóng gói** được giữ để đối chiếu.
+
+CloudPairTest qua 1/1 trên bản có sửa vòng đời phiên. Hai tài khoản tạm độc lập, không phát thư thật. Tài khoản được đánh dấu verified bằng công cụ quản trị riêng. Đã kiểm tra guest và chưa xác minh bị từ chối, đăng ký và đổi phiên, tra cứu mục .invalid trống, offline rồi reconnect, liên kết hai chiều, HIGH, chặn trùng, thông báo cục bộ, đăng xuất và thu hồi thông báo, đọc và hủy liên kết, từ chối sau hủy. Xác minh đã thu hồi đúng hai tài khoản và hai tài liệu còn lại. Không gửi báo cáo vào cộng đồng thật. Chạy trước thay đổi bố cục, phân loại billing và chính sách mạng cuối.
+
 ## App Check và Gemini · 23/12/2026
 
 Máy thử riêng ScamShield AppCheck API 36, vn.scamshield, không đăng nhập. Dùng tin nhắn mẫu, chỉ chuyển loại, điểm, mức và mã luật cho Gemini Developer API qua Firebase AI Logic. Model gemini-3.5-flash-lite. Không có dữ liệu tài chính. Chỉ lưu kết quả kiểm tra, không lưu giá trị mã debug hoặc văn bản AI.

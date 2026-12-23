@@ -8,7 +8,7 @@
 
 ## Phần giải thích AI tùy chọn trong bản 10 phút
 
-Ưu tiên giải thích cục bộ. Hai lượt thử trên ae2c809 gặp lỗi dịch vụ. Chỉ trình diễn tùy chọn AI nếu đã kiểm tra thành công ngay trước buổi bảo vệ. Dùng đúng AVD đã đăng ký, bản Cloud Debug QA và tín hiệu mẫu. Trong phần tin nhắn, chỉ ra điểm 80/100 có sẵn khi chưa dùng mạng. Nhấn Giải thích bằng Gemini một lần. Chỉ ra bốn mục và điểm không đổi. Thông tin gửi đi chỉ gồm loại, điểm, mức và mã luật được cho phép. Không trình chiếu Logcat, Console quản lý debug token hoặc tài khoản. Dịch vụ từng trả UNAVAILABLE trong QA. Khi gặp lỗi mạng hay giới hạn dịch vụ, dùng giải thích trên thiết bị và nói rõ trạng thái. Không bấm thử lại liên tục. Dành khoảng 30 giây cho đoạn này trong phút thứ hai.
+Dùng giải thích trên thiết bị cho cả hai kịch bản. Có thể trình bày sơ đồ App Check → Firebase AI Logic và kết quả từng lượt trong TEST_REPORT.md. Ba lượt đo sau f409ef7 đều không nhận được lời giải thích, có dấu hiệu liên quan billing. Không gửi yêu cầu online khi điều kiện miễn phí chưa được xác nhận. Không trình chiếu Logcat hoặc màn hình quản lý token.
 
 ## Chuẩn bị trước buổi demo
 
@@ -28,6 +28,10 @@ Trong 15 giây đầu nêu rủi ro giao hàng chỉ dựa trên ảnh giao dị
 3. Phút thứ ba. Trên cùng một môi trường, A nhập mã B, đọc nội dung đồng thuận, gửi. B đối chiếu đúng UID rồi đồng ý trong Quản lý người thân. Mở lại màn cảnh báo. Đợi liên kết được xác nhận trên cả hai phía. Nếu có hai AVD, B bật thông báo cục bộ trong Quản lý người thân, cho phép thông báo, giữ ứng dụng ở phía trước và đợi hộp thư tải xong.
 4. Phút thứ tư. A chọn Tin nhắn → Dùng mẫu → Phân tích. B mở Bảo vệ người thân và đánh dấu đã đọc. Chỉ thấy mã người gửi, thời gian và thông báo chung. Với một AVD, chỉ minh họa hộp thư sau khi đăng nhập lại. Với hai AVD, có thể thấy thêm thông báo cục bộ. Không có FCM chạy nền.
 5. Phút cuối. B hủy liên kết. Kiểm tra A không còn B trong danh sách. Qua 60 giây, quét lại. Không có cảnh báo mới. Kết luận bằng phạm vi kiểm chứng và hạn chế trong TEST_REPORT.md.
+
+## Kiểm tra sau f409ef7
+
+Trong cả hai kịch bản, dùng giải thích cục bộ. Không bấm gọi Gemini cho đến khi xác minh được trạng thái free tier trong AI Studio. Dữ liệu thử đã có phản hồi liên quan billing. Khi giảng viên hỏi về mô hình, dùng [kết quả thí nghiệm](SMS_EXPERIMENT.md) và nêu rõ nhãn gộp spam, chưa tích hợp LiteRT. Chỉ so sánh các phương pháp trên cùng tập. Không gọi kiểm tra URL ngoại tuyến là Google Safe Browsing.
 
 ## Phương án dự phòng
 

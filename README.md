@@ -14,15 +14,17 @@ Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thi�
 
 ## Gemini trên AVD QA · 23/12/2026
 
-Đã nhận phản hồi thật qua Firebase AI Logic với App Check bắt buộc. Có lượt Gemini trả UNAVAILABLE. Ứng dụng giữ phần giải thích cục bộ, không tự gửi lại. Xem [kết quả từng lượt](docs/TEST_REPORT.md). Chỉ bản riêng tại `app/build/outputs/appcheck-qa/ScamShieldVN-cloud-gemini-debug.apk` bật Gemini. Xem [đăng ký thiết bị và kiểm thử](docs/MANUAL_SETUP.md). Các APK thông thường tiếp tục dùng giải thích cục bộ. Không chia sẻ mã debug, quyền truy cập AVD hoặc bản cài QA.
+Mốc 74c8be8 từng có một phản hồi thật. Phiên sau f409ef7 ghi nhận 0/3 lần đo thành công, lần cuối có dấu hiệu liên quan billing. Tạm ngừng gọi Gemini đến khi xác minh quyền free tier. Bản QA có hủy tác vụ, giới hạn số lần gọi, thử lại có điều kiện khi lỗi tạm thời và giữ giải thích cục bộ. Xem [kết quả từng lượt](docs/TEST_REPORT.md). Chỉ bản riêng tại `app/build/outputs/appcheck-qa/ScamShieldVN-cloud-gemini-debug.apk` bật Gemini. Xem [đăng ký thiết bị và kiểm thử](docs/MANUAL_SETUP.md). Các APK thông thường tiếp tục dùng giải thích cục bộ. Không chia sẻ mã debug, quyền truy cập AVD hoặc bản cài QA.
 
 Sơn đã merge [PR #4](https://github.com/ThanhThiennn/ScamShieldVN/pull/4) vào main và bổ sung 95d1f9f. Khi mức HIGH phụ thuộc vào 1–2 phiếu, người dùng cần xác nhận thêm trước khi gửi cảnh báo gia đình. QR chỉ mở đúng địa chỉ đã phân tích sau xác nhận, chặn mở trong lúc tra cứu.
 
 ## Tình trạng nghiệm thu 0.5 ngày 23/12/2026
 
-Đã build Guest, Demo, Cloud Debug và Cloud Release chưa ký từ ae2c809. Đã chạy 70/70 ca JVM mỗi chế độ, Guest ngoại tuyến 18/18, Demo 24/24, từ chối thông báo 1/1, Rules 18/18 và backend 3/3. Kịch bản cặp tài khoản Cloud 1/1 thuộc lần kiểm tra ngày 22/12 trên e66b8be. Chưa nghiệm thu thiết bị thật. Xem [bảng checksum](docs/RELEASE_GUIDE.md).
+Cloud QA trên AVD đã qua luồng Auth, Firestore và cảnh báo người thân bằng hai tài khoản tổng hợp, gồm kiểm tra phiên sau khi mở lại. Chỉ thử ghi báo cáo cộng đồng trên Emulator. Gemini thật không có phản hồi dùng được trong 3 lần đo mới, có dấu hiệu hạn chế gói. Giữ giải thích cục bộ cho cả bốn APK bàn giao.
 
-Sau khi phân tích tin nhắn hoặc URL, có thể chủ động tra cứu tối đa ba khóa băm. Tín hiệu mạnh nhất cộng 10 điểm từ một phiếu hoặc 20 từ ba phiếu, một lần mỗi kết quả. Điểm được cập nhật cùng mục lịch sử. Báo cáo chưa xác minh, không phải kết luận. Không có Google Safe Browsing, gỡ link rút gọn hay mô hình LiteRT phân loại. Chín tình huống luyện phản xạ và giải thích cục bộ chạy ngoại tuyến.
+Đã build Guest, Demo, Cloud Debug và Cloud Release chưa ký từ d296083. 82/82 JVM mỗi chế độ, Guest ngoại tuyến 19/19, Demo 25/25, từ chối thông báo 1/1, Rules 18/18 và backend mô phỏng gửi 3/3. Lint 0 lỗi, 17 cảnh báo Debug và 3 cảnh báo Release. [Kiểm tra điện thoại thật](docs/DEVICE_AND_INTEGRITY.md) còn chờ thiết bị. Xem [bảng checksum](docs/RELEASE_GUIDE.md).
+
+Sau khi phân tích tin nhắn hoặc URL, có thể chủ động tra cứu tối đa ba khóa băm. Tín hiệu mạnh nhất cộng 10 điểm từ một phiếu hoặc 20 từ ba phiếu, một lần mỗi kết quả. Điểm được cập nhật cùng mục lịch sử. Báo cáo chưa xác minh, không phải kết luận. Không có Google Safe Browsing, gỡ link rút gọn hay mô hình LiteRT phân loại. Thử nghiệm [mô hình SMS tiếng Việt](docs/SMS_EXPERIMENT.md) ở máy phát triển gộp spam và lừa đảo, chưa dùng để chấm điểm. Chín tình huống luyện phản xạ và giải thích cục bộ chạy ngoại tuyến.
 
 ## Bản bàn giao Spark
 

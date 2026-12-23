@@ -1,4 +1,8 @@
-# Firebase Spark • kiểm tra lại ngày 22/12/2026
+# Firebase Spark • kiểm tra lại ngày 23/12/2026
+
+## Sau f409ef7
+
+API bật và quota có giá trị không bảo đảm quyền dùng Gemini miễn phí. Chẩn đoán chỉ ra thông điệp có cả unavailable và billing. Tạm ngừng thử model, xem [điều kiện tiếp tục](MANUAL_SETUP.md) và [giới hạn](FREE_TIER_LIMITATIONS.md). Không tạo project, dùng API key Gemini trực tiếp, chuyển sang Vertex AI hoặc thêm thanh toán. Không deploy lại Rules.
 
 ## Đối chiếu 0.5
 

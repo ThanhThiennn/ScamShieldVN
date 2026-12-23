@@ -2,6 +2,8 @@
 
 ## Cập nhật sau merge
 
+Tiếp tục trên [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5), checkpoint f409ef7. Giữ nguyên tác giả, không rebase hay force push. Nhóm thay đổi mới gồm Gemini có giới hạn và hủy, tín hiệu SMS/URL theo ngữ cảnh, benchmark SMS offline, quản lý vòng đời phiên và bố cục chữ lớn, chính sách mạng và Release, EXIF và test JPEG, kiểm tra trạng thái đăng xuất ở tiến trình mới. Không đưa ảnh chụp AVD, tệp CSV, APK, cấu hình máy hay dữ liệu xác thực vào PR.
+
 Sơn đã bổ sung 95d1f9f và merge PR #4 tại 8f11119. Hai commit có cùng cây mã nguồn. Kiểm thử App Check và Gemini tiếp nối trên nhánh integration/final-scamshield-vn. Không cần merge lại PR #2, #3 hoặc #4.
 
 ## Lịch sử nhánh integration/final-scamshield-vn

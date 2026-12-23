@@ -6,6 +6,17 @@
 
 PR #4 đã được Sơn merge vào main ở 8f11119. Cây nguồn tích hợp 95d1f9f có cùng nội dung. ScanViewModelSafetyTest bổ sung năm ca về xác nhận cảnh báo khi ít phiếu, phản hồi đến muộn, tính duy nhất của HIGH và xác nhận URL gắn với kết quả QR. Xem [quy trình thử Cloud Debug](MANUAL_SETUP.md).
 
+## Đợt sau f409ef7
+
+Đối chiếu lại Word, không sửa đề xuất. [Kết quả kiểm thử](TEST_REPORT.md) phân biệt bản chuẩn, QA và dữ liệu cũ.
+
+| Yêu cầu | Thay đổi và bằng chứng | Giới hạn |
+|---|---|---|
+| Luật và URL ngoại tuyến | domain/RuleEngine.kt, UrlRules.kt, SignalContextTest và [48 mẫu không đổi](RULE_ENGINE_EVALUATION.md) | Tín hiệu cú pháp không kết luận được đích chuyển hướng |
+| Session, quyền, coroutine | AuthViewModel, ScamShieldApp, ForegroundFamilyNotifications, Cloud.kt, SessionLifecycleTest, CloudPairTest và CloudLogoutTest | Chưa thử tải kéo dài hoặc đồng thời hai điện thoại |
+| Gemini | GeminiRequestTest kiểm tra hủy, backoff, lỗi lồng và giới hạn. CloudGeminiProbeTest tách yêu cầu tối giản và có schema | Gặp lỗi kèm dấu hiệu billing. Không đủ điều kiện nghiệm thu online |
+| Giao diện và phát hành | Đã kiểm tra HomeScreen và Components trên AVD rộng 320 dp với chữ 180% và khoảng 610 dp với chữ 100%. Release khóa Gemini, cấu hình mạng riêng cho Demo | Cần [kiểm tra thiết bị và chữ ký](DEVICE_AND_INTEGRITY.md) |
+
 ## Mốc nhận bàn giao
 
 Sơn đã gộp ac9cc8b và 1524230 vào 2ec3740. Nhánh integration/scamshield-0.4 tại 85c0492 đã chứa cả hai. Giữa 1524230 và 85c0492 có 45 tệp đổi, +1.247/−73 dòng. Dùng `git diff --name-status 1524230 85c0492` để lấy đủ đường dẫn. Nhánh integration/final-scamshield-vn kế thừa nguyên tác giả và lịch sử. Sơn đã hợp nhất PR #4 sau mốc bàn giao này.
@@ -24,7 +35,7 @@ Sơn đã gộp ac9cc8b và 1524230 vào 2ec3740. Nhánh integration/scamshield-
 | Gemini | feature/scan/GeminiExplanation.kt, GeminiRequest.kt, OfflineExplanation.kt đã có yêu cầu SDK và fallback. Bật mặc định trước cấu hình, nhận văn bản tự do | Chặn theo build, App Check, giới hạn lượt, JSON bốn trường và ExplanationValidation.kt | ExplanationPromptTest, GeminiRequestTest, OfflineExplanationTest. Trên 74c8be8 AVD nhận đủ bốn mục từ Gemini thật, điểm 80/100 không đổi. Sau đó có lỗi dịch vụ. Từ ae2c809 có CloudGeminiTest và thông báo riêng, xem [kết quả từng lượt](TEST_REPORT.md). Chưa kiểm chứng Play Integrity |
 | Luyện phản xạ | feature/practice/PracticeScreen.kt đã có 5 câu và giao diện. Chưa test, điểm có thể tăng khi bấm dồn | 9 tình huống, trạng thái dựa trên đáp án, có giải thích, khôi phục và tổng kết | PracticeTest. Nội dung biên soạn ngoại tuyến, chưa có hội thoại AI |
 | Safe Browsing và gỡ link | Không có client hoặc cơ chế giữ credential ngoài APK | Chỉ phân tích tĩnh và tra cứu cộng đồng | Không kiểm tra dịch vụ Google, không gửi request tới URL mẫu |
-| LiteRT | Không có model phân loại, dữ liệu cấp phép hay tập đánh giá độc lập | Giữ luật. ML Kit dùng cho OCR và QR | Không có chỉ số mô hình phân loại |
+| LiteRT | Không có model phân loại, dữ liệu cấp phép hay tập đánh giá độc lập | Giữ luật. ML Kit dùng cho OCR và QR. Có thí nghiệm mô hình offline Python | [597 SMS ngoài bộ hồi quy](SMS_EXPERIMENT.md), nhãn gộp spam, chưa xuất LiteRT |
 | FCM | data/push và functions có mã tham khảo | Giữ tắt push nền. Firestore và thông báo tại máy khi đang hoạt động | Backend dùng cổng gửi giả lập. Không có xác nhận FCM thật |
 
 ## Tệp tích hợp dùng chung

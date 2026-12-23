@@ -1,5 +1,12 @@
 # Kế hoạch triển khai của Thiên
 
+## Sau PR #5 dạng nháp
+
+1. Giữ Gemini ở Cloud QA. Có giới hạn gửi, phân loại quyền và hủy tác vụ. Không tiếp tục gọi khi chưa xác nhận quyền free tier.
+2. Kiểm tra hồi quy luật và URL, so sánh [mô hình SMS](SMS_EXPERIMENT.md) độc lập. Chưa bật LiteRT hoặc Safe Browsing.
+3. Kiểm tra vòng đời profile, quyền thông báo, ảnh và màn hình hẹp. Chặn HTTP ngoài kết nối Emulator cục bộ. Giữ AGP, Gradle và Kotlin.
+4. Đối chiếu [báo cáo test](TEST_REPORT.md) và [APK](RELEASE_GUIDE.md). Hoàn thành [checklist thiết bị](DEVICE_AND_INTEGRITY.md) trước khi quyết định ký và phân phối.
+
 ## Sau PR #4 · 23/12/2026
 
 Đã đăng ký AVD thử nghiệm, kiểm tra Gemini thật qua AI Logic với App Check. Tiếp tục giữ cờ AI riêng cho Cloud Debug thử nghiệm. Nghiệm thu Play Integrity và thiết bị vật lý là hạng mục riêng. Không bổ sung dịch vụ tính phí.
