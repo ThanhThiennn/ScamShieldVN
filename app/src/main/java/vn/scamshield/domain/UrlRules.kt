@@ -7,6 +7,8 @@ import java.util.Locale
 object UrlRules {
     private val brands = mapOf("shopee" to "shopee.vn", "lazada" to "lazada.vn", "vietcombank" to "vietcombank.com.vn")
     private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd")
+    private val numericAddress = Regex("""(?:[0-9]+|0x[a-f0-9]+)(?:\.(?:[0-9]+|0x[a-f0-9]+)){0,3}""")
+    private val credentialPath = Regex("""(?:^|/)(?:login|sign-in|password|otp|nhap-ma|dang-nhap|xac-thuc)(?:$|[./;_-])""")
     private val explicitScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
     private val brandWords = Regex("(^|[-.])(login|verify|voucher|gift|pay|sale|secure|support)([-.]|$)")
     private val link = Regex("""(?i)https?://[^\s<>"“”]+|(?<![\p{L}\p{N}_.@:/+%-])(?:(?:[\p{L}\p{N}-]{1,63}+\.){1,126}[\p{L}]{2,63}|(?:[0-9]{1,3}\.){3}[0-9]{1,3})(?::[0-9]+)?(?:[/?#][^\s<>"“”]*)?(?![\p{L}\p{N}_@-])""")
@@ -31,6 +33,7 @@ object UrlRules {
         require(host.contains('.') || host.startsWith("["))
         require(normalized.port == -1 || normalized.port in 1..65535)
         require(explicit || normalized.userInfo == null)
+        require('%' !in server)
         return normalized
     }
 
@@ -75,6 +78,10 @@ object UrlRules {
         for (uri in links) {
             val host = uri.host.lowercase(Locale.ROOT).trimEnd('.')
             val labels = host.split('.')
+            val address = host.startsWith("[") || numericAddress.matches(host)
+            val path = uri.path.orEmpty().lowercase(Locale.ROOT)
+            if (address && credentialPath.containsMatchIn(path))
+                flag("IP_LOGIN", "Địa chỉ IP dẫn tới đường dẫn có dấu hiệu đăng nhập hoặc nhập mã", 25)
             if (host.under("vietbank-login.example"))
                 flag("BRAND_LINK", "Tên miền giả thương hiệu trong danh sách mẫu", 15)
             for ((brand, official) in brands) {
@@ -93,14 +100,16 @@ object UrlRules {
             val reasons = listOfNotNull(
                 if (uri.scheme.equals("http", true)) "HTTP không mã hóa" else null,
                 if (uri.userInfo != null) "có thông tin trước dấu @" else null,
-                if (host.startsWith("[") || host.matches(Regex("""[\d.]+"""))) "dùng địa chỉ IP" else null,
+                if (address) "dùng địa chỉ IP" else null,
                 if (labels.any { it.startsWith("xn--") }) "tên miền mã hóa Punycode" else null
             )
             structures.addAll(reasons)
             if (shorteners.any { host.under(it) }) flag("SHORT_LINK", "Link rút gọn ẩn địa chỉ đích", 15)
-            if (uri.path.orEmpty().lowercase(Locale.ROOT).endsWith(".apk"))
+            if (path.trimEnd('/').substringAfterLast('/').substringBefore(';').endsWith(".apk"))
                 flag("APK", "Đường dẫn tới tệp cài đặt Android", 35)
-            if (uri.userInfo?.lowercase(Locale.ROOT)?.let { name -> brands.values.any { name.under(it) } } == true)
+            if (uri.userInfo?.substringBefore(':')?.lowercase(Locale.ROOT)?.trimEnd('.')?.let { name ->
+                    brands.values.any { name.under(it) }
+                } == true)
                 flag("MISLEADING_USER", "Tên thương hiệu nằm trước @, không phải máy chủ đích", 45)
         }
         if (structures.isNotEmpty()) flag("URL_SIGNAL", structures.joinToString(", "), 15)

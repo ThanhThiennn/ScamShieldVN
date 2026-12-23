@@ -12,6 +12,18 @@ Dùng ngưỡng cảnh báo hiện tại **35/100**. TP là cảnh báo đúng, 
 
 Các ca báo nhầm là **M05, U10 và U11**. Các ca bỏ sót là **M22, M24, U18, U20 và U21**. Điều này phản ánh giới hạn của luật dựa trên từ khóa và cú pháp. Ví dụ, yêu cầu nhập mã trong chính ứng dụng có thể bị chấm điểm, còn URL rút gọn hoặc IP riêng lẻ chỉ nhận 15 điểm. Tập mô phỏng nhỏ và cân bằng có chủ đích, nên các chỉ số chỉ mô tả bộ mẫu này.
 
+## Sau f409ef7 · cùng dữ liệu và ngưỡng
+
+Không thay nhãn hoặc tệp TSV. Bổ sung điều kiện về ngữ cảnh nhập mã trong ứng dụng đang dùng, yêu cầu chuyển tiếp mã, tách ký tự OTP, lời hứa lãi kèm nạp trước, liên hệ riêng thu phí, URL IP dẫn tới đường dẫn đăng nhập. Một dấu hiệu chỉ tính một lần. Không truy cập đích. Không biến mọi URL rút gọn, địa chỉ IP hoặc HTTP thành kết luận lừa đảo.
+
+| Nhóm | TP | FP | TN | FN | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tin nhắn | 12 | 0 | 12 | 0 | 100% | 100% | 100% | 100% |
+| URL | 10 | 2 | 10 | 2 | 83,3% | 83,3% | 83,3% | 83,3% |
+| Tổng | 22 | 2 | 22 | 2 | 91,7% | 91,7% | 91,7% | 91,7% |
+
+U10 và U11 vẫn được cảnh báo thận trọng. U18 và U20 không đủ dữ kiện cục bộ. Kết quả phản ánh cả việc đã biết các tình huống khi viết luật. Không dùng các tỷ lệ này để dự báo trong thực tế. [Thí nghiệm độc lập](SMS_EXPERIMENT.md) cho thấy khoảng cách lớn giữa bộ hồi quy và tập SMS có cả tin rác.
+
 ## Chạy lại
 
 ```powershell
