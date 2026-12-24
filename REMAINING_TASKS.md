@@ -1,5 +1,17 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.6 · Chốt mã ứng dụng c2b0586, backend bda5050
+
+Tiếp tục xác minh gói FEATURE_HANDOFF. Không đẩy nhánh khi Gemini thật và thiết bị thật chưa nghiệm thu. Bản 0.5 giữ nguyên. Không hạ cấp trên cơ sở dữ liệu Room v3.
+
+## 0.6 · Nghiệm thu emulator, khởi động và nghiên cứu SMS
+
+Tiếp tục xác minh Demo và Cloud, tài liệu và gói 0.6. Chưa có cơ sở đưa LiteRT vào app. Thử lại backend trên Node 22 trước khi cân nhắc phát hành. Gemini thật và FCM nền BLOCKED.
+
+## 0.6 · Đo đối chứng, kiểm tra dịch vụ và luật URL
+
+Đo 0.6, kiểm thử Functions và Rules, kiểm tra lại SMS nghiên cứu. Safe Browsing BLOCKED do API tắt và thiếu máy chủ giữ khóa phù hợp. Không bật billing.
+
 ## 0.6 · Cache hai tầng · 24/12
 
 Shared cache Cloud và Gemini thật chưa nghiệm thu dịch vụ. Cần phê duyệt riêng trước triển khai. Không bật TTL trả phí. Tiếp theo đo A/B Guest và rà soát tính năng ngoài.

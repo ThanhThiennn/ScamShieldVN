@@ -94,12 +94,34 @@ class LocalFirebaseTest {
                         android.os.SystemClock::elapsedRealtime, cache, "demo") { _, _ ->
                         error("No model in Demo")
                     }
+                    val start = android.os.SystemClock.elapsedRealtimeNanos()
                     val shared = repo.explain(scan, uid) { true }
+                    val afterShared = android.os.SystemClock.elapsedRealtimeNanos()
                     assertEquals(vn.scamshield.feature.scan.ExplanationSource.SHARED,
                         (shared as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    val beforeRoom = android.os.SystemClock.elapsedRealtimeNanos()
                     val offline = repo.explain(scan, uid) { false }
+                    val afterRoom = android.os.SystemClock.elapsedRealtimeNanos()
                     assertEquals(vn.scamshield.feature.scan.ExplanationSource.ROOM,
                         (offline as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    // A distinct synthetic payload is absent from the emulator. Never call a network model.
+                    val other = RuleEngine().analyzeText("Gửi cho tôi: mã OTP").getOrThrow()
+                    var calls = 0
+                    val mock = ExplanationRepository({ auth.currentUser?.uid == it },
+                        android.os.SystemClock::elapsedRealtime, cache, "demo") { _, input ->
+                        calls++
+                        input.demoJson()
+                    }
+                    val beforeMiss = android.os.SystemClock.elapsedRealtimeNanos()
+                    val fresh = mock.explain(other, uid) { true }
+                    val afterMiss = android.os.SystemClock.elapsedRealtimeNanos()
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.FRESH,
+                        (fresh as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.ROOM,
+                        (mock.explain(other, uid) { false } as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    assertEquals(1, calls)
+                    android.util.Log.i("ShieldCacheQA", "sharedUs=${(afterShared - start) / 1000} " +
+                        "roomUs=${(afterRoom - beforeRoom) / 1000} mockMissUs=${(afterMiss - beforeMiss) / 1000}")
                     auth.signOut()
                     assertTrue(repo.explain(scan, uid) { false } is vn.scamshield.feature.scan.GeminiOutcome.Failed)
                 }

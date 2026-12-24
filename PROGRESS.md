@@ -1,5 +1,17 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.6 · Chốt mã ứng dụng c2b0586, backend bda5050
+
+Bản 0.6 code 5. Offline Gradle bốn APK, mỗi cấu hình 111/111 JVM, Lint Debug 0 lỗi 4 cảnh báo, Release 0 lỗi 3 cảnh báo. Ba Debug cài đúng SHA-256, Release unsigned. Guest UI, Demo mô phỏng, Cloud Debug ngoại tuyến chưa xác minh PASS trên AVD. Demo 28/28 và từ chối thông báo 1/1. Đo hai tài khoản, Room 1,868 và 2,989 ms, Firestore Emulator 71,022 và 24,903 ms, trượt hai tầng dùng mock 17,770 và 17,310 ms. Không đo Google API. Không thấy crash/ANR ứng dụng trong bộ đệm sự kiện cuối lượt.
+
+## 0.6 · Nghiệm thu emulator, khởi động và nghiên cứu SMS
+
+Guest AVD 21/21 (28,452 s), mẫu UI 80 PASS, cold 4.693, 4.788, 4.848, 5.254, 4.967 ms. Đọc lại Firebase chỉ GET, billing=false, freeTier=true, AI Logic ENFORCED, API Functions và Safe Browsing tắt. Rules 24/24, mock FCM 5/5, Functions Emulator từ chối thiếu quyền và tạo claim qua trigger PASS trên Node 26 thay vì 22. Đã bổ sung kiểm tra dữ liệu đăng ký, tranh chấp và token hết hiệu lực. Đánh giá SMS 2/2 test, chạy đủ 597 mẫu. Xem docs/SMS_EXPERIMENT.md. Không triển khai cloud.
+
+## 0.6 · Đo đối chứng, kiểm tra dịch vụ và luật URL
+
+Sau b1d7fce, dựng Guest 0.6 offline PASS, 111/111 JVM, Lint 0 lỗi 4 cảnh báo. Sửa nhận diện đường dẫn đăng nhập và tăng phiên bản luật cache lên 3. Không đổi ngưỡng 35/70. Phép đo AVD ngoại tuyến cài xen kẽ 9a79099 và 6f4d620 có trung vị 5.542 và 4.797 ms, chưa tái hiện mức tăng lịch sử. Đã thêm tài liệu backend, từ điển và sơ đồ cho bộ riêng.
+
 ## 0.6 · Cache hai tầng · 24/12
 
 Sau 0093590, cache Room theo phạm vi và SHA-256 canonical, lookup Firestore bằng get, kiểm tra kế hoạch, không kéo dài TTL và gom yêu cầu trong tiến trình. Lượt Rules đầu FAIL do dạng hex, sửa chuẩn hóa chữ thường. Emulator PASS 24/24 Rules, 3/3 backend mô phỏng. Demo 108/108 JVM, Lint 0 lỗi, 4 cảnh báo phiên bản. AVD 28/28 (93,040 giây) gồm 2 tài khoản đọc fixture dùng chung rồi Room offline, từ chối thông báo riêng 1/1, UI mô phỏng PASS. Không có phản hồi Gemini thật.
