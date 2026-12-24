@@ -28,12 +28,32 @@ internal class MlKitBillTextRecognizer(private val open: (Uri) -> java.io.InputS
 
     private val decoding = Mutex()
 
+    private val images = BoundedImageReader(open)
+
+    suspend fun read(uri: Uri): ReadBill = withContext(Dispatchers.Default) {
+        val (image, editor) = decoding.withLock { withContext(Dispatchers.IO) { images.decode(uri) } }
+        ensureActive()
+        val text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use {
+            it.process(InputImage.fromBitmap(image, 0)).await().text
+        }
+        ensureActive()
+        val maxSide = maxOf(image.width, image.height)
+        val preview = if (maxSide <= 1200) image else image.scale(
+            (image.width * 1200 / maxSide).coerceAtLeast(1),
+            (image.height * 1200 / maxSide).coerceAtLeast(1), true
+        )
+        if (preview !== image) image.recycle()
+        ReadBill(preview, BillParser.extract(text), editor)
+    }
+}
+
+internal class BoundedImageReader(private val open: (Uri) -> java.io.InputStream) {
     // A provider may change bytes between reads. Decode metadata and pixels from one bounded snapshot.
     private class Snapshot : ByteArrayOutputStream() {
         fun stream() = ByteArrayInputStream(buf, 0, count)
     }
 
-    private suspend fun decode(uri: Uri): Pair<Bitmap, Boolean> {
+    suspend fun decode(uri: Uri, pixelLimit: Int = 2_500_000): Pair<Bitmap, Boolean> {
         require(uri.scheme == ContentResolver.SCHEME_CONTENT)
         val snapshot = Snapshot()
         open(uri).use { source ->
@@ -54,7 +74,7 @@ internal class MlKitBillTextRecognizer(private val open: (Uri) -> java.io.InputS
         require(w in 1..65535 && h in 1..65535)
         opts.inJustDecodeBounds = false
         opts.inSampleSize = 1
-        while (w.toLong() * h / opts.inSampleSize / opts.inSampleSize > 2_500_000 ||
+        while (w.toLong() * h / opts.inSampleSize / opts.inSampleSize > pixelLimit ||
             maxOf(w, h) / opts.inSampleSize > 4096) opts.inSampleSize *= 2
         val exif = runCatching { snapshot.stream().use { ExifInterface(it) } }.getOrNull()
         val software = exif?.getAttribute(ExifInterface.TAG_SOFTWARE).orEmpty()
@@ -74,21 +94,5 @@ internal class MlKitBillTextRecognizer(private val open: (Uri) -> java.io.InputS
             Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
         if (corrected !== bitmap) bitmap.recycle()
         return corrected to editor
-    }
-
-    suspend fun read(uri: Uri): ReadBill = withContext(Dispatchers.Default) {
-        val (image, editor) = decoding.withLock { withContext(Dispatchers.IO) { decode(uri) } }
-        ensureActive()
-        val text = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use {
-            it.process(InputImage.fromBitmap(image, 0)).await().text
-        }
-        ensureActive()
-        val maxSide = maxOf(image.width, image.height)
-        val preview = if (maxSide <= 1200) image else image.scale(
-            (image.width * 1200 / maxSide).coerceAtLeast(1),
-            (image.height * 1200 / maxSide).coerceAtLeast(1), true
-        )
-        if (preview !== image) image.recycle()
-        ReadBill(preview, BillParser.extract(text), editor)
     }
 }

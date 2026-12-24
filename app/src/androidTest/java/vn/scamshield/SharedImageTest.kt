@@ -81,15 +81,42 @@ class SharedImageTest {
             val receipt = photo("bill-mau-100000.png")
             val noAmount = photo("qr-url.png")
             ActivityScenario.launch<MainActivity>(share(receipt)).use { scenario ->
+                clickChoice("Đối chiếu biên lai")
                 awaitText("Đối chiếu bill")
                 awaitText("100.000 ₫", waitForOcr = true)
                 scenario.onActivity { it.startActivity(share(noAmount)) }
+                clickChoice("Đối chiếu biên lai")
                 awaitText("Không nhận ra số tiền rõ ràng. Hãy đọc lại ảnh hoặc chọn ảnh khác.", waitForOcr = true)
                 assertFalse(nodesContain("100.000 ₫"))
+                scenario.onActivity { it.startActivity(share(noAmount)) }
+                clickChoice("Quét mã QR")
+                awaitText("https://example.org")
+                clickChoice("Chọn ảnh QR")
+                val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+                val until = SystemClock.uptimeMillis() + 10000
+                fun pickerVisible() = ui.rootInActiveWindow?.packageName?.toString()
+                    ?.let { it != app.packageName && it != "com.android.systemui" } == true
+                while (SystemClock.uptimeMillis() < until && !pickerVisible()) SystemClock.sleep(150)
+                assertTrue(pickerVisible())
+                ui.waitForIdle(500, 5000)
+                InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                awaitText("https://example.org")
             }
         } finally {
             photos.forEach { resolver.delete(it, null, null) }
         }
+    }
+
+    private fun clickChoice(text: String) {
+        awaitText(text)
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun find(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+            if (n.text?.toString() == text) return n
+            return (0 until n.childCount).firstNotNullOfOrNull { n.getChild(it)?.let(::find) }
+        }
+        var node = find(requireNotNull(ui.rootInActiveWindow))
+        while (node != null && !node.isClickable) node = node.parent
+        assertTrue(text, node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true)
     }
 
     private fun awaitText(text: String, waitForOcr: Boolean = false) {

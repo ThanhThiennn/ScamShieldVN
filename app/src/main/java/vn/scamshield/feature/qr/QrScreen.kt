@@ -1,6 +1,9 @@
 package vn.scamshield.feature.qr
 
 import android.Manifest
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -32,13 +35,27 @@ import vn.scamshield.core.components.*
 import vn.scamshield.domain.ScanType
 
 @Composable
-fun QrScreen(onRead: (String, Boolean) -> Unit) {
+fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Unit) {
     val context = LocalContext.current
     fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var permission by remember { mutableStateOf(allowed()) }
     var error by remember { mutableStateOf("") }
-    var content by remember { mutableStateOf("") }
-    var url by remember { mutableStateOf(false) }
+    val vm: QrPhotoViewModel = viewModel()
+    val state by vm.state.collectAsStateWithLifecycle()
+    val content = state.codes.singleOrNull().orEmpty()
+    val input = remember(content) { runCatching { parseQrText(content, false) }.getOrNull() }
+    val url = input?.type == ScanType.URL
+    var picking by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
+        picking = false
+        if (it != null) vm.read(it)
+    }
+    LaunchedEffect(shared) {
+        if (shared != null) {
+            vm.read(shared)
+            consumed()
+        }
+    }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         permission = it
         if (!it) error = "Cần quyền camera. Nếu đã từ chối nhiều lần, hãy cấp quyền trong Cài đặt ứng dụng."
@@ -49,7 +66,29 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
         onPauseOrDispose { }
     }
     Page {
+        OutlinedButton({
+            picking = true
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }) { Text("Chọn ảnh QR") }
         when {
+            picking -> Hint("Chọn một ảnh hoặc quay lại.")
+            state.loading -> {
+                Hint("Đang đọc ảnh QR…")
+                TextButton(vm::reset) { Text("Hủy") }
+            }
+            state.error != null -> {
+                Hint(state.error.orEmpty())
+                TextButton(vm::reset) { Text("Thử lại") }
+            }
+            state.codes.size > 1 -> {
+                Hint("Có nhiều mã QR. Chọn một mã để xem trước.")
+                state.codes.forEachIndexed { index, code ->
+                    OutlinedButton({ vm.accept(listOf(code)) }) {
+                        Text("Mã " + (index + 1) + " · " + code.take(100))
+                    }
+                }
+                TextButton(vm::reset) { Text("Quét lại") }
+            }
             content.isNotEmpty() -> {
                 ShieldCard {
                     Text("Nội dung QR", style = MaterialTheme.typography.titleMedium)
@@ -67,8 +106,8 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
                     }) { Text("Sao chép nội dung") }
                 }
                 if (url) Hint("Ứng dụng không tự mở trang web. Hãy kiểm tra địa chỉ trước khi dùng.")
-                PrimaryButton(if (url) "Kiểm tra URL" else "Kiểm tra tin nhắn") { onRead(content, url) }
-                TextButton({ content = "" }) { Text("Quét lại") }
+                if (input != null) PrimaryButton(if (url) "Kiểm tra URL" else "Kiểm tra tin nhắn") { onRead(content, url) }
+                TextButton(vm::reset) { Text("Quét lại") }
             }
             !permission -> {
                 Hint(error.ifEmpty { "Cấp quyền camera để đọc QR trên thiết bị." })
@@ -92,12 +131,7 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
             }
             else -> {
                 Hint("Đưa một mã QR vào khung. Ứng dụng không tự mở liên kết.")
-                CameraReader({ code ->
-                    decodeQr(code).onSuccess {
-                        url = it.type == ScanType.URL
-                        content = it.text
-                    }.onFailure { error = it.message ?: "Không đọc được mã QR." }
-                }, { error = "Không đọc được camera. Kiểm tra thiết bị rồi thử lại." })
+                CameraReader(vm::accept, { error = "Không đọc được camera. Kiểm tra thiết bị rồi thử lại." })
             }
         }
     }
@@ -105,7 +139,7 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
 
 @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
 @Composable
-private fun CameraReader(found: (Barcode) -> Unit, failed: () -> Unit) {
+private fun CameraReader(found: (List<String>) -> Unit, failed: () -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val view = remember(context) { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
@@ -129,7 +163,7 @@ private fun CameraReader(found: (Barcode) -> Unit, failed: () -> Unit) {
                         frame.close()
                         if (active && !done) {
                             if (!task.isSuccessful) { done = true; failed() }
-                            else task.result.firstOrNull()?.let { done = true; found(it) }
+                            else if (task.result.isNotEmpty()) { done = true; found(task.result.mapNotNull { it.rawValue }) }
                         }
                     }
             } catch (_: Exception) { frame.close(); done = true; failed() }

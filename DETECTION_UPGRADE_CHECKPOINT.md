@@ -38,3 +38,17 @@ SMS v5 ưu tiên yêu cầu trong ngữ cảnh, phủ định, lời khuyên và
 Tệp liên quan gồm RuleEngine, OfflineExplanation, ExplanationValidation, ScanScreens, SmsContextTest, docs/RULE_ENGINE_DESIGN.md. JVM SMS, Signal, Explanation và development PASS. Chưa đọc holdout. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
 
 Bước tiếp theo → Tách bộ đọc ảnh dùng chung, thêm Photo Picker và hộp chọn ACTION_SEND.
+
+## 2026-12-25T05:05:08.6352421+07:00 · 1d8cc15 · 15 mục thay đổi trước ghi sổ
+Thêm luồng ảnh QR, chọn nhiều mã và điều hướng ảnh chia sẻ theo lựa chọn. EXIF dùng chung, giới hạn QR 4,5 MP. AVD đầu đầy sau đo hiệu năng. Khởi động AVD read-only với -data riêng app/build/qa-fresh, không xóa dữ liệu.
+
+Tệp liên quan gồm ScamShieldApp, QrScreen, QrPhotoViewModel, MlKitBillTextRecognizer, SharedImageTest, QrPhotoTest, tools/QrFixtures.java và test-fixtures. assembleDebug và assembleDebugAndroidTest PASS. Instrumentation đang chờ boot. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Chạy SharedImageTest, QrDecodeTest, QrPhotoTest và BillOcrTest rồi thêm phân loại preview.
+
+## 2026-12-25T05:07:40.6075229+07:00 · 1d8cc15 · 17 mục thay đổi trước ghi sổ
+AVD 36 Guest 16/17 ban đầu. Sửa instrumentation đợi cửa sổ Picker ổn định rồi Back, chạy lại ca chia sẻ OCR → QR → hủy Picker PASS. Số đo perf.txt cũ loại bỏ vì sai package, đang đo lại guestPerf.txt.
+
+Tệp liên quan gồm SharedImageTest, QrPhotoTest và nhóm ảnh vừa ghi. Tất cả 17 ca đã qua ít nhất một lần. Picker chọn ảnh thực và điện thoại thật chưa xác nhận. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Áp dụng preview, chặn tác vụ và phân biệt payload.
