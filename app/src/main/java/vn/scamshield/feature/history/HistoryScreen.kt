@@ -34,13 +34,16 @@ fun ScanResult.title(): String {
 
 private enum class Kind(val label: String) {
     ALL("Mọi loại"), TEXT("Tin nhắn"), URL("URL"), QR("QR"), BILL("Bill");
-    fun accepts(scan: ScanResult) = when (this) {
-        ALL -> true
-        TEXT -> !scan.fromQr && scan.type == ScanType.MESSAGE
-        URL -> !scan.fromQr && scan.type == ScanType.URL
-        QR -> scan.fromQr
-        BILL -> scan.type == ScanType.BILL
-    }
+    fun filter(level: Level?) = vn.scamshield.domain.HistoryQuery(
+        type = when (this) {
+            TEXT -> ScanType.MESSAGE
+            URL -> ScanType.URL
+            BILL -> ScanType.BILL
+            else -> null
+        },
+        qr = when (this) { QR -> true; TEXT, URL -> false; else -> null },
+        level = level
+    )
 }
 private val levels = mapOf(
     null to "Mọi mức", Level.LOW to "Thấp", Level.SUSPICIOUS to "Đáng ngờ",
@@ -102,14 +105,14 @@ fun HistoryRow(scan: ScanResult, open: (ScanResult) -> Unit, remove: (() -> Unit
 
 @Composable
 fun HistoryScreen(state: HistoryState, guest: Boolean, open: (ScanResult) -> Unit,
-                  remove: (String?) -> Unit, retry: () -> Unit) {
-    var kind by rememberSaveable { mutableStateOf(Kind.ALL) }
-    var level by rememberSaveable { mutableStateOf<Level?>(null) }
+                  remove: (String?) -> Unit, retry: () -> Unit,
+                  select: (vn.scamshield.domain.HistoryQuery) -> Unit) {
+    val q = state.query
+    val level = q.level
+    val kind = Kind.entries.first { it.filter(level) == q.copy(page = 0) }
     var pending by remember { mutableStateOf<ScanResult?>(null) }
     var clear by remember { mutableStateOf(false) }
-    val visible = remember(state.rows, kind, level) {
-        state.rows.filter { kind.accepts(it) && (level == null || it.level == level) }
-    }
+    val visible = state.rows
     val profile = if (guest) "khách" else "tài khoản này"
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -125,21 +128,27 @@ fun HistoryScreen(state: HistoryState, guest: Boolean, open: (ScanResult) -> Uni
                 Hint("Chưa đọc được lịch sử trên thiết bị.")
                 TextButton(retry) { Text("Thử lại") }
             }
-            state.rows.isEmpty() -> item { EmptyHistory() }
+            state.rows.isEmpty() && kind == Kind.ALL && level == null -> item { EmptyHistory() }
             else -> {
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Picker(kind, Kind.entries.associateWith { it.label }, Modifier.weight(1f)) { kind = it }
-                        Picker(level, levels, Modifier.weight(1f)) { level = it }
+                        Picker(kind, Kind.entries.associateWith { it.label }, Modifier.weight(1f)) { select(it.filter(level)) }
+                        Picker(level, levels, Modifier.weight(1f)) { select(kind.filter(it)) }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${visible.size}/${state.rows.size} lượt quét", Modifier.weight(1f))
+                        Text("Trang ${q.page + 1} · ${visible.size} lượt", Modifier.weight(1f))
                         TextButton({ clear = true }) { Text("Xóa tất cả", color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+                if (q.page > 0 || state.more) item {
+                    Row {
+                        TextButton({ select(q.copy(page = q.page - 1)) }, enabled = q.page > 0) { Text("Trang trước") }
+                        TextButton({ select(q.copy(page = q.page + 1)) }, enabled = state.more) { Text("Trang sau") }
                     }
                 }
                 if (visible.isEmpty()) item { Hint("Không có lượt quét phù hợp.") }
                 if (kind != Kind.ALL || level != null) item {
-                    TextButton({ kind = Kind.ALL; level = null }) { Text("Đặt lại bộ lọc") }
+                    TextButton({ select(Kind.ALL.filter(null)) }) { Text("Đặt lại bộ lọc") }
                 }
                 items(visible, key = { it.id }) { scan ->
                     HistoryRow(scan, open) { pending = scan }
@@ -154,7 +163,7 @@ fun HistoryScreen(state: HistoryState, guest: Boolean, open: (ScanResult) -> Uni
             title = { Text(if (clear) "Xóa toàn bộ lịch sử?" else "Xóa lượt quét?") },
             text = {
                 Text(if (target == null)
-                    "Xóa cả ${state.rows.size} lượt quét của $profile trên máy, kể cả những lượt ngoài bộ lọc. Không thể hoàn tác."
+                    "Xóa mọi trang lịch sử của $profile trên máy, kể cả những lượt ngoài bộ lọc. Không thể hoàn tác."
                 else "${target.title()} · ${target.timeLabel()}. Không thể hoàn tác.")
             },
             dismissButton = { TextButton(::cancel) { Text("Hủy") } },

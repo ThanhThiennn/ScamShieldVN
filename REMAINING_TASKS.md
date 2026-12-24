@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.6 · Room v3 và truy vấn · 24/12
+
+Chưa có Firestore cache production. Tiếp theo kiểm tra Rules và luồng cache trên Emulator. Không triển khai Rules.
+
 ## 0.6 · Tiếp quản Gemini · 24/12/2026
 
 BLOCKED gọi thật do chưa có xác nhận điều kiện 18+, phạm vi chuyên môn, khu vực, điều khoản và phiên QA đã xác minh. Chưa xác nhận Play Integrity Release. Không mở billing. Các ghi chú 0.5 bên dưới thuộc bộ bàn giao cũ.

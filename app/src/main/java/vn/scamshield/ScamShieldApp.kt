@@ -191,7 +191,7 @@ private fun ProfileApp(
                 }
                 composable(Screen.History.name) {
                     val history by vm.history.collectAsStateWithLifecycle()
-                    HistoryScreen(history, auth.account == null, open, vm::remove, vm::reload)
+                    HistoryScreen(history, auth.account == null, open, vm::remove, vm::reload, vm::selectPage)
                 }
                 composable(Screen.Community.name) {
                     if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) CommunityScreen(account.uid)

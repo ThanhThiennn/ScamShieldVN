@@ -14,7 +14,9 @@ import vn.scamshield.domain.*
 data class HistoryState(
     val rows: List<ScanResult> = emptyList(),
     val loading: Boolean = true,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    val query: HistoryQuery = HistoryQuery(),
+    val more: Boolean = false
 )
 
 class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
@@ -41,7 +43,21 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000, 0), HistoryState())
 
-    val history = observe(repository::observeHistory)
+    private val query = MutableStateFlow(HistoryQuery())
+    fun selectPage(value: HistoryQuery) { query.value = value }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val history = combine(query, retry) { q, _ -> q }.transformLatest { q ->
+        emit(HistoryState(query = q))
+        repository.observeHistory(q).collect { result ->
+            val rows = result.getOrDefault(emptyList())
+            if (result.isSuccess && rows.isEmpty() && q.page > 0) {
+                query.compareAndSet(q, q.copy(page = 0))
+            } else {
+                emit(HistoryState(rows.take(HISTORY_PAGE), false, result.isFailure, q, rows.size > HISTORY_PAGE))
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000, 0), HistoryState())
     val recent = observe(repository::observeRecent)
 
     fun reload() { retry.value++ }

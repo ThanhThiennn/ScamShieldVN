@@ -47,7 +47,7 @@ class FirestoreCommunity(private val uid: String, private val db: FirebaseFirest
 
     internal suspend fun lookupTargets(targets: List<UrlReportTarget>) = cloudResult {
         require(targets.size in 1..3)
-        coroutineScope { targets.map { async { count(it.key) } }.awaitAll().max() }
+        coroutineScope { targets.distinctBy { it.key }.map { async { count(it.key) } }.awaitAll().max() }
     }
 
     override suspend fun submitReport(input: ReportInput) = cloudResult {
@@ -78,7 +78,7 @@ class FirestoreCommunity(private val uid: String, private val db: FirebaseFirest
                 async {
                     reason to (db.collection("trends").document(reason.name).get(Source.SERVER).await().getLong("count") ?: 0L)
                 }
-            }.awaitAll().toMap()
+            }.awaitAll().toMap().also { Cloud.requireUser(uid) }
         }
     }
 }

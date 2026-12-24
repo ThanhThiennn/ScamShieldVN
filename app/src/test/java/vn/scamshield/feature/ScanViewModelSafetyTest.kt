@@ -136,7 +136,7 @@ class ScanViewModelSafetyTest {
     }
 
     private class FakeHistory : HistoryRepository {
-        override fun observeHistory() = flowOf(Result.success(emptyList<ScanResult>()))
+        override fun observeHistory(query: vn.scamshield.domain.HistoryQuery) = flowOf(Result.success(emptyList<ScanResult>()))
         override fun observeRecent() = observeHistory()
         override suspend fun saveScan(result: ScanResult) = Result.success(Unit)
         override suspend fun deleteScan(id: String) = Result.success(Unit)
