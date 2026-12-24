@@ -1,6 +1,12 @@
-# Safe Browsing v5 · Phạm vi nghiên cứu phi thương mại
+# Google Safe Browsing v5 · 0.8
 
-Chưa bật API production và chưa có cảnh báo Safe Browsing trên UI sản phẩm. Không bật gói tính phí. Phân tích URL hiện tại vẫn chạy bằng luật trên thiết bị. Các phép thử không gửi dữ liệu tới Google hoặc tải trang đích.
+## Kiểm tra tính hợp lệ và hạn mức
+
+Không cho fullHashes dạng null, phần tử thiếu chi tiết hoặc sai kiểu chuyển thành NO_MATCH có thể được lưu. Trường fullHashes có thể vắng khi API trả tập rỗng đúng giao thức. Tôn trọng [cacheDuration theo từng tiền tố](https://developers.google.com/safe-browsing/reference/rest/v5/hashes/search) và kiểm tra lại TTL sau khi chờ mạng. Nếu tiền tố cũ vừa hết hạn trong lúc ghép kết quả, trả UNAVAILABLE. Khi có HTTP 429, tạm ngừng gọi nhà cung cấp trong tiến trình theo Retry-After hoặc 60 giây mặc định. Không lưu lỗi vào cache kết quả.
+
+MOCK PASS 11/11 trên Node 22. Bốn ca bổ sung kiểm tra địa chỉ IPv4 dạng số và chuỗi ví dụ chuẩn hóa, phản hồi lỗi, 429 giữa hai caller, hết hạn khi chờ. Lần chạy đầu có hai ca lỗi do biến deadline ngoài phạm vi catch. Đã sửa phạm vi và kiểm tra lại. Không mở địa chỉ kiểm tra hoặc gọi Google. Máy chủ loopback dùng ID token và App Check. Khi chưa có khóa hay máy chủ tin cậy, không được bật công khai. Quy tắc cảnh báo khi triển khai thật ở MANUAL_SETUP_CHECKLIST.md mục 07.
+
+Chưa nghiệm thu API production và chưa có cảnh báo Safe Browsing trên UI sản phẩm. Không bật gói tính phí. Phân tích URL hiện tại vẫn chạy bằng luật trên thiết bị. Các phép thử không gửi dữ liệu tới Google hoặc tải trang đích.
 
 ## Hai cách kiểm tra cục bộ
 

@@ -1,4 +1,22 @@
-# Thí nghiệm phân loại SMS tiếng Việt trên máy phát triển
+# Nghiên cứu SMS tiếng Việt · 0.8
+
+## So sánh mô hình sau loại mẫu lặp
+
+Nguồn [Vietnamese SMS Dataset with Quality Assurance](https://huggingface.co/datasets/trannguyenthaituan/vietnamese_sms_dataset) theo giấy phép CC BY 4.0. Mã đánh giá ghi rõ revision và hai checksum. Chỉ đọc trong bộ nhớ, xuất thống kê. Dữ liệu nguồn gộp spam và lừa đảo, không có bằng chứng đủ để gán nhãn lại từng tin thành scam. Mọi kết quả dưới đây chỉ đánh giá mục tiêu nhãn gộp.
+
+Trước khi chia tập, chuẩn hóa Unicode NFKC, che số dài và email. Gom mẫu theo chuỗi chuẩn hóa và độ tương đồng tập 5-gram từ 0,8, giữ trọn nhóm. Loại 178 dòng phát triển trùng nhóm kiểm thử. Huấn luyện 1.812 dòng, validation 404, test 597. Không dùng nhãn test để chọn ngưỡng. Vòng phụ giữ một đại diện xác định cho mỗi mẫu huấn luyện nhất quán, còn 1.318 mẫu sau loại hai nhóm mâu thuẫn. So sánh hai vector trung tâm lớp và hồi quy logistic trên cùng không gian trigram 8.192 chiều. Các ngưỡng cơ sở và phụ được chọn từ validation với tiêu chí theo dòng và theo nhóm tương ứng.
+
+| Mô hình trên 597 SMS | TP | FP | TN | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Bộ luật ScamShield trên nhãn gộp | 2 | 26 | 413 | 156 | 7,14% | 1,27% | 2,15% |
+| Logistic cơ sở | 100 | 20 | 419 | 58 | 83,33% | 63,29% | 71,94% |
+| Trung tâm lớp, ngưỡng 0,50 | 89 | 79 | 360 | 69 | 52,98% | 56,33% | 54,60% |
+| Logistic sau lọc, seed 11 hoặc 47, ngưỡng 0,52 | 106 | 22 | 417 | 52 | 82,81% | 67,09% | 74,13% |
+| Logistic sau lọc, seed 29, ngưỡng 0,53 | 105 | 21 | 418 | 53 | 83,33% | 66,46% | 73,94% |
+
+Kiểm tra phụ trên 561 nhóm test nhất quán (562 nhóm, một nhóm mâu thuẫn). Mỗi nhóm tính một lần theo đa số dự đoán, hòa tính dương. F1 trung tâm lớp 48,00%, logistic cơ sở 71,73%, logistic sau lọc 71,97–72,20%. Ba seed thay thứ tự tối ưu trên cùng tập, không phải ba tập độc lập. Vừa thay lọc dữ liệu vừa thay bước chọn ngưỡng nên không gán chênh lệch cho một nguyên nhân.
+
+Với mô hình cơ sở, một lượt Python desktop đo 0,162 ms/tin, 68.724 byte cấp phát tạm cực đại, trọng số float32 32.772 byte. Không xuất LiteRT và không báo độ trễ Android. Điều kiện tiếp theo là tập tiếng Việt có quyền sử dụng, ba nhãn riêng (tin thường, quảng cáo, lừa đảo), kiểm tra nhãn độc lập, tách chiến dịch theo thời gian và giữ kín tập đánh giá mới. Không đưa mô hình vào điểm 35/70.
 
 ## Kiểm tra độ nhạy 0.7
 

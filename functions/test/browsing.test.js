@@ -86,3 +86,42 @@ test("loopback route checks authorization, attestation and consent before lookup
   assert.equal((await (await post(good)).json()).verdict,"MATCH");
   assert.equal(calls,1);
 });
+
+test("published v5 examples are normalized without visiting the target",()=>{
+  assert.ok(expressions("http://a.b.c/1/2.html?param=1#ignored").includes("a.b.c/1/2.html?param=1"));
+  assert.ok(expressions("http://host.example/%25%32%35").includes("host.example/%25"));
+  assert.equal(expressions("http://3279880203/blah")[0],"195.127.0.11/blah");
+  assert.ok(expressions("http://a.b.c/1/2/../3//4").includes("a.b.c/1/3/4"));
+});
+
+test("invalid provider data cannot become a cached no-match",async()=>{
+  for(const reply of [{cacheDuration:"5s",fullHashes:null}, ...[[],[{}],[{threatType:"MALWARE",attributes:42}]]
+      .map(fullHashDetails=>({cacheDuration:"5s",fullHashes:[{fullHash:target.toString("base64"),fullHashDetails}]}))]){
+    let calls=0;
+    const check=createLookup(async()=>++calls===1?reply:match());
+    assert.equal(await check(user,page),"UNAVAILABLE");
+    assert.equal(await check(user,page),"MATCH");
+    assert.equal(calls,2);
+  }
+});
+
+test("429 cools down the provider across callers and expires without caching an error",async()=>{
+  let calls=0,now=100;
+  const check=createLookup(async()=>{
+    if (++calls===1) throw Object.assign(Error(),{status:429,retryMs:120000});
+    return match();
+  },{clock:()=>now});
+  assert.equal(await check(user,page),"LIMIT");
+  now+=61000;
+  assert.equal(await check({...user,uid:"testerTwo"},page),"LIMIT");
+  assert.equal(calls,1);
+  now+=59000;
+  assert.equal(await check(user,page),"MATCH");
+});
+
+test("a prefix expiring during a second lookup cannot clear a URL",async()=>{
+  let now=0;
+  const check=createLookup(async()=>{now+=1500;return {cacheDuration:"1s"}},{clock:()=>now});
+  assert.equal(await check(user,page),"NO_MATCH");
+  assert.equal(await check(user,page+"/other"),"UNAVAILABLE");
+});

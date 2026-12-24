@@ -1,9 +1,22 @@
 """Offline tests of evaluation bookkeeping. No model is trained on synthetic samples."""
 import unittest
-from evaluate_sms import metrics, split, template, template_metrics
+from evaluate_sms import consistent_training, centroid, features, probability, metrics, split, template, template_metrics
 
 
 class EvaluationTest(unittest.TestCase):
+    def test_group_selection_does_not_overweight_repeated_train_rows(self):
+        rows = [("Nộp phí 32", 1), ("Nộp phí 42", 1), ("Mời họp", 0), ("Ưu đãi", 0), ("Ưu đãi", 1)]
+        grouped, count = consistent_training(rows)
+        self.assertEqual((len(grouped), count), (2, 1))
+        self.assertEqual(set(grouped), set(consistent_training(rows[::-1])[0]))
+        with self.assertRaises(ValueError):
+            consistent_training(rows[:2])
+
+    def test_centroid_handles_vietnamese_vectors(self):
+        weights = centroid([("Lịch học", 0), ("Nộp phí", 1)])
+        self.assertLess(probability(weights, features("LỊCH HỌC")), .5)
+        self.assertGreater(probability(weights, features("NỘP PHÍ")), .5)
+
     def test_templates_cannot_cross_partitions(self):
         rows = [(word, i % 2) for i, word in enumerate([
             "Tin mẫu", "Hẹn họp", "Ngày mai", "Bưu kiện", "Giao hàng", "Lịch thi",

@@ -70,7 +70,12 @@ function googleTransport(apiKey) {
     const url=new URL(ENDPOINT);
     for (const p of prefixes) url.searchParams.append("hashPrefixes",p);
     const res=await fetch(url,{signal,redirect:"error",headers:{"X-Goog-Api-Key":apiKey}});
-    if (!res.ok) throw Object.assign(new Error("Provider unavailable"),{status:res.status});
+    if (!res.ok) {
+      const header = res.headers.get("retry-after");
+      await res.body?.cancel().catch(()=>{});
+      const retryMs = header && /^\d+$/.test(header) ? Number(header)*1000 : Date.parse(header)-Date.now();
+      throw Object.assign(new Error("Provider unavailable"),{status:res.status,retryMs});
+    }
     const chunks=[];
     let size=0;
     for await (const part of res.body) {
@@ -84,7 +89,7 @@ function googleTransport(apiKey) {
 
 function createLookup(transport,{clock=Date.now,timeout=4000}={}) {
   const cache=new Map(), users=new Map();
-  let total=0, reset=0, active=0;
+  let total=0, reset=0, active=0, blockedUntil=0;
   return async function lookup(auth, input, signal) {
     if (!allowedUser(auth)) return "DENIED";
     const now=clock();
@@ -100,19 +105,26 @@ function createLookup(transport,{clock=Date.now,timeout=4000}={}) {
     const keys=[...new Set(hashes.map(prefix))];
     const missing=keys.filter(k=>!cache.has(k));
     const answers=new Map(keys.map(k=>[k,cache.get(k)?.matches]));
+    const validThrough=Math.min(...keys.map(k=>cache.get(k)?.until??Infinity));
     if (missing.length) {
       if (!transport) return "UNAVAILABLE";
+      if (now<blockedUntil) return "LIMIT";
+      const deadline=AbortSignal.timeout(timeout);
       active++;
       try {
-        const deadline=AbortSignal.timeout(timeout);
         const control=signal?AbortSignal.any([signal,deadline]):deadline;
         const reply=await transport(missing,control);
         control.throwIfAborted();
         requireValid(typeof reply?.cacheDuration==="string" && /^\d+(?:\.\d{1,9})?s$/.test(reply.cacheDuration));
         const duration=Math.floor(Number(reply.cacheDuration.slice(0,-1))*1000);
-        requireValid(Number.isSafeInteger(duration) && Array.isArray(reply.fullHashes??[]));
+        requireValid(Number.isSafeInteger(duration+clock()) &&
+          (reply.fullHashes===undefined || Array.isArray(reply.fullHashes)));
         const groups=new Map(missing.map(p=>[p,new Set()]));
         for (const row of reply.fullHashes??[]) {
+          requireValid(typeof row?.fullHash==="string" && Array.isArray(row.fullHashDetails) &&
+            row.fullHashDetails.length>0 && row.fullHashDetails.every(d=>
+              typeof d?.threatType==="string" && d.threatType.length>0 &&
+              (d.attributes===undefined || Array.isArray(d.attributes) && d.attributes.every(a=>typeof a==="string"))));
           const bytes=Buffer.from(row.fullHash,"base64"), group=groups.get(prefix(bytes));
           requireValid(bytes.length===32 && bytes.toString("base64")===row.fullHash && group && Array.isArray(row.fullHashDetails));
           // This is a top-level navigation. Skip canaries, frames and unknown attributes.
@@ -127,11 +139,17 @@ function createLookup(transport,{clock=Date.now,timeout=4000}={}) {
         }
       } catch (error) {
         if (signal?.aborted) return "CANCELLED";
-        if (error.status===429) return "LIMIT";
-        if (error.name==="TimeoutError") return "TIMEOUT";
+        if (error?.status===429) {
+          const wait=Number.isSafeInteger(error.retryMs) && error.retryMs>0 ? error.retryMs : 60000;
+          blockedUntil=Math.max(blockedUntil,clock()+wait);
+          return "LIMIT";
+        }
+        if (error?.name==="TimeoutError" || deadline.aborted) return "TIMEOUT";
         return "UNAVAILABLE";
       } finally {active--;}
     }
+    // Do not combine a fresh response with a previously cached prefix that expired mid-request.
+    if (clock()>=validThrough) return "UNAVAILABLE";
     return hashes.some(hash=>answers.get(prefix(hash)).has(hash.toString("base64"))) ? "MATCH" : "NO_MATCH";
   };
 }

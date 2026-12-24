@@ -102,10 +102,10 @@ def probability(weights, x):
     return 1 / (1 + math.exp(-z))
 
 
-def fit(train):
+def fit(train, seed=20261223):
     data = [(features(text), y) for text, y in train]
     weights = [0.0] * (SIZE+1)
-    rng = random.Random(20261223)
+    rng = random.Random(seed)
     for epoch in range(18):
         rng.shuffle(data)
         for x, y in data:
@@ -141,6 +141,48 @@ def template_metrics(rows, predictions):
     if not labels:
         raise ValueError("No consistently labeled templates")
     return len(grouped) - len(labels), metrics(labels, guesses)
+
+
+def consistent_training(rows):
+    """One observation per normalized template. Never inspect test labels to select training data."""
+    groups = defaultdict(list)
+    for row in rows:
+        groups[template(row[0])].append(row)
+    retained = [min(group) for group in groups.values() if len({y for _, y in group}) == 1]
+    if {y for _, y in retained} != {0, 1}:
+        raise ValueError("Need both classes")
+    return retained, sum(len({y for _, y in group}) > 1 for group in groups.values())
+
+
+def centroid(train):
+    # Cosine comparison of class means, expressed as a linear score.
+    means = [Counter(), Counter()]
+    for text, label in train:
+        means[label].update(features(text))
+    norms = [math.sqrt(sum(v*v for v in m.values())) for m in means]
+    if not all(norms):
+        raise ValueError("Empty class vector")
+    return [means[1][i]/norms[1] - means[0][i]/norms[0] for i in range(SIZE)] + [0.0]
+
+
+def compare(train, valid, test):
+    training, conflicts = consistent_training(train)
+    print("unique train templates, excluded conflicts", len(training), conflicts)
+    validation = [features(x) for x, _ in valid]
+    heldout = [features(x) for x, _ in test]
+
+    def evaluate(name, weights):
+        scores = [probability(weights, x) for x in validation]
+        cutoff = max((i/100 for i in range(1, 100)),
+                     key=lambda v: template_metrics(valid, [s >= v for s in scores])[1][-1])
+        estimates = [probability(weights, x) >= cutoff for x in heldout]
+        grouped = template_metrics(test, estimates)[1]
+        print(name, "cut", cutoff, "rows", metrics(test, estimates), "templates", grouped)
+        return grouped[-1]
+
+    evaluate("centroid", centroid(training))
+    trials = [evaluate("dedup-logit-"+str(seed), fit(training, seed)) for seed in (11, 29, 47)]
+    print("template F1 range, fixed split", round(min(trials), 5), round(max(trials), 5))
 
 
 def rules(test):
@@ -181,3 +223,4 @@ if __name__ == "__main__":
         probability(weights, features(text))
     print("desktop Python peak temporary allocated bytes", tracemalloc.get_traced_memory()[1])
     tracemalloc.stop()
+    compare(train, valid, test)
