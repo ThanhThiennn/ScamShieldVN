@@ -1,6 +1,6 @@
 "use strict";
 const {randomBytes} = require("node:crypto");
-const {allowedUser, validRegistration, validAlert, payload, uidPattern, eventPattern} = require("./policy");
+const {allowedUser, validRegistration, validAlert, payload, devicePattern, uidPattern, eventPattern} = require("./policy");
 const {HttpsError} = require("firebase-functions/v2/https");
 
 const maxAge = 30 * 86400000;
@@ -45,7 +45,8 @@ function handlers(db, send) {
   }
 
   async function deliver(recipient, id) {
-    if (!uidPattern.test(recipient) || !eventPattern.test(id)) return 0;
+    if (typeof recipient !== "string" || typeof id !== "string" ||
+        !uidPattern.test(recipient) || !eventPattern.test(id)) return 0;
     const box = db.collection("inbox").doc(recipient);
     const alertRef = box.collection("alerts").doc(id);
     const claim = box.collection("pushClaims").doc(id);
@@ -60,7 +61,9 @@ function handlers(db, send) {
       const now = Date.now();
       if (!validAlert(recipient, id, alert, link.data(), limit.data(), now)) return [];
       const list = Object.entries(registered.data()?.entries || {})
-        .filter(([, d]) => !d.proof && d.until > now).slice(0,5);
+        .filter(([device, d]) => devicePattern.test(device) && d && !Object.hasOwn(d, "proof") &&
+          Number.isSafeInteger(d.until) && d.until > now && d.until <= now + maxAge &&
+          validRegistration({action:"begin",device,token:d.token})).slice(0,5);
       // At most once, even if the Firestore trigger is redelivered.
       tx.create(claim, {at:alert.at});
       return list;
@@ -73,7 +76,10 @@ function handlers(db, send) {
         if (error.code === "messaging/registration-token-not-registered") {
           await db.runTransaction(async tx => {
             const state = (await tx.get(registry)).data();
-            if (state?.entries?.[device]?.token === entry.token) {
+            const current = state?.entries?.[device];
+            // Do not remove a new challenge or a re-confirmed registration after a late send error.
+            if (current && !Object.hasOwn(current, "proof") &&
+                current.token === entry.token && current.until === entry.until) {
               delete state.entries[device];
               tx.set(registry, state);
             }

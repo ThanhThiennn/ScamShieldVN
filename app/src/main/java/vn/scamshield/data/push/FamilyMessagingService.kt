@@ -38,7 +38,9 @@ class FamilyMessagingService : FirebaseMessagingService() {
             return@process
         }
         val prefs = getSharedPreferences("push-receipts", MODE_PRIVATE)
-        val ids = prefs.getString("ids", "").orEmpty().split(',').filter(String::isNotEmpty)
+        val device = FamilyPush.binding(uid) ?: return@process
+        val receiptKey = "ids-$device"
+        val ids = prefs.getString(receiptKey, "").orEmpty().split(',').filter(String::isNotEmpty)
         if (!PushPolicy.accept(data, FamilyPush.binding(uid), ids.toSet())) return@process
         val id = data.getValue("event")
         val db = FirebaseFirestore.getInstance()
@@ -62,10 +64,10 @@ class FamilyMessagingService : FirebaseMessagingService() {
         val notification = Notification.Builder(this, channel)
             .setSmallIcon(R.drawable.ic_notification).setContentTitle("Cảnh báo người thân")
             .setContentText("Mở ScamShield VN để kiểm tra cảnh báo mới.")
-            .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true)
+            .setVisibility(Notification.VISIBILITY_SECRET).setAutoCancel(true)
             .setOnlyAlertOnce(true).setContentIntent(tap).build()
         if (FamilyPush.binding(uid) != data["device"] || FirebaseAuth.getInstance().currentUser?.uid != uid) return@process
         manager.notify(id, 1, notification)
-        prefs.edit { putString("ids", (ids + id).takeLast(64).joinToString(",")) }
+        prefs.edit { putString(receiptKey, (ids + id).takeLast(64).joinToString(",")) }
     }
 }

@@ -91,6 +91,10 @@ object FamilyPush {
         if (!BuildConfig.PUSH_ENABLED) return
         val device = binding(uid) ?: return
         prefs.edit { clear() }
+        context.getSharedPreferences("push-receipts", Context.MODE_PRIVATE).edit {
+            remove("ids-$device")
+            remove("ids")
+        }
         state.value = Registration.OFF
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.activeNotifications.filter { it.notification.channelId == "family_alerts" }

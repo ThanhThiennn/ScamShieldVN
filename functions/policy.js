@@ -2,12 +2,12 @@
 
 const uidPattern = /^[A-Za-z0-9_-]{8,128}$/;
 const eventPattern = /^[A-Za-z0-9]{20}$/;
-const devicePattern = /^[a-f0-9-]{36}$/;
+const devicePattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const sameKeys = (data, keys) => data && Object.keys(data).sort().join(",") === keys;
 const timestamp = value => typeof value?.toMillis === "function" ? value.toMillis() : NaN;
 
 function allowedUser(auth) {
-  return uidPattern.test(auth?.uid ?? "") && auth.token?.email_verified === true;
+  return typeof auth?.uid === "string" && uidPattern.test(auth.uid) && auth.token?.email_verified === true;
 }
 
 function validRegistration(input) {
@@ -38,4 +38,4 @@ function validAlert(recipient, id, alert, link, limit, now) {
 function payload(id, device) {
   return {kind:"family", event:id, device};
 }
-module.exports = {allowedUser, validRegistration, validAlert, payload, uidPattern, eventPattern};
+module.exports = {devicePattern,allowedUser, validRegistration, validAlert, payload, uidPattern, eventPattern};

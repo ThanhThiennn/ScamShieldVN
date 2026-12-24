@@ -8,9 +8,16 @@ const {handlers} = require("./handlers");
 
 initializeApp();
 const options = {region:"asia-southeast1", maxInstances:3};
-const {register,deliver} = handlers(getFirestore(), message => getMessaging().send(message));
+// Neither Firebase Emulator nor a demo project may deliver to the real FCM service.
+function dispatch(message) {
+  if (process.env.FUNCTIONS_EMULATOR === "true" || process.env.FIRESTORE_EMULATOR_HOST ||
+      process.env.GCLOUD_PROJECT?.startsWith("demo-")) return Promise.resolve("emulated");
+  if (process.env.GCLOUD_PROJECT !== "scamshieldvn-mmb") throw Error("Unexpected project");
+  return getMessaging().send(message);
+}
+const {register,deliver} = handlers(getFirestore(), dispatch);
 
-exports.familyDevice = onCall(options, async request => {
+exports.familyDevice = onCall({...options,enforceAppCheck:true}, async request => {
   try { return await register(request); }
   catch (error) {
     if (error instanceof HttpsError) throw error;

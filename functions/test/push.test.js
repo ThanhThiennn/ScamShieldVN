@@ -69,3 +69,36 @@ test("emulator transactions, proof of receipt, replay and revocation", {
   assert.equal(await deliver(recipient,next),0);
   assert.equal(sent.length,2);
 });
+
+test("refuse malformed device identifiers and non-string principals", () => {
+  assert.equal(validRegistration({action:"remove", device:"-".repeat(36)}),false);
+  assert.equal(allowedUser({...auth,uid:[recipient]}),false);
+});
+
+test("concurrent redelivery claims once and preserves a new challenge on stale token errors", {
+  skip: !/^127\.0\.0\.1:\d{1,5}$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? "")
+}, async t => {
+  const {initializeApp,deleteApp} = require("firebase-admin/app");
+  const {getFirestore,Timestamp} = require("firebase-admin/firestore");
+  const app = initializeApp({projectId:"demo-scamshield-vn"}, "race");
+  const db = getFirestore(app);
+  t.after(async()=>{await db.terminate();await deleteApp(app)});
+  const reg = db.doc("pushRegistrations/"+recipient);
+  const time = Timestamp.now();
+  const event = "R".repeat(20);
+  const entry = {token:"t".repeat(64),until:Date.now()+120000};
+  await reg.set({entries:{[device]:entry,[randomUUID()]:{...entry,proof:"pending"},
+    [randomUUID()]:{token:"bad",until:entry.until}}});
+  await db.doc("links/"+alert.link).set({...link,at:time});
+  await db.doc("inbox/"+recipient+"/alerts/"+event).set({...alert,at:time});
+  await db.doc("inbox/"+recipient+"/limits/"+sender).set({event,at:time});
+  let attempts = 0;
+  const {deliver} = require("../handlers").handlers(db,async () => {
+    attempts++;
+    await reg.set({entries:{[device]:{...entry,proof:"p".repeat(48)}}});
+    throw Object.assign(new Error("stale"),{code:"messaging/registration-token-not-registered"});
+  });
+  await Promise.all([deliver(recipient,event),deliver(recipient,event)]);
+  assert.equal(attempts,1);
+  assert.ok((await reg.get()).data().entries[device].proof);
+});
