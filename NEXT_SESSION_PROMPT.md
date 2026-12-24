@@ -1,3 +1,13 @@
+## Tiếp quản phát hiện v5 · 25/12/2026
+
+Đọc AGENTS.md và [checkpoint](DETECTION_UPGRADE_CHECKPOINT.md) trước phần lịch sử bên dưới. Nhánh feature/detection-security-20261225, mã sản phẩm 261dbb7, báo cáo 5a9e115. Kiểm tra lại git status -sb, git rev-parse HEAD, git log --oneline HEAD --not --remotes. Không stage gradle.properties, docs/TEST_REPORT.md hay CHATGPT_HANDOVER.md cục bộ. Không push, merge hoặc triển khai dịch vụ.
+
+Guest 0.8 (7) ở app/build/outputs/detection-guest-261dbb7, không dùng làm Cloud. 135 JVM, 23 + 1 Android đạt trên AVD API 36, Lint 0 lỗi 19 cảnh báo. Chưa chạy Release, Demo, Cloud hay điện thoại thật trong đợt này. Google và Facebook giữ kết quả đã nghiệm thu ở phiên trước. Không mở Gemini, liên kết thật, Shared Cache production hoặc LiteRT. Thêm -PgeminiReady=false vào lệnh Guest, giữ nguyên cấu hình cá nhân.
+
+Ưu tiên [P1–P6 điện thoại](docs/PHYSICAL_QR_TEST_GUIDE.md) khi có thiết bị được cấp quyền. [Holdout nội bộ](docs/ERROR_ANALYSIS.md) cùng tác giả, F1 0,554 tại 35, bỏ sót 74/120, gồm 18/18 G4. Không dùng để chọn tham số hoặc tuyên bố kiểm chứng ngoài mẫu. Trước khi điều chỉnh vòng sau, cần dữ liệu đánh giá mới, gán nhãn độc lập và khóa trước. Chưa sửa UIT.
+
+---
+
 # Tiếp quản ScamShield VN 0.8 · Codex · 25/12/2026
 
 Tiếp tục từ workspace `D:\ScamShieldVN\ScamShieldVN`, kho `https://github.com/ThanhThiennn/ScamShieldVN`. Làm việc bằng tiếng Việt, tuần tự và ưu tiên yêu cầu mới nhất của chủ dự án. Dùng workspace này, không clone lại. Bản mới nhất nằm trong working tree.

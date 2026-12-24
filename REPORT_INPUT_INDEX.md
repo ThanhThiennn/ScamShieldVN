@@ -46,3 +46,10 @@ Bản nộp 24/12/2026 dùng khung UIT Nhóm 11, mã ứng dụng `be3adfa`, [k�
 - Kết quả, hiệu năng, trạng thái merge. Xem PROGRESS.md, APK_MANIFEST.md và [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5). Dùng git log và git shortlog để kiểm tra công việc Sơn, Thiên theo [lịch sử tích hợp](docs/INTEGRATION_GUIDE.md). Tránh gán tác giả theo người nhấn merge.
 - Ảnh thật. Hai tệp build/qa/compact.png và build/qa/large.png trên máy QA từ lần kiểm tra giao diện trước là ảnh chụp Guest AVD, không nằm trong Git. Đối chiếu phiên bản trước khi sử dụng. test-fixtures/ là đầu vào tổng hợp. Ưu tiên tự chụp lại ảnh sạch khi [demo](docs/DEMO_GUIDE.md). Chưa có ảnh kiểm thử phần cứng.
 - Bổ sung thủ công tên lớp, giảng viên, họ tên, mã sinh viên, ngày nộp, quy định trích dẫn, ảnh hai thành viên tự cho phép và nhận xét thiết bị thật. Không tự đặt tên người, số liệu, kết quả kiểm thử hay điểm đánh giá.
+
+## Nâng cấp phát hiện · 25/12/2026
+
+- [Taxonomy](docs/SCAM_TAXONOMY.md), [nguồn đã đối chiếu](docs/DATASET_SOURCES.md), [mô tả tập](docs/DATASET_CARD.md), [manifest](benchmark/manifest.json).
+- [SMS](docs/RULE_ENGINE_DESIGN.md), [URL](docs/URL_SECURITY_DESIGN.md), [QR, sơ đồ, AVD và hiệu năng](docs/QR_SECURITY_DESIGN.md), [VietQR](docs/VIETQR_PARSER_DESIGN.md).
+- [Giao thức](docs/EVALUATION_PROTOCOL.md), [bảng](docs/EVALUATION_REPORT.md), [lỗi](docs/ERROR_ANALYSIS.md), [biểu đồ SVG](benchmark/results/f1.svg), [kết quả JSON](benchmark/results/summary.json), [lệnh tái chạy](benchmark/run.ps1).
+- [Hướng dẫn điện thoại và bằng chứng AVD riêng](docs/PHYSICAL_QR_TEST_GUIDE.md). Bộ Guest ở app/build/outputs/detection-guest-261dbb7. Đây là bằng chứng thử cục bộ, không dùng thay kết quả hiện trường.
