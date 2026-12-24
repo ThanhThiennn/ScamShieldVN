@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.7 · Nghiệm thu Android và cache
+
+Sau 090dc88, PASS Guest 21/21, Demo 30/30 sau sửa ca test HTTP local, quyền thông báo bị từ chối 1/1. Ban đầu Demo 29/30 vì SDK Functions yêu cầu khóa cấu hình hợp lệ. Không chỉnh mã sản phẩm để né yêu cầu. Cloud AVD ngoại tuyến khóa hai provider chưa cấu hình, nút khách PASS. Trung vị 5 lần mở lạnh Cloud 0.6 và 0.7 là 3.081 và 3.184 ms. Không ghi nhận crash/ANR ứng dụng trong bộ đệm kiểm tra. Bốn APK có SHA-256, chứng thư Debug đã đối chiếu.
+
 ## 0.7 · Safe Browsing, LiteRT và kiểm thử hồi quy
 
 Kế thừa 3811b8b. Backend v5 chạy loopback, 7/7 ca dùng transport thay thế. Demo chỉ nhận hai tình huống tổng hợp. Python 3/3, 597 SMS test, F1 logistic 71,94% và 71,73% theo nhóm nhất quán. Giữ luật 35/70. Build 4 APK, mỗi cấu hình 118/118 JVM, Lint 0 lỗi. Guest 21/21 Android, mẫu 80 điểm PASS.

@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.7 · Nghiệm thu Android và cache
+
+Chưa có thiết bị thật. Chưa đăng nhập Google hoặc Facebook thật. Cần quản trị viên thiết lập theo docs/SOCIAL_AUTH_SETUP.md và kiểm thử sau khi build lại Cloud. Không merge khi chưa nghiệm thu.
+
 ## 0.7 · Safe Browsing, LiteRT và kiểm thử hồi quy
 
 Chưa nối API v5 thật hoặc triển khai UI Safe Browsing. Cần backend đủ điều kiện. LiteRT chờ nhãn scam riêng. Các mẫu U10, U11, U18, U20 vẫn phân loại sai.

@@ -1,3 +1,20 @@
+# An toàn bản 0.7 · 24/12/2026
+
+| Hạng mục | Trạng thái | Phạm vi |
+|---|---|---|
+| Firestore Rules | PASS 25/25 | Emulator, chạy tuần tự để tránh hai tiến trình cùng làm sạch dữ liệu. Chặn giả UID, email không đủ điều kiện, đọc token, ghi cache, thiếu đồng thuận, trùng và vượt giới hạn. |
+| Auth | PASS cục bộ | Hợp đồng điều phối Google, Facebook, lỗi, hủy, xung đột và giới hạn gỡ phương thức. Cloud AVD cho thấy cả hai nút bị khóa khi thiếu cấu hình. |
+| OAuth, liên kết và thu hồi thật | BLOCKED | Chưa có SHA trên cấu hình dự án và OAuth client Google, chưa có cấu hình Meta. Chưa thử trình duyệt, chuyển sang ứng dụng nhà cung cấp, hủy Activity và tài khoản bị vô hiệu hóa thật. |
+| Đăng ký thiết bị | PASS 6/6 | Handler dùng giao dịch và bộ gửi thay thế. Kiểm tra chuyển quyền sau thử thách. FCM thực tế chưa nghiệm thu. |
+| Functions | PASS 2/2 | Node 22.24.0, callable cấm khi thiếu quyền, trigger Firestore tạo dấu xử lý. Admin SDK cần IAM riêng và kiểm tra nghiệp vụ. |
+| Safe Browsing | PASS 7/7 | Dữ liệu tổng hợp, kiểm thử xử lý băm, lỗi và giới hạn backend. Chưa kích hoạt API Google. |
+| APK | PASS 4/4 theo cấu hình | Kiểm tra package, chữ ký Debug, Release unsigned, dự án, điểm đến emulator, cách ly Facebook, App Check và một số chuỗi nhạy cảm. Không chứng minh vắng mặt mọi lỗ hổng. |
+| Gemini | NOT RUN thật | Hồi quy mapper, cache, fallback bằng mock. Chủ dự án phụ trách kiểm tra dịch vụ. |
+
+Không bật billing, không deploy. Không thay quyền App Check. Bản Cloud có cấu hình Firebase dành cho client. Không dùng API key ứng dụng Android làm ranh giới phân quyền. Meta Client Token về bản chất đọc được từ APK khi cấu hình, tuyệt đối không dùng App Secret cho mục này. Chưa kiểm thử quyền của hệ thống production sau khi thay đổi Rules trên mã nguồn.
+
+---
+
 # Rà soát an toàn bản 0.6
 
 Ngày 24/12/2026. Phạm vi gồm mã nguồn, thiết bị Android ảo API 36 và dự án giả lập demo-scamshield-vn. Kết quả chỉ áp dụng cho các ca và dữ liệu đã thử. Không kiểm thử xâm nhập dịch vụ đang vận hành.

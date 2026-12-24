@@ -80,6 +80,83 @@ class LocalFirebaseTest {
         }
     }
 
+    @Test fun syntheticWebRiskOnFunctionsEmulator() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        assumeTrue(androidx.test.platform.app.InstrumentationRegistry.getArguments()
+            .getString("localFunctions") == "synthetic")
+        runBlocking {
+            // The Functions SDK also initializes Firebase Installations, which needs a real API key.
+            // Exercise the callable HTTP protocol strictly against the local demo instead.
+            suspend fun fixture(value: String, status: Int): String = withContext(Dispatchers.IO) {
+                val host = BuildConfig.DEMO_HOST
+                check(host == "10.0.2.2" || host == "127.0.0.1")
+                val endpoint = URL("http://$host:5001/demo-scamshield-vn/asia-southeast1/webRiskFixture")
+                val connection = endpoint.openConnection() as java.net.HttpURLConnection
+                try {
+                    connection.instanceFollowRedirects = false
+                    connection.connectTimeout = 5_000
+                    connection.readTimeout = 20_000
+                    connection.requestMethod = "POST"
+                    connection.doOutput = true
+                    connection.setRequestProperty("Content-Type", "application/json")
+                    auth.currentUser?.let { user ->
+                        val proof = requireNotNull(user.getIdToken(false).await().token)
+                        connection.setRequestProperty("Authorization", "Bearer $proof")
+                    }
+                    val body = JSONObject().put("data", JSONObject().put("sample", value))
+                    connection.outputStream.use { it.write(body.toString().toByteArray()) }
+                    assertEquals(status, connection.responseCode)
+                    val stream = if (status == 200) connection.inputStream else connection.errorStream
+                    val response = JSONObject(stream.bufferedReader().use { it.readText() })
+                    if (status != 200) return@withContext response.getJSONObject("error").getString("status")
+                    val result = response.getJSONObject("result")
+                    check(result.getBoolean("mock"))
+                    result.getString("verdict")
+                } finally {
+                    connection.disconnect()
+                }
+            }
+            try {
+                auth.signOut()
+                assertEquals("PERMISSION_DENIED", fixture("flag", 403))
+                register()
+                assertEquals("MATCH", fixture("flag", 200))
+                assertEquals("NO_MATCH", fixture("unlisted", 200))
+                assertEquals("INVALID_ARGUMENT", fixture("url", 400))
+            } finally { auth.signOut() }
+        }
+    }
+
+    @Test fun accountRepositoryReauthAndSwitch() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        val repo = FirebaseAccounts(auth)
+        runBlocking {
+            try {
+                val address = "qa-" + UUID.randomUUID() + "@example.test"
+                val secret = UUID.randomUUID().toString()
+                val a = repo.register(address, secret).getOrThrow()
+                assertFalse(a.verified)
+                assertTrue("password" in a.methods)
+                repo.logout().getOrThrow()
+                assertNull(repo.session.value)
+                assertTrue(repo.login(address, secret.reversed()).isFailure)
+                val again = repo.login(address, secret).getOrThrow()
+                assertEquals(a.uid, again.uid)
+                assertEquals(a.createdAt, again.createdAt)
+                val proof = com.google.firebase.auth.EmailAuthProvider.getCredential(address, secret)
+                repo.reauthenticate(a.uid, proof)
+                repo.logout().getOrThrow()
+                val b = register()
+                assertTrue(runCatching { repo.reauthenticate(a.uid, proof) }.isFailure)
+                assertEquals(b, repo.refreshAccount().getOrThrow().uid)
+                assertTrue(repo.session.value!!.verified)
+            } finally {
+                auth.signOut()
+                repo.close()
+            }
+        }
+    }
+
     @Test fun reviewedPlanRoundTrip() {
         assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
         assumeTrue(androidx.test.platform.app.InstrumentationRegistry.getArguments()

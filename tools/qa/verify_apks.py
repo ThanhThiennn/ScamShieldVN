@@ -22,7 +22,7 @@ def verify(apk, mode):
     expected = PACKAGE if mode.startswith("cloud") else PACKAGE + "." + mode.split("-")[0]
     badging = subprocess.check_output([TOOLS / "aapt.exe", "dump", "badging", apk],
                                       encoding="utf-8", errors="replace")
-    require(badging.startswith(f"package: name='{expected}' versionCode='5' versionName='0.6'"), "wrong package/version")
+    require(badging.startswith(f"package: name='{expected}' versionCode='6' versionName='0.7'"), "wrong package/version")
     for marker in ("sdkVersion:'26'", "targetSdkVersion:'37'", "application-icon-",
                    "launchable-activity: name='vn.scamshield.MainActivity'", "android.permission.CAMERA",
                    "android.permission.POST_NOTIFICATIONS"):
@@ -42,11 +42,12 @@ def verify(apk, mode):
         resources = z.read("resources.arsc")
         require((b"scamshieldvn-mmb" in resources) == mode.startswith("cloud"), "Firebase project")
         require(("res/xml/local_firebase_network.xml" in z.namelist()) == mode.startswith("demo"), "network policy")
-        debug_provider = integrity = host = False
+        debug_provider = integrity = host = facebook = False
         for item in z.namelist():
             if not re.fullmatch(r"classes\d*\.dex", item):
                 continue
             data = z.read(item)
+            facebook |= b"com/facebook/login/LoginManager;" in data
             debug_provider |= b"DebugAppCheckProviderFactory" in data
             integrity |= b"PlayIntegrityAppCheckProviderFactory" in data
             host |= b"10.0.2.2" in data
@@ -54,6 +55,7 @@ def verify(apk, mode):
                            b"BEGIN PRIVATE KEY-----\n", b"BEGIN RSA PRIVATE KEY-----\n"):
                 require(marker not in data, "review sensitive strings")
         require(host == mode.startswith("demo"), "unexpected emulator host")
+        require(facebook == mode.startswith("cloud"), "Facebook SDK isolation")
         require(debug_provider == (not release), "wrong App Check debug provider")
         if release:
             require(integrity, "release provider")

@@ -2,6 +2,7 @@ param(
     [ValidatePattern('^emulator-\d+$')][string]$Serial = "emulator-5554",
     [string]$SdkPath = "$env:LOCALAPPDATA/Android/Sdk",
     [string]$ArtifactDirectory,
+    [switch]$LocalFunctions,
     [switch]$PublishedPlan
 )
 $ErrorActionPreference = "Stop"
@@ -36,6 +37,7 @@ foreach ($file in @($app, $tests)) {
 
 function Invoke-DemoSuite([string[]]$Filter, [int]$Minimum) {
     $cacheArgs = if ($PublishedPlan) { @('-e','publishedPlan','synthetic') } else { @() }
+    if ($LocalFunctions) { $cacheArgs = @($cacheArgs) + @('-e','localFunctions','synthetic') }
     $result = & $adb -s $Serial shell am instrument -w @cacheArgs @Filter "$package.test/androidx.test.runner.AndroidJUnitRunner"
     $code = $LASTEXITCODE
     $result | Where-Object { $_ -match '^(Time: [0-9.,]+|OK \(\d+ tests?\)|FAILURES!!!|Tests run: [\d, :a-zA-Z]+)$' }

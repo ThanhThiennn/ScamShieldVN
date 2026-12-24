@@ -1,3 +1,13 @@
+# Kiểm thử dữ liệu 0.7
+
+- PASS 25/25 Firestore Emulator khi chạy tuần tự. Lượt đầu 24/25 do các file test chạy song song trên cùng dữ liệu. Dùng node --test --test-concurrency=1 rules-tests/*.test.js bên trong Auth và Firestore Emulator. Không dùng kết quả đồng thời bị nhiễu.
+- PASS 30/30 Demo Android sau khi thay đường gọi kiểm thử callable. Dùng demo-scamshield-vn với Auth 9099, Firestore 8080, Functions 5001. Xuất bản kế hoạch mẫu bằng node functions/cache-admin.js publish trong môi trường giả lập, sau đó dùng rules-tests/android.ps1 với -PublishedPlan và -LocalFunctions trên AVD thử riêng. Không chạy trên máy người dùng.
+- Phiên email thử gồm đăng ký, đăng nhập, xác thực lại và đổi tài khoản. Đối chiếu quyền chia sẻ, hủy liên kết, lịch sử, báo cáo trùng, khôi phục kết nối và cache. Không thay schema Room v3. Không dùng dữ liệu của nhà cung cấp thật.
+- PASS đọc chung hai tài khoản và dùng Room ngoại tuyến. Số đo đơn lẻ theo thứ tự hồ sơ A/B, đơn vị micro giây. Đọc shared 96370/21924, đọc Room 1340/2711, trượt hai tầng với hàm giả lập 38415/29543. Không đo độ trễ API Gemini.
+- PASS 6/6 handler mô phỏng và 2/2 smoke test với Node 22.24.0. Không thử giao hàng thật. Không có bằng chứng đăng nhập OAuth hoặc liên kết hai phương thức thật cùng UID, cần kiểm thử sau cấu hình.
+
+---
+
 # Kiểm thử dữ liệu và backend 0.6 · 24/12/2026
 
 Mã ứng dụng c2b0586. Kiểm thử cache trên AVD ở 74d657d. Guest và Demo dùng Android API 36. Tất cả dữ liệu ghi thử nằm trên AVD hoặc Firebase Emulator demo-scamshield-vn. Không xem kết quả của Emulator là bằng chứng đã triển khai trên dịch vụ thật.
