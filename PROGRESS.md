@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.7 · Safe Browsing, LiteRT và kiểm thử hồi quy
+
+Kế thừa 3811b8b. Backend v5 chạy loopback, 7/7 ca dùng transport thay thế. Demo chỉ nhận hai tình huống tổng hợp. Python 3/3, 597 SMS test, F1 logistic 71,94% và 71,73% theo nhóm nhất quán. Giữ luật 35/70. Build 4 APK, mỗi cấu hình 118/118 JVM, Lint 0 lỗi. Guest 21/21 Android, mẫu 80 điểm PASS.
+
 ## 0.7 · Firebase, dữ liệu và Node 22
 
 Mã đăng nhập 347fe97. Rules kiểm tra email không rỗng. PASS 25/25 khi chạy tuần tự, lần đầu 24/25 do các tệp cùng làm trống dữ liệu. Đã sửa lỗi cú pháp policy.js phát hiện ở lần thử đầu. FCM giả lập 6/6 với chuyển chủ sau xác nhận, kiểm tra chỉ mục pushOwners phía server. Functions Emulator Node 22.24.0 PASS callable từ chối thiếu quyền và trigger ghi claim. Không gửi FCM thật.

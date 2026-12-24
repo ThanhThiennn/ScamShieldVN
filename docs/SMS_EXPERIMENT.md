@@ -1,5 +1,11 @@
 # Thí nghiệm phân loại SMS tiếng Việt trên máy phát triển
 
+## Kiểm tra độ nhạy 0.7
+
+Chia 1.812 mẫu học, 404 mẫu xác thực và 597 mẫu kiểm tra. Ở ngưỡng 0,55 chọn trên tập xác thực, logistic có TP 100, FP 20, TN 419, FN 58. Precision 83,33%, recall 63,29%, F1 71,94%. Trên 562 mẫu câu chuẩn hóa khác nhau, loại một nhóm có nhãn mâu thuẫn khỏi thống kê phụ. Với 561 nhóm còn lại, TP 85, FP 20, TN 409, FN 47, precision 80,95%, recall 64,39% và F1 71,73%. Luật trên cùng nhóm có TP 2, FP 23, TN 406, FN 130. Bộ nhãn gộp quảng cáo và lừa đảo nên không dùng để hiệu chỉnh ngưỡng scam.
+
+Đo Python trên máy phát triển được 0,16 ms trung bình, 68.724 byte cấp phát tạm cực đại theo phép đo Python và 32.772 byte trọng số float32. Không suy ra độ trễ hay bộ nhớ Android. Chưa xuất LiteRT. Cần nhãn riêng quảng cáo, lừa đảo và tin hợp lệ, kiểm soát quyền phân phối và tập kiểm tra mới ngoài nguồn trước khi cân nhắc tích hợp.
+
 ## Mục tiêu và phạm vi
 
 So sánh hai cách phân biệt nhãn 0 và 1 của bộ dữ liệu bên ngoài. Nhãn 1 gộp **tin rác và lừa đảo**. Tin quảng cáo có thể thuộc nhãn 1 dù không có yêu cầu OTP, thanh toán trước hoặc đường dẫn bất thường. Không dùng kết quả này làm bằng chứng ứng dụng nhận biết được từng ấy phần trăm vụ lừa đảo.

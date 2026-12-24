@@ -125,6 +125,24 @@ def metrics(rows, predictions):
             round(tp/max(1,tp+fn), 5), 2*tp/max(1,2*tp+fp+fn))
 
 
+def template_metrics(rows, predictions):
+    """Additional sensitivity analysis. One vote per consistent normalized template."""
+    if len(rows) != len(predictions):
+        raise ValueError("Mismatched samples")
+    grouped = defaultdict(list)
+    for (text, label), guess in zip(rows, predictions):
+        grouped[template(text)].append((label, int(guess)))
+    labels, guesses = [], []
+    for members in grouped.values():
+        if len({y for y, _ in members}) != 1:
+            continue
+        labels.append(("", members[0][0]))
+        guesses.append(sum(g for _, g in members) * 2 >= len(members))
+    if not labels:
+        raise ValueError("No consistently labeled templates")
+    return len(grouped) - len(labels), metrics(labels, guesses)
+
+
 def rules(test):
     cache = Path(os.getenv("GRADLE_USER_HOME", Path.home()/".gradle"))
     jar = next((cache/"caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib").rglob("kotlin-stdlib-2.3.21.jar"))
@@ -150,11 +168,14 @@ if __name__ == "__main__":
     threshold = max((i/20 for i in range(2,19)), key=lambda t: metrics(valid, [s >= t for s in scores])[-1])
     print("validation threshold", threshold, "float32 bytes", 4*len(weights))
     print("TP FP TN FN accuracy precision recall F1")
-    print("rule", *metrics(test, rules(test)))
+    baseline = rules(test)
+    print("rule", *metrics(test, baseline))
+    print("rule template conflicts,metrics", *template_metrics(test, baseline))
     start = time.perf_counter()
     guesses = [probability(weights, features(text)) >= threshold for text, _ in test]
     print("desktop Python mean ms", round(1000*(time.perf_counter()-start)/len(test), 3))
     print("logistic", *metrics(test, guesses))
+    print("logistic template conflicts,metrics", *template_metrics(test, guesses))
     tracemalloc.start()
     for text, _ in test:
         probability(weights, features(text))

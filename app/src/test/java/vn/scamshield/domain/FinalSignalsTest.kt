@@ -88,4 +88,20 @@ class FinalSignalsTest {
         assertNull(UrlRules.qrDestination("https://shop.example/app.apk"))
         assertNull(UrlRules.qrDestination("https://shop.example:8443/confirm"))
     }
+
+    @Test fun auditKnownFalsePositivesAndMissesWithoutPerSiteExceptions() {
+        val examples = listOf(
+            "https://downloads.example/internal-tools.apk" to 35,
+            "https://lazad.example/catalog" to 45,
+            "https://account-service.example/confirm" to 0,
+            "https://tinyurl.com/scamshield-eval-placeholder" to 15
+        )
+        for ((url, score) in examples) {
+            val scan = engine.analyzeUrl(url).getOrThrow()
+            assertEquals(score, scan.score)
+            if (score > 0) assertNull(UrlRules.qrDestination(url))
+        }
+        assertEquals(0, engine.analyzeUrl("https://lazada.vn/catalog").getOrThrow().score)
+        assertEquals(0, engine.analyzeUrl("https://shop.example/?item=package.apk").getOrThrow().score)
+    }
 }

@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.7 · Safe Browsing, LiteRT và kiểm thử hồi quy
+
+Chưa nối API v5 thật hoặc triển khai UI Safe Browsing. Cần backend đủ điều kiện. LiteRT chờ nhãn scam riêng. Các mẫu U10, U11, U18, U20 vẫn phân loại sai.
+
 ## 0.7 · Firebase, dữ liệu và Node 22
 
 Cần xét duyệt trước khi deploy. Chưa có môi trường FCM production. Kiểm thử đăng nhập email trên AVD cùng gói cuối.
