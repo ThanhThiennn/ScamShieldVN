@@ -1,0 +1,19 @@
+# Nâng cấp phát hiện · feature/detection-security-20261225
+
+Đọc AGENTS.md và mục cuối tại đây. HEAD ghi ngay trước commit tương ứng. Kiểm tra lại bằng git status -sb, git log -5 --oneline và git diff. Không stage gradle.properties, cấu hình, APK hay docs/TEST_REPORT.md có sẵn. CHATGPT_HANDOVER.md ban đầu là untracked. Gốc 0547407 có 19 commit ngoài refs origin. Bản sao cục bộ app/build/outputs/detection-before-0547407 gồm history.bundle, source.tar loại cấu hình, apk, reports, test-results, manifest.csv (bỏ qua sha.csv dở dang). Giữ nguyên thư mục này, tránh clean.
+
+Mục tiêu theo thứ tự là taxonomy và protocol, khóa mẫu, baseline, URL, SMS, QR ảnh và chia sẻ, điều hướng, VietQR, đo kiểm, lỗi, thiết bị, báo cáo. Chưa có thiết bị ADB nên BLOCKED_MANUAL cho điện thoại. Không đổi Firebase, Auth, Gemini, Account Linking, LiteRT hay UIT. Chạy .\gradlew.bat -PfirebaseMode=guest :app:assembleDebug :app:testDebugUnitTest :app:lintDebug. Sao lưu trước đổi mode. Không push.
+
+## 2026-12-25T04:50:17.0736036+07:00 · bb8dff3 · 4 mục thay đổi trước ghi sổ
+Tiếp quản 0.8 (7), tách commit bb8dff3 bảo toàn mã đã nghiệm thu. Google và Facebook có bằng chứng đăng nhập AVD trong PROGRESS và docs/TEST_REPORT.
+
+Tệp liên quan gồm checkpoint, PROGRESS. Báo cáo cũ 49 JVM đạt, Lint 0 lỗi 17 cảnh báo. ADB trống. Chưa build mới. Manifest v1 SHA-256 chưa khóa.
+
+Bước tiếp theo → Xác minh nguồn, lập taxonomy và protocol trước khi tạo mẫu.
+
+## 2026-12-25T04:52:29.6348729+07:00 · bb8dff3 · 8 mục thay đổi trước ghi sổ
+Chốt taxonomy 4 nhóm 15 dạng, protocol và nguồn A–D. Tập giữ lại có cùng tác giả.
+
+Tệp liên quan gồm docs/SCAM_TAXONOMY, DATASET_SOURCES, EVALUATION_PROTOCOL (.md). Đã mở và kiểm tra 4 nguồn, 2 trang thương hiệu. Guest cần thêm -PgeminiReady=false cho từng lần chạy. Manifest v1 SHA-256 chưa khóa.
+
+Bước tiếp theo → Ghi và khóa mẫu, lưu đầu ra baseline development.

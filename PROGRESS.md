@@ -266,3 +266,17 @@ Từ 6f4d620, nhánh feature/verified-services-20261224. Sao lưu 61 tệp. AI L
 - Tiếp theo chạy git diff --cached --check, git fetch origin, gh pr view 5, xác nhận cây merge và kiểm tra bắt buộc. Không ghi đè main hoặc tự xóa nhánh.
 
 Các mốc trước merge nằm trong Git. Sau khi merge, xem khối kết quả cuối tại [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5) và hai tệp máy build `app/build/outputs/handoff/PROGRESS.md`, `app/build/outputs/handoff/APK_MANIFEST.md`. Mốc source của ứng dụng là fcaba0a. Các thay đổi sau đó chỉ thuộc kiểm thử và bàn giao. Khi tiếp quản, chạy git status -sb, git fetch origin, gh pr view 5 --json state,mergedAt,mergeCommit và git log -1 origin/main trước khi quyết định làm tiếp.
+
+## 2026-12-25T04:50:17.0736036+07:00 · bb8dff3 · 4 mục thay đổi trước ghi sổ
+Tiếp quản 0.8 (7), tách commit bb8dff3 bảo toàn mã đã nghiệm thu. Google và Facebook có bằng chứng đăng nhập AVD trong PROGRESS và docs/TEST_REPORT.
+
+Tệp liên quan gồm checkpoint, PROGRESS. Báo cáo cũ 49 JVM đạt, Lint 0 lỗi 17 cảnh báo. ADB trống. Chưa build mới. Manifest v1 SHA-256 chưa khóa.
+
+Bước tiếp theo → Xác minh nguồn, lập taxonomy và protocol trước khi tạo mẫu.
+
+## 2026-12-25T04:52:29.6348729+07:00 · bb8dff3 · 8 mục thay đổi trước ghi sổ
+Chốt taxonomy 4 nhóm 15 dạng, protocol và nguồn A–D. Tập giữ lại có cùng tác giả.
+
+Tệp liên quan gồm docs/SCAM_TAXONOMY, DATASET_SOURCES, EVALUATION_PROTOCOL (.md). Đã mở và kiểm tra 4 nguồn, 2 trang thương hiệu. Guest cần thêm -PgeminiReady=false cho từng lần chạy. Manifest v1 SHA-256 chưa khóa.
+
+Bước tiếp theo → Ghi và khóa mẫu, lưu đầu ra baseline development.
