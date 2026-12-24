@@ -1,5 +1,74 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.8 · Nghiệm thu ba lỗi cốt lõi · 25/12/2026
+
+Nhánh `feature/verified-services-20261224`, HEAD `0547407f1f8aac68a3b0925dc61b453c0e2d78c1`. Không đổi mã sản phẩm, JVM hoặc cấu hình của chủ dự án. Cloud `:app:lintDebug` PASS, 0 lỗi và 17 cảnh báo. Kế thừa JVM 49/49 và Room 3.600 dòng. Sao lưu Cloud, build offline Demo và androidTest với Gemini tắt riêng cho lệnh Demo. Cài -r trên Medium_Phone_API_36, SHA-256 hai gói khớp. Chỉ chạy 3 ca AndroidJUnitRunner dưới đây. Auth và Firestore Emulator dùng demo-scamshield-vn, Rules cục bộ, đã dừng sau kiểm thử.
+
+- PASS `LocalFirebaseTest#highQueueRetryHasOneDelivery`. Giữ lượt gửi đầu, lấp bộ đệm với lượt hai, kiểm tra lượt ba có cờ thử lại và đúng ID. Giải phóng hàng đợi rồi xác nhận hai lần. Kết quả gửi 1/1, 0/1, 0/1 trong cùng cửa sổ giới hạn, cờ thử lại được dọn và hộp nhận có đúng một cảnh báo từ người gửi đã liên kết.
+- PASS `LocalFirebaseTest#bankLookupRejectsPartialKeys`. Bốn dạng STK ghép dấu gạch, chấm, chữ hoặc dấu / không tạo khóa. STK hợp lệ có khoảng trắng và số 0 đầu tra được đúng một phiếu tổng hợp.
+- PASS `BillOcrTest#negativeReceiptDoesNotSuggestUnsignedSuffix`. ML Kit nhận dấu âm trên ảnh tổng hợp, bỏ số âm và chỉ gợi ý 123.000 VND.
+
+APK Demo, APK test và SHA256SUMS.txt ở `app/build/outputs/core-08-demo-1798141954182`. Chưa chạy UI bấm nút thực tế, điện thoại thật hoặc toàn bộ bộ kiểm thử. Không gọi dịch vụ production. Danh sách tệp hiện tại ở NEXT_SESSION_PROMPT.md.
+
+## 0.8 · Sprint hoàn thiện cốt lõi · 25/12/2026
+
+Nhánh `feature/verified-services-20261224`, HEAD `0547407f1f8aac68a3b0925dc61b453c0e2d78c1`, chưa có upstream. Main và origin/main cục bộ `6f4d620`. Có 19 commit chưa nằm trên các nhánh origin theo refs cục bộ. Không stage, commit, push hay merge trong sprint.
+
+- P0. Rà soát Room v3, migration 1→2→3, khóa owner/id, chỉ mục owner/createdAt và trang 50+1. PASS truy vấn DAO trên SQLite trong RAM, 3.600 dòng trùng thời điểm ở ba hồ sơ, lọc URL + QR + HIGH, 50/30 dòng mỗi hồ sơ, đúng thứ tự và chỉ mục. Kế thừa kiểm thử migration trước, không đổi schema.
+- P0. Firebase Rules API chỉ GET. Release Cloud Firestore `2026-12-22T07:08:41.616759Z` khớp `6f4d620:firestore.rules` sau chuẩn hóa xuống dòng và khoảng trắng đầu cuối. Bản cục bộ có thêm kiểm tra định dạng email, kiểu mã sự kiện và quyền đọc cache đã duyệt. Không deploy. Rà soát giao dịch phiếu, giới hạn 60 giây, chống trùng theo UID, chấp thuận ở phía nhận, kiểm tra lại liên kết và trạng thái thu hồi. Kết quả Rules 27/27 thuộc Emulator đợt trước.
+- P0/P2. Khi hàng đợi gửi HIGH đầy, hai đường phát tự động từng bỏ qua kết quả tryEmit. Nay giữ quyền thử lại cho đúng kết quả đang xem, yêu cầu xác nhận, không tự phát lại. Kiểm thử làm chậm bên nhận, lấp bộ đệm, đổi kết quả, thử lại hai lần và xác nhận số sự kiện. Không thay đổi quyền hay giới hạn gửi.
+- P1. Đối chứng trên mã đã biên dịch trước và sau sửa. OCR từng gợi ý 234567 từ `-1 234 567 VND` và 100000 từ `- 100.000 VND`. Nay bỏ cả hai và vẫn nhận `123 000 VND`. Tra cứu SMS từng tạo khóa cho phần đầu `STK 123456-789`, `123456.789` và `123456ABC`. Nay bỏ các trường hợp đó, giữ số hợp lệ. Rà soát đường nhập Share, QR/CameraX, hiển thị lý do, đối chiếu bill, lịch sử và luyện tập. Không đổi Rule Engine hoặc ngưỡng 35/70.
+
+Build offline PASS và JVM **49/49** ở 8 lớp, không bỏ qua. ScanViewModelSafetyTest 6, BillParserTest 10, BillAmountsTest 3, UrlReportTargetTest 3, FinalSignalsTest 13, IntegrationSignalsTest 5, FamilyPolicyTest 4, CommunityTargetTest 5. Cloud Debug 0.8 (7) ở `app/build/outputs/core-08-1798140435301/ScamShieldVN-cloud-debug.apk`. SHA-256 `A9A74CA6ADB476ACE44323BD8D7BDA85EF1BE6448ED0DB7466FA7B4F002BD073`. Đã kiểm tra gói, chữ ký, chứng thư và cờ sẵn sàng Google/Facebook. Chưa cài lên AVD. Bộ `HANDOFF_0_8` giữ nguyên 4/4 SHA-256.
+
+NOT RUN trên bản mới gồm Lint, JVM toàn bộ, Guest/Demo/Release, Android, Rules/Functions Emulator và điện thoại thật. Không thử đăng nhập thêm, không gọi Gemini. Xem NEXT_SESSION_PROMPT.md để đối chiếu danh sách thay đổi chưa commit và REMAINING_TASKS.md để tiếp tục.
+
+## 0.8 · Mục 02 và 03 · Phiên Facebook và rà soát liên kết · 25/12/2026
+
+Trên ScamShield_AppCheck_API_36, APK Cloud Debug khớp bản mục 02. Chủ dự án đã bổ sung quyền email trên Meta để xử lý lỗi Invalid Scopes. PASS đăng nhập thật, phiên Firebase có người dùng và Tài khoản hiện Facebook đã liên kết. Nhãn lấy từ `FirebaseUser.providerData` với mã `facebook.com`. Email đang chờ xác minh. PASS đăng xuất, kho phiên và giao diện trở về Khách. Đã mở lại luồng Facebook. Chờ chủ dự án chọn danh tính.
+
+Mục 03 đã rà soát mã và đọc kết quả IdentityTest 8/8 từ lần build trước, không chạy lại. NOT RUN liên kết thật, đối chiếu UID, lịch sử, dữ liệu gia đình và xung đột giữa các tài khoản. Xem [bảng kiểm thử](docs/TEST_REPORT.md).
+
+## 0.8 · Mục 02 · Facebook Login sẵn sàng trên AVD · 25/12/2026
+
+Chủ dự án xác nhận đã cấu hình Meta, nhà cung cấp Facebook trên Firebase và URI chuyển hướng. Đã kiểm tra định dạng hai thuộc tính Meta, Git bỏ qua local.properties. Manifest hợp nhất khớp cấu hình cục bộ, bật FacebookActivity, CustomTabActivity và có bộ lọc callback. Tắt tự khởi tạo, ghi sự kiện tự động và thu thập ID quảng cáo. FACEBOOK_READY và GOOGLE_READY đều bật.
+
+Cloud Debug offline PASS, JVM 124/124, Lint 0 lỗi và 17 cảnh báo. APK `app/build/outputs/facebook-login-08-1798138868984/ScamShieldVN-cloud-debug.apk`, SHA-256 `016692C58294272B2D4C3FCDE4B97BAAD8448F55B619BDC55B0025D71FD06444`. Đã kiểm tra manifest trong APK, package, Activity, chữ ký, SHA-1, SHA-256 chứng thư và Meta Key Hash khớp checklist. Giữ APK trước và HANDOFF_0_8 riêng.
+
+AVD ScamShield_AppCheck_API_36, cài cập nhật bằng -r. SHA-256 bản cài khớp. EMULATOR PASS cho trạng thái nút Facebook và Google trên trang Đăng nhập ở phiên Khách. Dừng trước khi chọn Facebook. Chưa xác minh đăng nhập thật, phiên Firebase, đăng xuất hoặc đăng nhập lại Facebook. Chưa có kết quả chuyển tài khoản Google A → B.
+
+## 0.8 · Mục 01 · Google A → Khách → A · 25/12/2026
+
+PRODUCTION AUTH PASS trên AVD cho tài khoản A. UID **MATCH** sau khi đăng xuất và chọn lại A. Đã so sánh trong bộ nhớ qua mã hồ sơ lấy trực tiếp từ UID của phiên Firebase. Ô Tin nhắn trống sau đăng nhập lại. [Bằng chứng theo từng ca](docs/TEST_REPORT.md). Tách riêng ca chuyển sang tài khoản Google khác. Không sửa mã hay build lại.
+
+## 0.8 · Mục 01 · Google A → Khách · 25/12/2026
+
+PASS trên ScamShield_AppCheck_API_36. Đã xác nhận đúng APK, phiên Firebase có người dùng, Google đã liên kết và email đã xác minh. Bản nháp mẫu vẫn hiện khi mở lại Tin nhắn trong phiên A. Sau đăng xuất, kho phiên Firebase không còn người dùng, app hiện Khách, bản nháp trống, giao diện Tài khoản không còn email hay nhãn Google của A. Đóng tiến trình và mở lại vẫn là Khách. Lần đối chiếu UID đầu bị gián đoạn do biến PowerShell trùng tên biến chỉ đọc, không dùng lượt này để kết luận về UID. Đã lấy mốc mới trong bộ nhớ.
+
+## 0.8 · Mục 01 · Kiểm tra phiên và hủy Google · 25/12/2026
+
+Chủ dự án đã thử đăng nhập Google thật, đăng xuất và chọn lại cùng tài khoản thành công trên AVD. Rà soát mã xác nhận gọi FirebaseAuth.signOut, đặt phiên về null rồi yêu cầu Credential Manager dọn trạng thái. Tài khoản Google vẫn có thể xuất hiện trong trình chọn Android.
+
+Đã mở lại đúng ScamShield_AppCheck_API_36, đối chiếu SHA-256 bản cài và xác nhận trạng thái Khách. PASS khi hủy trình chọn bằng Quay lại, có thông báo hủy, nút Google bật lại và không có phiên Firebase hiện hành. Chưa có mốc UID trước khi thoát ở lượt thử của chủ dự án. Chờ chọn tài khoản để đối chiếu hai phiên và thử đổi danh tính. [Bằng chứng ẩn danh](docs/TEST_REPORT.md). Không sửa mã, build, đổi cấu hình hay triển khai.
+
+## 0.8 · Mục 01 Google Login · Chờ chọn tài khoản · 25/12/2026
+
+Nhánh `feature/verified-services-20261224`, HEAD `0547407`. Chủ dự án xác nhận Google Auth Platform ở In production, External. Đã kiểm tra tệp mới trong `incoming`. Project, ứng dụng Android, package, OAuth Android với SHA-1 Debug và Web client cùng dự án đều khớp. Đã sao lưu và so SHA-256 cấu hình cũ ngoài kho, thay `app/google-services.json` và kiểm tra bản mới khớp nguồn. Git bỏ qua tệp này.
+
+Lần đầu Gradle offline thiếu dependency. Build lại Cloud Debug với quyền tải dependency thành công. JVM 124/124, không bỏ qua. Lint Debug 0 lỗi, 17 cảnh báo. Bản mới ở `app/build/outputs/google-login-08-1798135154554/ScamShieldVN-cloud-debug.apk`, SHA-256 `1E7F2D913BD28AAC776991145B3EF7E9318F761A510075D0737E28888FA48949`. Đã kiểm tra bằng hàm verify của tools/qa/verify_apks.py. Package vn.scamshield, 0.8 (7), chữ ký hợp lệ, SHA-1 và SHA-256 chứng thư khớp checklist và keystore Debug. GOOGLE_READY bật, Web client khớp trong BuildConfig, tài nguyên và DEX. Giữ nguyên HANDOFF_0_8.
+
+AVD ScamShield_AppCheck_API_36 có mạng, Google Play services và Play Store. Cài cập nhật bằng -r từ 0.5, SHA-256 APK đã cài khớp. EMULATOR PASS cho đường Khách → Tài khoản → Đăng nhập, nút “Tiếp tục với Google” hiển thị và bật. Dừng trước khi bấm. Chưa thử hủy, đăng nhập thật, kiểm tra UID hoặc chuyển tài khoản. Chưa nghiệm thu production. Không gọi Gemini hoặc triển khai dịch vụ.
+
+## 0.8 · Kiểm tra trước khi cấu hình Google Login · 25/12/2026
+
+Cloud Debug khớp manifest và SHA256SUMS. Dấu vân tay SHA-1 và SHA-256 của chứng thư ký APK khớp cả keystore Debug mặc định và checklist. Cấu hình dự án và package MATCH. OAuth Android MISSING, Web MISSING. Git bỏ qua `app/google-services.json`, không có bản trong `app/src`. Đã sao lưu ngoài kho và xác nhận SHA-256 bản sao khớp tệp gốc. Chưa thay cấu hình, build, kiểm tra Console hay đăng nhập thật.
+
+## 0.8 · Tiếp quản ngày 25/12/2026
+
+Đã đối chiếu GitHub và Git cục bộ. Nhánh `feature/verified-services-20261224` ở `0547407`, chưa có upstream, còn 19 commit chưa push so với các nhánh trên origin. Main ở `6f4d620`. Cả 4 APK trong HANDOFF_0_8 khớp SHA-256, kích thước, package và phiên bản 0.8 (7). Chữ ký Cloud Debug hợp lệ, SHA-1 và SHA-256 của chứng thư khớp checklist.
+
+Tệp cấu hình cục bộ đúng dự án và package nhưng thiếu OAuth Android và Web. Chưa kiểm tra Firebase Console hoặc đăng nhập thật. Không build, chạy lại bộ kiểm thử, đổi cấu hình hay triển khai.
+
 ## 0.8 · Chốt nghiệm thu cục bộ ngày 25/12/2026
 
 Mốc mã ứng dụng 479c920, bổ sung backend và kiểm thử tại 787ddb7. Bộ HANDOFF_0_8 chứa 4 APK đã kiểm tra, 20 ảnh AVD chọn lọc, JVM.csv, báo cáo kiểm thử, thiết kế và checklist 13 mục. Tệp THAY_DOI.md ghi SHA toàn bộ đợt. Đối chiếu lại 111/111 tệp 0.7 với bản sao ngoài repo. Chỉ commit cục bộ.

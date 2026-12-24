@@ -198,14 +198,17 @@ internal fun QrWebAction(uri: java.net.URI, onConfirm: ((java.net.URI) -> Unit) 
 }
 
 @Composable
-internal fun FamilyAlertConfirmation(onConfirm: () -> Unit) {
+internal fun FamilyAlertConfirmation(retry: Boolean, onConfirm: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
-    Hint("Báo cáo cộng đồng đưa kết quả lên mức nguy hiểm. Bạn có thể xác nhận để gửi cảnh báo cho người thân.")
-    OutlinedButton(onClick = { confirm = true }) { Text("Cảnh báo người thân") }
+    Hint(if (retry) "Cảnh báo cho lượt này chưa được gửi. Bạn có thể thử lại khi ứng dụng sẵn sàng."
+        else "Báo cáo cộng đồng đưa kết quả lên mức nguy hiểm. Bạn có thể xác nhận để gửi cảnh báo cho người thân.")
+    OutlinedButton(onClick = { confirm = true }) {
+        Text(if (retry) "Thử gửi lại cảnh báo" else "Cảnh báo người thân")
+    }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Gửi cảnh báo cho người thân?") },
-        text = { Text("Cảnh báo dựa trên kết quả phân tích và báo cáo cộng đồng chưa được xác minh.") },
+        text = { Text("Chỉ gửi cảnh báo chung đến người thân đã đồng ý. Nội dung kiểm tra không được gửi kèm.") },
         dismissButton = { TextButton({ confirm = false }) { Text("Hủy") } },
         confirmButton = {
             TextButton({

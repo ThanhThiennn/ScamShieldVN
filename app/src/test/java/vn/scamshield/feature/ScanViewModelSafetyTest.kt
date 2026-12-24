@@ -26,6 +26,42 @@ class ScanViewModelSafetyTest {
     @Before fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
     @After fun restoreMain() = Dispatchers.resetMain()
 
+    @Test fun fullAlertBufferOffersRetryOnlyForCurrentScanAndDoesNotDuplicate() = runTest {
+        val vm = ScanViewModel(FakeHistory())
+        val slowSend = CompletableDeferred<Unit>()
+        var received = 0
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            vm.highRiskEvents.collect {
+                received++
+                if (received == 1) slowSend.await()
+            }
+        }
+        val text = "Bạn đã trúng thưởng! Gửi mã OTP ngay."
+        vm.scan(text, false)
+        vm.scan(text, false)
+        assertEquals(1, received)
+        val blocked = vm.scan(text, false)
+        assertEquals(blocked.id, vm.familyAlertConfirmationId)
+        assertTrue(vm.familyAlertRetry)
+        vm.confirmFamilyAlert(blocked.id)
+        assertEquals(blocked.id, vm.familyAlertConfirmationId)
+
+        val upgraded = vm.scan("Gửi OTP ngay https://example.org", false)
+        assertNull(vm.familyAlertConfirmationId)
+        assertFalse(vm.familyAlertRetry)
+        checkNotNull(vm.checkCommunity(upgraded.id) { Result.success(3) }).getOrThrow()
+        assertTrue(vm.familyAlertRetry)
+        slowSend.complete(Unit)
+        runCurrent()
+        vm.confirmFamilyAlert(blocked.id)
+        assertEquals(2, received)
+        vm.confirmFamilyAlert(upgraded.id)
+        vm.confirmFamilyAlert(upgraded.id)
+        assertEquals(3, received)
+        assertNull(vm.familyAlertConfirmationId)
+        assertFalse(vm.familyAlertRetry)
+    }
+
     @Test fun oneReportRaisesScoreButSendsOneAlertOnlyAfterConfirmation() = runTest {
         val vm = ScanViewModel(FakeHistory())
         val events = mutableListOf<Unit>()

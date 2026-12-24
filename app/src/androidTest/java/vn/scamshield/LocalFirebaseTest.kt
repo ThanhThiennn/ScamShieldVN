@@ -19,6 +19,7 @@ import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.channels.Channel
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
@@ -222,6 +223,83 @@ class LocalFirebaseTest {
                 assertTrue(family.markRead("notARealAlert").isFailure)
                 assertTrue(runCatching { family.alerts().first() }.isFailure)
             } finally { auth.signOut() }
+        }
+    }
+
+    @Test fun highQueueRetryHasOneDelivery() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        runBlocking {
+            val room = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), HistoryDatabase::class.java).build()
+            try {
+                withTimeout(60_000) {
+                    val a = register()
+                    val b = register()
+                    val sender = FirestoreFamily(a)
+                    val receiver = FirestoreFamily(b)
+                    receiver.invite(a).getOrThrow()
+                    login(a)
+                    sender.respond(sender.links().first { !it.offline }.rows.single(), true).getOrThrow()
+                    val scan = ScanViewModel(RoomHistory(room.scans(), "user:$a"))
+                    val family = FamilyViewModel(a, sender)
+                    val started = CompletableDeferred<Unit>()
+                    val release = CompletableDeferred<Unit>()
+                    val outcomes = Channel<String?>(Channel.UNLIMITED)
+                    val collector = launch(start = CoroutineStart.UNDISPATCHED) {
+                        scan.highRiskEvents.collect {
+                            started.complete(Unit)
+                            release.await()
+                            outcomes.send(family.highRisk())
+                        }
+                    }
+                    try {
+                        withContext(Dispatchers.Main) {
+                            assertTrue(scan.prepareDraft("Bạn trúng thưởng! Gửi OTP ngay", false))
+                            assertTrue(scan.analyze(false))
+                            started.await()
+                            assertTrue(scan.analyze(false))
+                            assertTrue(scan.analyze(false))
+                            val id = checkNotNull(scan.selected).id
+                            assertTrue(scan.familyAlertRetry)
+                            assertEquals(id, scan.familyAlertConfirmationId)
+                            release.complete(Unit)
+                            assertTrue(outcomes.receive().orEmpty().contains("1/1"))
+                            assertTrue(outcomes.receive().orEmpty().contains("0/1"))
+                            scan.confirmFamilyAlert(id)
+                            scan.confirmFamilyAlert(id)
+                            assertNull(scan.familyAlertConfirmationId)
+                            assertFalse(scan.familyAlertRetry)
+                            assertTrue(outcomes.receive().orEmpty().contains("0/1"))
+                        }
+                        login(b)
+                        assertEquals(a, receiver.alerts().first { !it.offline }.rows.single().sender)
+                    } finally {
+                        collector.cancelAndJoin()
+                        scan.viewModelScope.coroutineContext.job.cancelAndJoin()
+                        family.viewModelScope.coroutineContext.job.cancelAndJoin()
+                    }
+                }
+            } finally {
+                auth.signOut()
+                room.close()
+            }
+        }
+    }
+
+    @Test fun bankLookupRejectsPartialKeys() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        runBlocking {
+            try {
+                val repo = FirestoreCommunity(register())
+                val account = "00123456"
+                repo.submitReport(ReportInput(Target.BANK_ACCOUNT, account, ReportReason.JOBS.name)).getOrThrow()
+                fun targets(s: String) = UrlReportTarget.extract(ScanInput(ScanType.MESSAGE, "STK $s"))
+                for (bad in listOf("$account-789", "$account.789", "${account}ABC", "$account/0900000000")) {
+                    assertTrue(targets(bad).isEmpty())
+                }
+                assertEquals(1, repo.lookupTargets(targets("0012 3456")).getOrThrow())
+            } finally {
+                auth.signOut()
+            }
         }
     }
 

@@ -54,7 +54,12 @@ object BillParser {
             if (key == "skip" || (key == "name" && value.none { it.isLetter() })) return
             if (key == null || key == "money") {
                 val folded = fold(value).replace(spaces, " ")
-                val amounts = currency.findAll(folded).mapNotNull { BillAmounts.parse(it.value) }.toList()
+                val amounts = currency.findAll(folded).mapNotNull { match ->
+                    // A rejected sign must not leave a smaller amount starting at the next group.
+                    val before = folded.take(match.range.first).trimEnd().lastOrNull()
+                    if (before != null && (before.isDigit() || before in "+-−–—")) null
+                    else BillAmounts.parse(match.value)
+                }.toList()
                 if (key == "money") {
                     labeled += amounts
                     if (amounts.isEmpty()) BillAmounts.parse(value)?.let(labeled::add)

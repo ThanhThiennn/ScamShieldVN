@@ -5,6 +5,13 @@ import org.junit.Test
 import java.time.LocalDateTime
 
 class BillParserTest {
+    @Test fun signedAmountCannotBecomeAnUnsignedSuffix() {
+        for (amount in listOf("-1 234 567", "- 100.000", "−1\u202f234\u202f567", "+ 120000")) {
+            assertTrue(amount, BillAmounts.suggestions("Số tiền: $amount VND").isEmpty())
+        }
+        assertEquals(listOf(123000L), BillAmounts.suggestions("Số tiền: -1 234 567 VND\nSố tiền: 123 000 VND"))
+    }
+
     private val now = LocalDateTime.of(2026, 12, 22, 10, 0)
     @Test fun noFeeOrBalance() {
         listOf("Phí", "Số dư", "Số tài khoản", "Mã giao dịch", "Balance", "Fee").forEach {

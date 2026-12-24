@@ -184,7 +184,7 @@ private fun ProfileApp(
                                 } else null
                             }
                             if (family != null && vm.familyAlertConfirmationId == result.id) {
-                                FamilyAlertConfirmation { vm.confirmFamilyAlert(result.id) }
+                                FamilyAlertConfirmation(vm.familyAlertRetry) { vm.confirmFamilyAlert(result.id) }
                             }
                         }
                     }

@@ -1,8 +1,33 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.8 · Chốt phạm vi ba lỗi · 25/12/2026
+
+Tại `feature/verified-services-20261224`, HEAD `0547407`, Cloud Lint PASS 0 lỗi, 17 cảnh báo. Demo/Emulator 3/3 PASS cho hàng đợi HIGH và chống trùng, OCR dấu âm và khóa STK. Không còn lỗi chặn trong ba ca đã chạy. Kế thừa JVM 49/49 và Room 3.600 dòng. Không chạy lại nếu đầu vào không đổi.
+
+NOT RUN trong lượt này gồm bấm nút thử lại trên UI và thu hồi liên kết trong lúc chờ, thiết bị vật lý, Guest/Release, toàn bộ JVM và bộ Rules/Functions riêng. Chỉ tiếp tục khi có yêu cầu. Output Gradle hiện là Demo. Các mục dưới đây là lịch sử trước nghiệm thu.
+
+## 0.8 · Sau sprint cốt lõi · 25/12/2026
+
+Nhánh `feature/verified-services-20261224`, HEAD `0547407`, thay đổi chưa commit. Danh sách chính xác ở NEXT_SESSION_PROMPT.md. Build Cloud Debug, JVM 49/49 và truy vấn Room tổng hợp PASS. Các bước dưới đây chưa chạy trên bản mới.
+
+1. P0. Trên Demo và Emulator riêng, thử HIGH liên tiếp khi đang gửi chậm. Kiểm tra nút thử lại không gửi trùng, chỉ áp dụng cho kết quả hiện tại và không gửi tới liên kết đã thu hồi. Kiểm tra báo cáo trùng, giới hạn 60 giây và cô lập UID nếu sửa phần liên quan. Không tạo dữ liệu thử trên production. Đã so Rules bằng GET, chưa đồng bộ production. Mọi triển khai cần phê duyệt riêng, cache production tiếp tục tắt.
+2. P1. Kiểm tra giao diện OCR trên ảnh tổng hợp có dấu âm, phí và số tiền hợp lệ. Kiểm tra tra cứu SMS với STK bị ngắt và số hợp lệ. Dùng Guest/Demo cho QR, Share, lịch sử lọc nhiều trang, luyện tập và tình huống mất mạng.
+3. P2. Chạy Lint khi đóng gói, thử camera, cài đặt quyền, xoay màn hình và TalkBack trên thiết bị được phép. Lưu APK riêng, kiểm tra lại SHA trước khi bàn giao. Chưa có Release ký.
+
+Tạm dừng các ca đăng nhập mở rộng, Account Linking thật, Gemini, AI Shared Cache production và LiteRT. Chưa sửa báo cáo Word/PDF/slide. Các mục bên dưới lưu tiến độ trước sprint, không tự khởi động lại.
+
+## 0.8 · Facebook Login và Account Linking · 25/12/2026
+
+- Mục 02 đã xác nhận phiên Facebook thật và đăng xuất. Còn xác nhận đăng nhập lại từ trình chọn Meta. Email trong phiên đầu đang chờ xác minh.
+- Mục 03 cần phiên Email/Password đã xác minh và danh tính Google hoặc Facebook được phép chưa gắn với UID khác. Hai danh tính đã dùng để đăng nhập riêng có thể thuộc hai UID khác nhau. Không tự gỡ hay hợp nhất. Ghi mốc UID trong bộ nhớ, kiểm tra lịch sử và trạng thái gia đình trước khi liên kết, sau liên kết và khi đăng nhập lại bằng phương thức mới. Chỉ chủ dự án nhập mật khẩu và chọn danh tính trên AVD.
+
+## 0.8 · Google Login · Còn kiểm tra chuyển tài khoản · 25/12/2026
+
+Đã kiểm tra hủy, đăng xuất, cô lập bản nháp với Khách và đăng nhập lại Google A trên AVD. UID MATCH. Còn chọn danh tính thử Google B được phép để xác minh đổi tài khoản và cô lập dữ liệu giữa hai UID. Chỉ chủ dự án chọn danh tính. Không ghi UID, email, token hoặc ảnh tài khoản vào bằng chứng.
+
 ## 0.8 · Chốt nghiệm thu cục bộ ngày 25/12/2026
 
-Thực hiện MANUAL_SETUP_CHECKLIST.md theo điều kiện từng phần. Chưa có OAuth Android/Web trong cấu hình hiện tại hoặc thiết lập Meta. BLOCKED_MANUAL với đăng nhập và liên kết thật, cấu hình và quyền quản trị, IAM, App Check Release, Rules và cache chung trên production, Safe Browsing thật, FCM nền, USB, một hoặc hai điện thoại, TalkBack và ký Release. Gemini thật do chủ dự án phụ trách. Cloud Functions production BLOCKED_BUDGET. Không deploy hoặc đổi gói.
+Thực hiện MANUAL_SETUP_CHECKLIST.md theo điều kiện từng phần. Tại thời điểm đóng gói HANDOFF_0_8, cấu hình còn thiếu OAuth Android/Web và thiết lập Meta. BLOCKED_MANUAL với đăng nhập và liên kết thật, cấu hình và quyền quản trị, IAM, App Check Release, Rules và cache chung trên production, Safe Browsing thật, FCM nền, USB, một hoặc hai điện thoại, TalkBack và ký Release. Gemini thật do chủ dự án phụ trách. Cloud Functions production BLOCKED_BUDGET. Không deploy hoặc đổi gói.
 
 Chưa có tập độc lập nhãn lừa đảo phù hợp. Không xuất LiteRT từ nhãn gộp. Cần đánh giá lại U10, U11, U18 và U20 với ngữ cảnh bổ sung. Chưa kiểm tra trace khởi động, bộ nhớ dài hạn, R8 hoặc SDK trên bản Release ký chính thức. Chỉ cập nhật Word, PDF và slide và xét merge sau nghiệm thu thật. Các phần cũ dưới đây dùng để đối chiếu lịch sử.
 
