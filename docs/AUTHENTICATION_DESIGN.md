@@ -1,4 +1,12 @@
-# Thiết kế xác thực 0.7
+# Thiết kế xác thực 0.8
+
+## Chờ, hủy và chuyển phiên
+
+AuthViewModel loại yêu cầu khi đang bận. Chờ tối đa 25 giây cho thao tác thông thường, 120 giây cho quy trình cần bộ chọn danh tính, tối đa 5 giây để dọn phiên phụ. authDeadline phân biệt timeout do chính nó đặt và hủy của scope cha. Giao diện báo cần kiểm tra phiên sau timeout. Đổi UID xóa mật khẩu và trạng thái hiển thị. Ô xác nhận mật khẩu khóa khi đang gửi.
+
+Các lệnh đăng ký, đăng nhập, xác thực lại, liên kết, gỡ và gửi thư đi qua cổng thao tác của FirebaseAccounts. Chấm dứt coroutine chờ không hủy một Task đã gửi cho Firebase. Cổng vẫn giữ đến khi SDK báo xong. Không chấp nhận gửi lặp khi kết quả cũ chưa rõ. AuthStateListener vẫn là nguồn phiên, kết quả muộn có thể cập nhật phiên thực. Cổng nằm trong đối tượng repository của phiên ứng dụng, không điều phối nhiều thiết bị. Lỗi vô hiệu hóa từ thao tác cũ không tự đăng xuất UID mới.
+
+AuthRepository giữ hợp đồng email hiện có. FirebaseAccounts triển khai các thao tác cần AuthCredential trong data.remote. socialAction dùng hàm truyền vào để kiểm tra trình tự với dữ liệu giả. Không lưu credential trong trạng thái UI hoặc hồ sơ. Credential Manager và LoginManager được gọi ở src/cloud sau thao tác chủ động. Chọn bản thử và kiểm thử nhà cung cấp theo MANUAL_SETUP_CHECKLIST.md.
 
 ## Chủ thể và hồ sơ
 

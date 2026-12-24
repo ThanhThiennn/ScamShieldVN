@@ -13,6 +13,8 @@ enum class AuthIssue(val messageVi: String) {
     COLLISION("Không thể liên kết tự động. Hãy đăng nhập theo cách cũ và mở Tài khoản để liên kết."),
     RECENT("Cần xác thực lại bằng phương thức hiện có trước khi tiếp tục."),
     CHANGED("Phiên đã thay đổi. Hãy kiểm tra tài khoản hiện tại."),
+    TIMEOUT("Hết thời gian chờ. Kiểm tra lại phiên và phương thức đăng nhập trước khi thử lại."),
+    PENDING("Firebase vẫn đang xử lý yêu cầu trước. Hãy đợi rồi kiểm tra lại tài khoản."),
     FAILED("Không hoàn tất đăng nhập. Kiểm tra kết nối và cấu hình nhà cung cấp.")
 }
 
@@ -66,3 +68,9 @@ internal suspend fun <T : Any> socialAction(
     requireSession(before.uid, account.uid)
     return account
 }
+
+/** Only our own deadline becomes a UI error. A parent cancellation must still cancel the screen. */
+internal suspend fun <T : Any> authDeadline(
+    millis: Long = 25_000L, action: suspend () -> T
+): T = kotlinx.coroutines.withTimeoutOrNull(millis) { action() }
+    ?: throw IdentityException(AuthIssue.TIMEOUT)

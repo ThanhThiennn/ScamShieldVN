@@ -56,19 +56,20 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private var cooldownJob: Job? = null
-    private fun runAction(scope: CoroutineScope = viewModelScope, block: suspend FirebaseAccounts.() -> Unit) {
+    private fun runAction(scope: CoroutineScope = viewModelScope, timeout: Long = 25_000L, block: suspend FirebaseAccounts.() -> Unit) {
         val backend = repo ?: return
         if (busy) return
+        val startedUid = account?.uid
         busy = true
         notice = ""
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            try { backend.block() }
+            try { authDeadline(timeout) { backend.block() } }
             catch (e: CancellationException) { throw e }
             catch (_: com.google.firebase.FirebaseNetworkException) { notice = "Không kết nối được. Kiểm tra mạng rồi thử lại." }
             catch (_: com.google.firebase.FirebaseTooManyRequestsException) { notice = "Quá nhiều yêu cầu. Vui lòng thử lại sau." }
             catch (e: IdentityException) { notice = e.issue.messageVi }
             catch (e: FirebaseAuthException) {
-                if (e.errorCode in setOf("ERROR_USER_DISABLED", "ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN")) {
+                if (startedUid != null && backend.session.value?.uid == startedUid && e.errorCode in setOf("ERROR_USER_DISABLED", "ERROR_USER_TOKEN_EXPIRED", "ERROR_INVALID_USER_TOKEN")) {
                     backend.logout()
                     clearProviders()
                 }
@@ -86,7 +87,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                password: String, choose: suspend (SocialProvider) -> AuthCredential) {
         if (!method.available() || busy) return
         val before = account
-        runAction(scope) {
+        runAction(scope, timeout = 120_000L) {
             val network = getApplication<Application>().getSystemService(android.net.ConnectivityManager::class.java)
             if (network?.activeNetwork == null) throw IdentityException(AuthIssue.OFFLINE)
             val loggedIn = socialAction(before, method, remove, choose, {
@@ -104,15 +105,20 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun clearProviders() {
         try {
-            withTimeoutOrNull(5000) { SocialLogin.clear(getApplication()) }
+            if (withTimeoutOrNull(5000) { SocialLogin.clear(getApplication()) } == null)
+                notice = "Đã thoát Firebase. Hãy chọn lại tài khoản khi đăng nhập."
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { notice = "Đã thoát Firebase. Hãy chọn lại tài khoản khi đăng nhập." }
     }
 
     private suspend fun FirebaseAccounts.sendLink() {
         if (cooldown > 0) return
-        notice = if (sendVerification().isSuccess) "Đã gửi liên kết. Kiểm tra cả thư rác."
-            else "Chưa gửi được thư xác minh. Hãy thử lại sau."
+        val result = sendVerification()
+        notice = when (val error = result.exceptionOrNull()) {
+            null -> "Đã gửi liên kết. Kiểm tra cả thư rác."
+            is IdentityException -> error.issue.messageVi
+            else -> "Chưa gửi được thư xác minh. Hãy thử lại sau."
+        }
         cooldownJob = viewModelScope.launch {
             cooldown = 60
             while (cooldown > 0) { delay(1000); cooldown-- }
@@ -155,9 +161,12 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 Screen.Reset -> {
                     val result = resetPassword(email.trim())
-                    notice = if (result.exceptionOrNull() is com.google.firebase.FirebaseNetworkException)
-                        "Không thể kết nối. Hãy thử lại."
-                    else "Nếu email đã đăng ký, hãy kiểm tra hộp thư để đặt lại mật khẩu."
+                    when (val error = result.exceptionOrNull()) {
+                        is com.google.firebase.FirebaseNetworkException,
+                        is com.google.firebase.FirebaseTooManyRequestsException,
+                        is IdentityException -> throw error
+                        else -> notice = "Nếu email đã đăng ký, hãy kiểm tra hộp thư để đặt lại mật khẩu."
+                    }
                 }
                 else -> Unit
             }

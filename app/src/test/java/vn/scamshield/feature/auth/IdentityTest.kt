@@ -81,4 +81,24 @@ class IdentityTest {
         assertTrue(runCatching { run(google, email.copy(methods = setOf(google.id))) }.isFailure)
         assertTrue(calls.isEmpty())
     }
+
+    @Test fun authTimeoutDoesNotReportSuccessOrContinueToLink() = runTest {
+        var reached = false
+        val failure = runCatching {
+            authDeadline(20) {
+                kotlinx.coroutines.delay(50)
+                reached = true
+            }
+        }.exceptionOrNull()
+        assertEquals(AuthIssue.TIMEOUT, (failure as IdentityException).issue)
+        assertFalse(reached)
+        assertEquals("ok", authDeadline { "ok" })
+    }
+
+    @Test fun screenCancellationIsNotAnAuthFailure() = runTest {
+        val interrupted = kotlinx.coroutines.withTimeoutOrNull(10) {
+            authDeadline(100) { kotlinx.coroutines.delay(50); true }
+        }
+        assertNull(interrupted)
+    }
 }

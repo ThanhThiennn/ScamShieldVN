@@ -33,6 +33,11 @@ fun AuthScreen(screen: Screen, auth: AuthViewModel, go: (Screen) -> Unit) {
     var confirm by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
     val user = auth.account
+    LaunchedEffect(user?.uid) {
+        password = ""
+        confirm = ""
+        show = false
+    }
     val activity = LocalActivity.current as? ComponentActivity
     val scope = rememberCoroutineScope()
     var confirmation by remember(user?.uid) { mutableStateOf<SocialProvider?>(null) }
@@ -127,7 +132,7 @@ fun AuthScreen(screen: Screen, auth: AuthViewModel, go: (Screen) -> Unit) {
                 val options = KeyboardOptions(keyboardType = KeyboardType.Password)
                 PasswordField(password, !auth.busy, show, { password = it }, { show = !show })
                 if (screen == Screen.Register) {
-                    OutlinedTextField(confirm, { confirm = it }, Modifier.fillMaxWidth(), singleLine = true,
+                    OutlinedTextField(confirm, { confirm = it }, Modifier.fillMaxWidth(), singleLine = true, enabled = !auth.busy,
                         label = { Text("Nhập lại mật khẩu") }, keyboardOptions = options, visualTransformation = mask)
                     Text("Mật khẩu cần ít nhất 8 ký tự.")
                 }
@@ -177,7 +182,7 @@ private fun SocialButton(method: SocialProvider, enabled: Boolean, onClick: () -
     val fg = if (light) Color(0xFF1F1F1F) else Color.White
     OutlinedButton(onClick, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(containerColor = bg, contentColor = fg)) {
-        if (enabled) SocialLogin.icon(method)?.let {
+        if (method.available()) SocialLogin.icon(method)?.let {
             Image(painterResource(it), null, Modifier.size(20.dp))
             Spacer(Modifier.width(12.dp))
         }
