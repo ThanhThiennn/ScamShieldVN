@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
         intent.replaceExtras(null as Bundle?)
         intent.clipData = null
         if (shared == null) {
-            Toast.makeText(this, "Hãy chia sẻ một ảnh có quyền đọc hoặc văn bản từ 1 đến 5.000 ký tự.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Cần ảnh có quyền đọc, URL HTTP(S) hợp lệ hoặc văn bản từ 1 đến 5.000 ký tự.", Toast.LENGTH_LONG).show()
         }
     }
 }

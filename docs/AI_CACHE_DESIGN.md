@@ -1,4 +1,10 @@
-# Cache giải thích Gemini · Bản 0.6
+# Cache giải thích · 0.8
+
+## Tách phiên bản luật
+
+Đường dẫn nhập thông tin bằng tiếng Việt có dấu và mã hóa phần trăm được kiểm tra theo cùng điều kiện thương hiệu đã có. Vì ngữ nghĩa nhận dạng thay đổi, CacheVersions.rules tăng 3 → 4. Không sửa model, prompt hoặc feature flag. Ứng dụng chỉ dùng đúng khóa phiên bản hiện hành. Rules cục bộ cho phép client cũ đọc đúng khóa phiên bản 3 và client mới đọc phiên bản 4 nếu hồ sơ thỏa toàn bộ kiểm tra. Điều này không cho phép lấy kết quả của luật cũ bằng khóa mới. Không chuyển dữ liệu cũ, không thay Room.
+
+Công cụ quản trị xuất bản mẫu luật 4 chỉ trên Emulator, từ chối host ngoài loopback. Client không ghi. Chỉ nhà xuất bản được duyệt chịu trách nhiệm về thứ tự canonical chuẩn, Rules kiểm tra phần tử thuộc tập cho phép, không trùng và đối chiếu SHA-256. Android tự tạo chuỗi đã sắp xếp và so sánh chính xác. Không xem hash là bằng chứng nội dung đã được Google xác minh.
 
 ## Phạm vi
 
@@ -11,7 +17,7 @@ Cloud Debug nội bộ cần `-PfirebaseMode=cloud -PgeminiReady=true`, tài kho
 `ExplanationPayload.from` chỉ nhận loại MESSAGE hoặc URL, mức hợp lệ và các hằng mã nằm trong từ điển lời khuyên. Không nội suy giá trị tùy ý. Mỗi mã xuất hiện một lần theo thứ tự sắp xếp. Bản ghi hóa đơn, mức chưa xác định và kết quả không có bằng chứng tương thích bị loại. Biểu diễn UTF-8 dưới đây dùng thứ tự schema, prompt, luật, model, locale, loại, mức, tập mã.
 
 ```text
-1|1|3|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE
+1|1|4|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE
 ```
 
 Khóa chung là SHA-256 dạng hex chữ thường của chuỗi trên. Chuỗi canonical được so khớp lại ngoài mã băm. Mã tài khoản chỉ tham gia một phép băm riêng, có tiền tố môi trường để phân vùng Room. Đây là định danh giả cục bộ, không phải ẩn danh tuyệt đối. Khi đổi từ điển, prompt, model hoặc luật phải tăng phiên bản tương ứng, cập nhật publisher, Rules và fixture Android cùng lúc. Model là ID ổn định do Google công bố, không ghim được trọng số nội bộ của dịch vụ.

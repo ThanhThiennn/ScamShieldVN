@@ -4,7 +4,7 @@ const {initializeApp, deleteApp} = require("firebase-admin/app");
 const {getFirestore, Timestamp} = require("firebase-admin/firestore");
 
 // Explicitly reviewed synthetic fixture. No caller-supplied data or production deployment path.
-const canonical = "1|1|3|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE";
+const canonical = "1|1|4|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE";
 const cacheKey = createHash("sha256").update(canonical).digest("hex");
 const plan = Object.freeze({primary:"OTP_REQUEST", secondary:"PRESSURE", action:"OTP_REQUEST"});
 const name = "ai_explanation_cache";

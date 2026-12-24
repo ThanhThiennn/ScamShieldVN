@@ -32,7 +32,7 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
     val value = if (isUrl) vm.url else vm.message
     var analyzing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
-    var tooLong by remember { mutableStateOf(false) }
+    var tooLong by remember(value.text) { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var clipboardError by remember { mutableStateOf(false) }
@@ -52,8 +52,16 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             label = { Text(if (isUrl) "URL" else "Nội dung") },
             isError = error || tooLong,
             supportingText = {
-                val host = remember(isUrl, value.text) {
-                    if (isUrl && value.text.length in 1..4096) runCatching { UrlRules.parse(value.text).host }.getOrNull() else null
+                val address = value.text
+                val host by key(isUrl, address) {
+                    produceState<String?>(null) {
+                        if (isUrl && address.length in 1..4096) {
+                            kotlinx.coroutines.delay(160)
+                            this.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                runCatching { UrlRules.parse(address).host }.getOrNull()
+                            }
+                        }
+                    }
                 }
                 Text(when {
                     tooLong -> "Nội dung quá dài nên chưa được áp dụng. Hãy sửa hoặc xóa nội dung hiện tại."

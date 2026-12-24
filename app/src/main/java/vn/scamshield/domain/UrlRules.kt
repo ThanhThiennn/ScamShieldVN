@@ -2,6 +2,7 @@ package vn.scamshield.domain
 
 import java.net.IDN
 import java.net.URI
+import java.text.Normalizer
 import java.util.Locale
 
 object UrlRules {
@@ -9,6 +10,7 @@ object UrlRules {
     private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd", "t.co", "cutt.ly", "tiny.cc")
     private val numericAddress = Regex("""(?:[0-9]+|0x[a-f0-9]+)(?:\.(?:[0-9]+|0x[a-f0-9]+)){0,3}""")
     private val credentialPath = Regex("""(?:^|/)(?:login|sign[-_]?in|password|otp|nhap[-_]?ma|dang[-_]?nhap|xac[-_]?thuc)(?:$|[./;_-])""")
+    private val marks = Regex("""\p{M}+""")
     private val explicitScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
     private val brandWords = Regex("(^|[-.])(login|verify|voucher|gift|pay|sale|secure|support)([-.]|$)")
     private val link = Regex("""(?i)https?://[^\s<>"“”]+|(?<![\p{L}\p{N}_.@:/+%-])(?:(?:[\p{L}\p{N}-]{1,63}+\.){1,126}[\p{L}]{2,63}|(?:[0-9]{1,3}\.){3}[0-9]{1,3})(?::[0-9]+)?(?:[/?#][^\s<>"“”]*)?(?![\p{L}\p{N}_@-])""")
@@ -41,6 +43,11 @@ object UrlRules {
     internal fun qrDestination(raw: String): URI? {
         if (!raw.startsWith("https://", ignoreCase = true)) return null
         val uri = runCatching { parse(raw) }.getOrNull() ?: return null
+        // IDN mapping may silently change the actual destination (for example, sharp s).
+        if (raw.substringAfter("://").takeWhile { it !in "/?#" }.any { it.code > 127 }) return null
+        if (listOfNotNull(uri.path, uri.query, uri.fragment).any { part ->
+                part.any { it.isISOControl() || it.category == CharCategory.FORMAT || it == '\\' }
+            }) return null
         val host = uri.host.trimEnd('.')
         if (uri.port !in setOf(-1, 443) || host.substringAfterLast('.').none(Char::isLetter) ||
             host.substringAfterLast('.') in setOf("local", "localhost", "internal", "lan") ||
@@ -96,7 +103,10 @@ object UrlRules {
             val labels = host.split('.')
             val address = host.startsWith("[") || numericAddress.matches(host)
             val path = uri.path.orEmpty().lowercase(Locale.ROOT)
-            val asksForCredentials = credentialPath.containsMatchIn(path)
+            // Fold only for matching known credential words. Keep URL, community key and APK path intact.
+            val credentialText = if (path.all { it.code < 128 }) path else
+                Normalizer.normalize(path, Normalizer.Form.NFD).replace(marks, "").replace('đ', 'd')
+            val asksForCredentials = credentialPath.containsMatchIn(credentialText)
             if (address && asksForCredentials)
                 flag("IP_LOGIN", "Địa chỉ IP dẫn tới đường dẫn có dấu hiệu đăng nhập hoặc nhập mã", 25)
             if (host.under("vietbank-login.example"))

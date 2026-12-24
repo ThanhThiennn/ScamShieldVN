@@ -20,7 +20,7 @@ internal fun sha256(value: String): String = MessageDigest.getInstance("SHA-256"
     .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
 internal data class CacheVersions(
-    val model: String = GEMINI_MODEL, val prompt: Int = 1, val rules: Int = 3,
+    val model: String = GEMINI_MODEL, val prompt: Int = 1, val rules: Int = 4,
     val schema: Int = 1, val locale: String = "vi-VN"
 )
 
@@ -32,7 +32,7 @@ internal class CacheIdentity(val payload: ExplanationPayload, val versions: Cach
     val key = sha256(canonical)
 
     fun accept(row: AiCacheRow, scope: String, now: Long, ttl: Long): String? {
-        if (row.scope != scope || row.cacheKey != key || row.canonical != canonical ||
+        if (ttl !in 1..WEEK_MS || row.scope != scope || row.cacheKey != key || row.canonical != canonical ||
             row.createdAt !in 1..now || row.expiresAt <= now ||
             row.expiresAt - row.createdAt !in 1..WEEK_MS || now - row.createdAt >= ttl) return null
         return payload.render(row.plan)

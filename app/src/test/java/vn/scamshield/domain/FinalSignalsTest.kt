@@ -104,4 +104,28 @@ class FinalSignalsTest {
         assertEquals(0, engine.analyzeUrl("https://lazada.vn/catalog").getOrThrow().score)
         assertEquals(0, engine.analyzeUrl("https://shop.example/?item=package.apk").getOrThrow().score)
     }
+
+    @Test fun vietnameseCredentialSegmentsUseTheSameRuleAsTheirAsciiForms() {
+        for (path in listOf("đăng-nhập", "XÁC_THỰC", "nhập-mã", "%C4%91%C4%83ng-nh%E1%BA%ADp")) {
+            val url = "https://vietcombank.example/$path"
+            assertEquals(45, engine.analyzeUrl(url).getOrThrow().score)
+            assertNull(UrlRules.qrDestination(url))
+            assertEquals(0, engine.analyzeUrl("https://vietcombank.com.vn/$path").getOrThrow().score)
+            assertEquals(0, engine.analyzeUrl("https://vietcombank.example/${path}guide").getOrThrow().score)
+        }
+    }
+
+    @Test fun qrDoesNotHandOffMappedHostsOrHiddenControlCharacters() {
+        for (url in listOf("https://faß.example", "https://site.example/%0A",
+            "https://site.example/%5cfoo", "https://site.example/?a=%E2%80%AE")) {
+            assertNull(url, UrlRules.qrDestination(url))
+        }
+        assertNotNull(UrlRules.qrDestination("https://site.example/tra-cứu"))
+    }
+
+    @Test fun malformedSharedAddressIsNotAZeroRiskMessage() {
+        for (raw in listOf("HTTPS://", "http://bad%host.example", "https://site.example:99999"))
+            assertNull(incomingText(raw))
+        assertEquals(ScanType.MESSAGE, incomingText("Hãy kiểm tra https://site.example")?.type)
+    }
 }

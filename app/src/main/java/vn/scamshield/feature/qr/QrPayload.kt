@@ -16,7 +16,7 @@ internal fun decodeQr(code: Barcode): Result<ScanInput> = runCatching {
 }
 
 internal fun parseQrText(raw: String?, declaredUrl: Boolean): ScanInput {
-    val input = requireNotNull(incomingText(raw)) { "QR trống hoặc quá dài." }
+    val input = requireNotNull(incomingText(raw)) { "QR trống, quá dài hoặc chứa URL không hợp lệ." }
     require(input.type == ScanType.URL || (!declaredUrl && !scheme.containsMatchIn(input.text))) {
         "Chỉ hỗ trợ QR văn bản và URL HTTP(S)."
     }
