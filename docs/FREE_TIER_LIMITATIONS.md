@@ -1,5 +1,14 @@
 # Giới hạn vận hành với ngân sách 0 đồng
 
+## Quyết định cho bản 0.6 · 24/12/2026
+
+- Lần đọc cấu hình gần nhất cho thấy billingEnabled=false, freeTier=true, App Check được thực thi cho AI Logic, API Functions và Safe Browsing tắt. Không deploy, không bật TTL. Thông tin bên dưới là ảnh chụp lịch sử về quota, không bảo đảm còn lượt.
+- Bản thử nội bộ chỉ dùng Gemini Developer API nếu đáp ứng [điều khoản](https://ai.google.dev/gemini-api/terms), bao gồm độ tuổi, mục đích chuyên môn, đối tượng và khu vực. Không dùng sự đồng ý trong ứng dụng để suy ra quyền phân phối cho công chúng. Dịch vụ miễn phí có thể sử dụng đầu vào và đầu ra để cải thiện sản phẩm, kể cả đánh giá bởi con người. Xem AI_CACHE_DESIGN.md. Kiểm thử gọi thật bản 0.6 bị chặn. Không suy ra thành công từ yêu cầu lịch sử.
+- [hashes.search](https://developers.google.com/safe-browsing/reference/rest/v5/hashes/search) cần chuẩn hóa URL và biểu thức host/path, tiền tố bốn byte, đối chiếu toàn bộ hash trả về, tôn trọng cacheDuration cả khi rỗng và ghi nguồn theo điều khoản. Chưa có backend được duyệt để giữ khóa, giới hạn quota, kiểm tra điều khoản và chống lạm dụng. Không có lời gọi trong bản 0.6. Không tìm thấy kết quả cũng không chứng minh URL an toàn.
+- Firestore shared cache chỉ bật trên Demo với máy chủ giả lập. Khi bật trên Cloud trong tương lai, một lần trượt Room có thể thêm một lần đọc tài liệu và chi phí đọc khi không có bản ghi. Không lắng nghe liên tục.
+
+## Ghi nhận ngày 23/12
+
 Chỉ dùng Spark. Ngày kiểm tra lại 23/12/2026, dự án scamshieldvn-mmb có billingEnabled=false và database mặc định freeTier=true. Không liên kết thanh toán, không tạo database khác, không bật PITR, backup, TTL, API tính phí hoặc triển khai Functions. Khi có lời mời nâng cấp hoặc không xác định được tình trạng ngân sách, dừng thao tác cloud. Dùng Demo hoặc Khách để tiếp tục.
 
 ## Hạn mức

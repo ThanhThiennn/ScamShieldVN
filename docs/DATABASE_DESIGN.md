@@ -34,7 +34,7 @@ Tài liệu liên hệ qua ID dạng chuỗi và đường dẫn xác định đ
 | targets và trends | 1 mỗi get | Tra tối đa ba khóa phân biệt theo lượt, sáu lý do cố định khi xem thống kê. |
 | Cache | 1 | get theo ID. Dọn trên Emulator lọc expiresAt và giới hạn 50. |
 
-Kho không khai báo firestore.indexes.json. Không phát hiện truy vấn buộc tạo composite index mới trong các đường chạy đã xem. Firestore Emulator không chứng minh cấu hình index của dự án thật. Trước khi phát hành cần kiểm tra riêng lỗi FAILED_PRECONDITION, danh sách index và cấu hình miễn lập chỉ mục. Không áp cấu hình index rỗng lên dự án.
+Kiểm kê API quản trị chỉ đọc ngày 24/12/2026 trên (default) trả 0 chỉ mục tổng hợp và 1 cấu hình trường ghi đè, không còn trang tiếp theo. Chưa xác minh tác động cấu hình đó bằng truy vấn production. Kho không khai báo firestore.indexes.json. Không phát hiện truy vấn buộc tạo composite index mới trong các đường chạy đã xem. Firestore Emulator không chứng minh cấu hình index của dự án thật. Trước khi phát hành cần kiểm tra riêng lỗi FAILED_PRECONDITION, danh sách index và cấu hình miễn lập chỉ mục. Không áp cấu hình index rỗng lên dự án.
 
 ## Điểm kiểm toán
 

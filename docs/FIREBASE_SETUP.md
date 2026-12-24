@@ -1,5 +1,7 @@
 # Firebase Spark • kiểm tra lại ngày 23/12/2026
 
+> **Cập nhật 0.6 · 24/12/2026**. Đọc [nghiệm thu](TEST_REPORT.md), [kiểm thử dữ liệu](DATABASE_TEST_REPORT.md), [bảo mật](SECURITY_TEST_REPORT.md), [thiết kế Room và Firestore](DATABASE_DESIGN.md), [backend](BACKEND_ARCHITECTURE.md), [từ điển](DATA_DICTIONARY.md), [cache AI](AI_CACHE_DESIGN.md) và [điều kiện Gemini](GEMINI_QA.md). Nhánh feature/verified-services-20261224, mã ứng dụng c2b0586, kiểm thử 74d657d và 4efef5c. Gói FEATURE_HANDOFF dùng riêng. Chưa nghiệm thu Gemini thật. Không hạ cấp cơ sở dữ liệu v3, không triển khai dịch vụ hoặc ghi thử trên production. Nội dung về 0.5 dưới đây là lịch sử.
+
 ## Sau f409ef7
 
 API bật và quota có giá trị không bảo đảm quyền dùng Gemini miễn phí. Chẩn đoán chỉ ra thông điệp có cả unavailable và billing. Tạm ngừng thử model, xem [điều kiện tiếp tục](MANUAL_SETUP.md) và [giới hạn](FREE_TIER_LIMITATIONS.md). Không tạo project, dùng API key Gemini trực tiếp, chuyển sang Vertex AI hoặc thêm thanh toán. Không deploy lại Rules.

@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.6 · Bàn giao 0.6 · kiểm tra cuối
+
+Chỉ chạy Gemini thật khi đủ điều kiện trong docs/GEMINI_QA.md. Thử Android vật lý, kiểm tra Node 22, cấu hình IAM, ký chính thức khi có quyền. Giữ shared cache production và gửi nền tắt. Không dùng bản nội bộ thay cho gói 0.5 đã nghiệm thu.
+
 ## 0.6 · Chốt mã ứng dụng c2b0586, backend bda5050
 
 Tiếp tục xác minh gói FEATURE_HANDOFF. Không đẩy nhánh khi Gemini thật và thiết bị thật chưa nghiệm thu. Bản 0.5 giữ nguyên. Không hạ cấp trên cơ sở dữ liệu Room v3.

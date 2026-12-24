@@ -1,3 +1,25 @@
+# Bản thử nội bộ ScamShield VN 0.6 · 24/12/2026
+
+Mã ứng dụng c2b0586 trên feature/verified-services-20261224, kế thừa 6f4d620. versionCode 5, minSdk 26, targetSdk 37. Bản 0.5 nằm riêng trong FINAL_SUBMISSION. Không cài hạ cấp trên tệp Room v3.
+
+| Tệp | Package | Byte | SHA-256 |
+|---|---|---:|---|
+| ScamShieldVN-guest-debug.apk | vn.scamshield.guest | 92775934 | 502EEC551996B2E770149B943C6E4B1E4C1433E763C8F1CE8F6890AAEAAF54EB |
+| ScamShieldVN-demo-debug.apk | vn.scamshield.demo | 92776422 | 0CB9483A3FD9A5353514007937CAB0DEF6EA5D246A2C2873D93BE86862370F5B |
+| ScamShieldVN-cloud-debug.apk | vn.scamshield | 92778430 | E05B34B38A3CC3F2322B6E30B77428ACF9AAB2E41D981CF7704B3258914AB937 |
+| ScamShieldVN-cloud-release-unsigned.apk | vn.scamshield | 84142070 | A878181ED2B8A126EAEDEAE5130B6EBBE62626FD33807D829940446E9EEE4991 |
+
+Ba Debug có chữ ký phát triển hợp lệ và đã cài trên Android Emulator API 36, mã băm tệp cài khớp. Cloud Release chưa ký, không cài trực tiếp. Công cụ tools/qa/verify_apks.py kiểm tra CRC, package, phiên bản, quyền, chữ ký, môi trường và provider.
+
+- Guest không khởi tạo Firebase, không gọi Google AI.
+- Demo kết nối Firebase Emulator. Chức năng Gemini trên giao diện là mô phỏng tại thiết bị. Cache chia sẻ chỉ được thử bằng instrumentation riêng.
+- Cloud Debug nội bộ dùng -PfirebaseMode=cloud -PgeminiReady=true -PcloudQa=true. Không phát hành công khai. Chưa nghiệm thu lượt gọi thật. Cờ QA chỉ thêm nguồn thử vào APK instrumentation, không đóng gói lớp thử vào APK sản phẩm.
+- Cloud Release tắt Gemini và dùng Play Integrity. Push nền tắt ở cả bốn bản. Không đưa khóa ký, thông tin xác thực máy chủ hoặc file cấu hình gốc vào bộ bàn giao.
+
+---
+
+## Lịch sử 0.5 · tệp nằm trong FINAL_SUBMISSION
+
 # ScamShield VN 0.5 · Nhóm 11 · 24/12/2026
 
 Mã nguồn ứng dụng tại `be3adfa9b2ed8752b7f2a8cf9ec8e8f2f80a72aa` trên nhánh `completion/final-20261224`. Các commit tài liệu tiếp theo không thay đổi APK. Cả bốn bản dùng versionCode 4, minSdk 26 và targetSdk 37. Gemini và gửi FCM nền đều tắt.

@@ -4,6 +4,12 @@
 
 **Sơn** phụ trách tin nhắn, URL, QR, chia sẻ, giải thích và luyện tập. **Thiên** phụ trách đối chiếu bill, lịch sử, Firebase, cộng đồng và người thân. Khi trình diễn hai máy, Thiên điều khiển máy A và Sơn điều khiển máy B ở đoạn liên kết. Mọi ví dụ dưới đây là dữ liệu tổng hợp.
 
+## Điểm bổ sung ở bản 0.6
+
+Trên Demo, mở Tin nhắn → Dùng mẫu → Phân tích. Sau khi thấy 80 điểm, cuộn đến phần giải thích tại máy rồi chọn **Xem giải thích mô phỏng**. Chỉ rõ nhãn mô phỏng. Điểm vẫn là 80. Không trình diễn bằng Cloud Debug nội bộ.
+
+Nếu được hỏi về backend, mở DATABASE_TEST_REPORT.md và sơ đồ 13, 14. Hai tài khoản tổng hợp đã đọc một kế hoạch chung, mỗi tài khoản lưu đúng vùng của mình rồi đọc lại ngoại tuyến. Đây là phép thử instrumentation riêng. Bấm nút mô phỏng trên UI không ghi vào cache sản phẩm. Khi không có emulator, dùng Guest để kiểm tra nội dung và mở ảnh demo_gate.png làm minh chứng có chú thích.
+
 ## Chọn môi trường trước khi chiếu
 
 | Bản | Cách nhận biết | Dùng trong buổi bảo vệ |

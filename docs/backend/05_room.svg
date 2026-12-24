@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1410" viewBox="0 0 1800 1410" role="img" xml:lang="vi">
+<title>HistoryDatabase v3</title>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="35" y="25" width="1730" height="98" fill="#102A43" rx="16" stroke="#102A43" stroke-width="4"/>
+<text x="900.0" y="89.17" font-family="Segoe UI, Arial, sans-serif" font-size="45" font-weight="700" text-anchor="middle" fill="#FFFFFF">HistoryDatabase v3   /   SQLite trên thiết bị</text>
+<rect x="35" y="170" width="835" height="90" fill="#0F766E" rx="16" stroke="#0F766E" stroke-width="4"/>
+<text x="452.5" y="230.16" font-family="Segoe UI, Arial, sans-serif" font-size="45" font-weight="700" text-anchor="middle" fill="#FFFFFF">scans  ·  ScanDao</text>
+<rect x="35" y="273" width="835" height="71" fill="#E7F6F3" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="319.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">PK  owner       TEXT</text>
+<rect x="35" y="346" width="835" height="71" fill="#E7F6F3" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="392.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">PK  id          TEXT</text>
+<rect x="35" y="419" width="835" height="71" fill="#F3F7FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="465.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    type        TEXT</text>
+<rect x="35" y="492" width="835" height="71" fill="#EAF2FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="538.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    score       INTEGER ?</text>
+<rect x="35" y="565" width="835" height="71" fill="#F3F7FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="611.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    level       TEXT</text>
+<rect x="35" y="638" width="835" height="71" fill="#EAF2FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="684.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    signalsJson TEXT</text>
+<rect x="35" y="711" width="835" height="71" fill="#F3F7FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="757.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    advice      TEXT</text>
+<rect x="35" y="784" width="835" height="71" fill="#EAF2FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="830.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    status      TEXT</text>
+<rect x="35" y="857" width="835" height="71" fill="#F3F7FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="903.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    createdAt   INTEGER</text>
+<rect x="35" y="930" width="835" height="71" fill="#EAF2FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="976.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    fromQr      INTEGER</text>
+<rect x="35" y="1003" width="835" height="71" fill="#F3F7FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="1049.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    billExpected INTEGER ?</text>
+<rect x="35" y="1076" width="835" height="71" fill="#EAF2FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="57" y="1122.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    billActual   INTEGER ?</text>
+<rect x="920" y="170" width="845" height="90" fill="#0F766E" rx="16" stroke="#0F766E" stroke-width="4"/>
+<text x="1342.5" y="230.16" font-family="Segoe UI, Arial, sans-serif" font-size="45" font-weight="700" text-anchor="middle" fill="#FFFFFF">ai_cache  ·  AiCacheDao</text>
+<rect x="920" y="273" width="845" height="71" fill="#E7F6F3" rx="0" stroke="none" stroke-width="3"/>
+<text x="942" y="319.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">PK  scope      TEXT</text>
+<rect x="920" y="346" width="845" height="71" fill="#E7F6F3" rx="0" stroke="none" stroke-width="3"/>
+<text x="942" y="392.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">PK  cacheKey   TEXT</text>
+<rect x="920" y="419" width="845" height="71" fill="#F3F7FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="942" y="465.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    canonical  TEXT</text>
+<rect x="920" y="492" width="845" height="71" fill="#EAF2FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="942" y="538.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    plan       TEXT</text>
+<rect x="920" y="565" width="845" height="71" fill="#F3F7FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="942" y="611.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    createdAt  INTEGER</text>
+<rect x="920" y="638" width="845" height="71" fill="#EAF2FA" rx="0" stroke="none" stroke-width="3"/>
+<text x="942" y="684.47" font-family="Consolas, monospace" font-size="37" font-weight="400" text-anchor="start" fill="#102A43">    expiresAt  INTEGER</text>
+<rect x="920" y="747" width="845" height="180" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="1342.5" y="798.96" font-family="Segoe UI, Arial, sans-serif" font-size="43" font-weight="700" text-anchor="middle" fill="#075F59">Index · expiresAt</text>
+<text x="1342.5" y="863.21" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">100 kế hoạch tối đa</text>
+<text x="1342.5" y="912.74" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">Thời hạn tối đa 7 ngày</text>
+<rect x="920" y="959" width="845" height="184" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="1342.5" y="1012.96" font-family="Segoe UI, Arial, sans-serif" font-size="43" font-weight="700" text-anchor="middle" fill="#214D76">Không có khóa ngoại</text>
+<text x="1342.5" y="1077.21" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">Kế hoạch có thể hết hạn</text>
+<text x="1342.5" y="1126.74" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">độc lập với lượt quét.</text>
+<rect x="35" y="1170" width="835" height="180" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="452.5" y="1247.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#214D76">Index · owner, createdAt</text>
+<text x="452.5" y="1301.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#214D76">50 dòng mỗi trang lịch sử</text>
+<rect x="920" y="1170" width="845" height="180" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="1342.5" y="1247.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#894500">v1 → v2  ·  thêm hai cột tiền</text>
+<text x="1342.5" y="1301.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#894500">v2 → v3  ·  thêm ai_cache</text>
+</svg>

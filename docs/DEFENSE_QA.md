@@ -16,7 +16,7 @@ Người nhận có thể dừng lại để kiểm tra dấu hiệu trước kh
 
 ### 2. Có dùng trí tuệ nhân tạo để kết luận lừa đảo không?
 
-`RuleEngine` và `UrlRules` áp dụng luật có trọng số. ML Kit nhận dạng chữ trên ảnh và giải mã QR. Phần giải thích tại máy chọn hướng dẫn theo mã tín hiệu. Gemini đã tắt. Mô hình phân loại SMS thử nghiệm ngoài ứng dụng chưa được tích hợp.
+`RuleEngine` và `UrlRules` áp dụng luật có trọng số. ML Kit nhận dạng chữ trên ảnh và giải mã QR. Phần giải thích tại máy chọn hướng dẫn theo mã tín hiệu. Bản Cloud Debug có đường gọi Gemini để ưu tiên các mã giải thích. Chưa ghi nhận phản hồi thật thành công trên 0.6. Mô hình phân loại SMS thử nghiệm ngoài ứng dụng chưa được tích hợp.
 
 ### 3. Vì sao SMS mẫu được 80 điểm?
 
@@ -40,7 +40,7 @@ Sau khi giải mã, người dùng kiểm tra nội dung rồi chọn phân tíc
 
 ### 8. F1 91,7% có ý nghĩa gì?
 
-Ở cả mốc bàn giao `9a79099` và mốc ứng dụng `be3adfa`, bộ hồi quy gồm 24 SMS và 24 URL, cảnh báo dương tính từ 35 điểm. Trong 24 mẫu mang nhãn lừa đảo, bộ luật cảnh báo 22 và bỏ sót 2. Trong 24 mẫu còn lại, 2 mẫu bị cảnh báo nhầm. Precision = 22/24, recall = 22/24 và F1 = 2 × 22 / (2 × 22 + 2 + 2). Ba chỉ số cùng xấp xỉ 91,7% trên tập này. Tập đã được biết khi phát triển và có số mẫu hai nhãn bằng nhau. Không dùng con số này để dự báo hiệu quả ngoài thực tế.
+Trên bản 0.6 và các bản 0.5, bộ hồi quy gồm 24 SMS và 24 URL, cảnh báo dương tính từ 35 điểm. Trong 24 mẫu mang nhãn lừa đảo, bộ luật cảnh báo 22 và bỏ sót 2. Trong 24 mẫu còn lại, 2 mẫu bị cảnh báo nhầm. Precision = 22/24, recall = 22/24 và F1 = 2 × 22 / (2 × 22 + 2 + 2). Ba chỉ số cùng xấp xỉ 91,7% trên tập này. Tập đã được biết khi phát triển và có số mẫu hai nhãn bằng nhau. Không dùng con số này để dự báo hiệu quả ngoài thực tế.
 
 ### 9. Vì sao vẫn giữ bốn trường hợp sai trong bộ đánh giá?
 
@@ -74,7 +74,7 @@ ML Kit chuyển ảnh thành văn bản. `BillParser` tìm ứng viên số ti�
 
 ### 16. Room lưu gì và cập nhật phiên bản ra sao?
 
-Bảng `scans` dùng khóa ghép `(owner, id)` và chỉ mục `(owner, createdAt)`. Bản ghi gồm thời điểm, loại, kết quả, mã dấu hiệu kèm mô tả, khuyến nghị và hai số tiền khi áp dụng. Bảng không chứa văn bản đầu vào hoặc ảnh gốc. Migration 1 → 2 thêm hai cột tiền cho phép NULL. `RoomHistoryTest` có ca kiểm tra nâng cấp bảo toàn bản ghi cũ.
+Bảng `scans` dùng khóa ghép `(owner, id)` và chỉ mục `(owner, createdAt)`. Bản ghi gồm thời điểm, loại, kết quả, mã dấu hiệu kèm mô tả, khuyến nghị và hai số tiền khi áp dụng. Bảng không chứa văn bản đầu vào hoặc ảnh gốc. Migration 1 → 2 thêm hai cột tiền cho phép NULL. Migration 2 → 3 tạo ai_cache với khóa (scope, cacheKey), chỉ mục expiresAt, không đổi scans. `RoomHistoryTest` có ca kiểm tra nâng cấp bảo toàn bản ghi cũ.
 
 ### 17. Người dùng khác có xem được lịch sử không?
 
@@ -130,11 +130,35 @@ JVM kiểm tra thuật toán và xử lý trạng thái. Instrumentation kiểm 
 
 ### 29. Có thể khẳng định ứng dụng đã nhanh hơn không?
 
-Trên Guest Debug AVD, trung vị mở lạnh từ 2.976 lên 6.072 ms qua hai phiên, mỗi phiên năm lượt. Đây là vấn đề cần kiểm tra thêm. Chỉ khi có số đo trước và sau với cùng thiết bị, bản build tương đương, trạng thái tải và phương pháp đo. Phân biệt khởi động nguội với ấm và nóng. Đối với OCR, phân biệt thời gian hiển thị trạng thái đang đọc với thời gian riêng mô hình xử lý. Việc chỉnh cách đồng bộ bài kiểm thử không chứng minh cải thiện tốc độ sản phẩm.
+Trên Guest Debug AVD, trung vị mở lạnh từ 2.976 lên 6.072 ms qua hai phiên, mỗi phiên năm lượt. Đo lại với cài đặt xen kẽ cho hai bản cũ được 5.542 và 4.797 ms. Bản 0.6 đo sau được 4.848 ms. Chưa thể quy nguyên nhân hay tuyên bố nhanh hơn. Phân biệt khởi động nguội với ấm và nóng. Đối với OCR, phân biệt thời gian hiển thị trạng thái đang đọc với thời gian riêng mô hình xử lý. Việc chỉnh cách đồng bộ bài kiểm thử không chứng minh cải thiện tốc độ sản phẩm.
 
 ### 30. Có thể phát hành ngay APK hiện tại không?
 
-Các APK Debug dùng để trình diễn. Trước khi phát hành phải dùng khóa chính thức của nhóm, kiểm chứng chứng thư, tính lại SHA-256 và thử bản ký trên thiết bị được phép. Không cài trực tiếp APK ghi `unsigned`. Khi chuyển giữa Cloud Debug và Release, cần kiểm tra chữ ký vì hai bản dùng cùng package.
+Chỉ dùng Guest hoặc Demo khi trình diễn. Cloud Debug dành riêng cho thử nội bộ. Trước khi phát hành phải dùng khóa chính thức của nhóm, kiểm chứng chứng thư, tính lại SHA-256 và thử bản ký trên thiết bị được phép. Không cài trực tiếp APK ghi `unsigned`. Khi chuyển giữa Cloud Debug và Release, cần kiểm tra chữ ký vì hai bản dùng cùng package.
+
+### 31. Vì sao không áp dụng ba dạng chuẩn của SQL cho Firestore?
+
+Đường đọc quyết định cách chia tài liệu. Ví dụ, tổng phiếu cho một khóa được đọc trực tiếp mà không cho phép liệt kê danh tính người báo. Đổi lại phải ràng buộc phiếu, giới hạn thời gian và hai bộ đếm trong cùng lần ghi nguyên tử. Room vẫn dùng khóa ghép và chỉ mục SQLite. Không tự đồng bộ hai kho này.
+
+### 32. Hai kết quả cùng điểm có dùng chung lời giải thích được không?
+
+Chỉ khi biểu diễn chuẩn giống hệt. Điểm không nằm trong prompt. Hai URL cùng điểm nhưng khác mã tín hiệu dùng hai khóa. Máy tính lại SHA-256, đối chiếu chuỗi chuẩn, kế hoạch và hạn dùng. Thay từ điển hoặc luật phải tăng phiên bản trước khi phát hành.
+
+### 33. Tại sao không cho ứng dụng tự xuất bản lời giải thích dùng chung?
+
+Một client bị sửa có thể đầu độc dữ liệu của người khác. Rules chỉ cho đọc theo khóa hợp lệ, không liệt kê. Publisher dùng Admin SDK bị giới hạn tại Emulator. Vì Admin SDK bỏ qua Rules, server thật phải có IAM riêng và bước kiểm duyệt nguồn. Chưa có publisher production.
+
+### 34. Một cảnh báo có chắc chắn đến đúng một lần không?
+
+Không. Dấu claim trong giao dịch giúp ngăn lần gửi lặp. Tiến trình có thể dừng sau khi ghi claim. Cảnh báo vẫn nằm trong hộp thư. Thử trigger trên Emulator và mock FCM không xác nhận giao tin thật.
+
+### 35. Đo được gì khi dùng cache?
+
+Trên hai tài khoản Demo, đọc Room ngoại tuyến mất 1,868 và 2,989 ms. Đọc Firestore Emulator và ghi Room mất 71,022 và 24,903 ms. Mỗi trường hợp chỉ đo một lần. Test trượt cả hai tầng dùng hàm thay thế. Không suy ra thời gian của Google từ các phép đo đó.
+
+### 36. Làm sao biết đây là phản hồi Gemini mới?
+
+Giao diện phân biệt nguồn. Probe nội bộ chỉ đạt nếu trả FRESH, không chấp nhận ROOM hoặc SHARED. Mô phỏng trên Demo chỉ giúp kiểm tra cách trình bày. Hiện chưa có bằng chứng API thật thành công trên bản này.
 
 ## Bản đồ bằng chứng khi cần mở mã
 

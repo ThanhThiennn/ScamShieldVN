@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.6 · Bàn giao 0.6 · kiểm tra cuối
+
+Mã kiểm thử 74d657d và 4efef5c. Probe chỉ chấp nhận nguồn FRESH, build androidTest và Lint Cloud Debug PASS. Không có lượt API thật mới. Bản sao khung UIT được cập nhật trường bằng Word COM. PDF 54 trang, 78 đề mục, 19 bảng, 24 hình, khớp 121/121 đích. PowerPoint 12 slide có PDF, không còn cảnh báo tràn chữ. Giữ đủ 61/61 file 0.5 khớp bản sao. Đã kiểm tra metadata giới hạn khóa Android và quét APK, không phát hiện khóa máy chủ hoặc Gemini riêng. Tài liệu đối chiếu trong docs và FEATURE_HANDOFF. Không deploy hay đẩy GitHub.
+
 ## 0.6 · Chốt mã ứng dụng c2b0586, backend bda5050
 
 Bản 0.6 code 5. Offline Gradle bốn APK, mỗi cấu hình 111/111 JVM, Lint Debug 0 lỗi 4 cảnh báo, Release 0 lỗi 3 cảnh báo. Ba Debug cài đúng SHA-256, Release unsigned. Guest UI, Demo mô phỏng, Cloud Debug ngoại tuyến chưa xác minh PASS trên AVD. Demo 28/28 và từ chối thông báo 1/1. Đo hai tài khoản, Room 1,868 và 2,989 ms, Firestore Emulator 71,022 và 24,903 ms, trượt hai tầng dùng mock 17,770 và 17,310 ms. Không đo Google API. Không thấy crash/ANR ứng dụng trong bộ đệm sự kiện cuối lượt.

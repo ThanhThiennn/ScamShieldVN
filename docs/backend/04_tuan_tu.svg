@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1710" viewBox="0 0 1800 1710" role="img" xml:lang="vi">
+<title>Trình tự gửi một phiếu cộng đồng</title>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="26.0" y="24" width="354" height="135" fill="#102A43" rx="22" stroke="#102A43" stroke-width="4"/>
+<text x="203.0" y="79.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#FFFFFF">Giao diện</text>
+<text x="203.0" y="130.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#FFFFFF">cộng đồng</text>
+<polyline points="203.0,159.0 203.0,1587.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="404.5" y="24" width="451" height="135" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="630.0" y="79.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#214D76">Community</text>
+<text x="630.0" y="130.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#214D76">ViewModel</text>
+<polyline points="630.0,159.0 630.0,1587.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="871.0" y="24" width="438" height="135" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="1090.0" y="79.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#075F59">Firestore</text>
+<text x="1090.0" y="130.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#075F59">Community</text>
+<polyline points="1090.0,159.0 1090.0,1587.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="1363.0" y="24" width="414" height="135" fill="#102A43" rx="22" stroke="#102A43" stroke-width="4"/>
+<text x="1570.0" y="79.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#FFFFFF">Cloud Firestore</text>
+<text x="1570.0" y="130.48" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#FFFFFF">và Rules</text>
+<polyline points="1570.0,159.0 1570.0,1587.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="203.0,299.0 630.0,299.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="630.0,299.0 609.0,309.7 609.0,288.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<text x="416.5" y="224.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">Gửi đối tượng</text>
+<text x="416.5" y="269.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">và lý do</text>
+<polyline points="630.0,353.0 730.0,353.0 730.0,431.0 630.0,431.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="630.0,431.0 651.0,420.3 651.0,441.7" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<text x="759" y="380.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="start" fill="#102A43">Chuẩn hóa,</text>
+<text x="759" y="429.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="start" fill="#102A43">kiểm tra lượt gửi</text>
+<polyline points="630.0,527.0 1090.0,527.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1090.0,527.0 1069.0,537.7 1069.0,516.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<text x="860.0" y="497.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">submitReport(input)</text>
+<polyline points="1090.0,646.0 1570.0,646.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1570.0,646.0 1549.0,656.7 1549.0,635.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<text x="1330.0" y="571.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">Đọc phiếu theo</text>
+<text x="1330.0" y="616.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">UID và khóa</text>
+<polyline points="1570.0,735.0 1090.0,735.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="1111.0,724.3 1090.0,735.0 1111.0,745.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<text x="1330.0" y="705.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#0F766E">Kết quả đọc</text>
+<rect x="55" y="782" width="1690" height="670" fill="none" rx="0" stroke="#738DA2" stroke-width="3"/>
+<rect x="55" y="782" width="150" height="73" fill="#102A43" rx="0" stroke="#102A43" stroke-width="3"/>
+<text x="130" y="831.14" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="700" text-anchor="middle" fill="#FFFFFF">alt</text>
+<rect x="301.75" y="793.3" width="336.5" height="49.4" fill="#FFFFFF" rx="5" stroke="none" stroke-width="3"/>
+<text x="470" y="830.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#894500">[Phiếu đã tồn tại]</text>
+<polyline points="1090.0,929.0 630.0,929.0" fill="none" stroke="#894500" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="651.0,918.3 630.0,929.0 651.0,939.7" fill="none" stroke="#894500" stroke-width="4" stroke-linejoin="round"/>
+<text x="860.0" y="899.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#894500">DuplicateReport</text>
+<polyline points="55.0,983.0 1745.0,983.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="156.25" y="1008.3" width="307.5" height="49.4" fill="#FFFFFF" rx="5" stroke="none" stroke-width="3"/>
+<text x="310" y="1045.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#075F59">[Chưa có phiếu]</text>
+<polyline points="1090.0,1150.0 1570.0,1150.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1570.0,1150.0 1549.0,1160.7 1549.0,1139.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<text x="1330.0" y="1075.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">Ghi đồng thời</text>
+<text x="1330.0" y="1120.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">bốn tài liệu</text>
+<polyline points="1570.0,1277.0 1090.0,1277.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="1111.0,1266.3 1090.0,1277.0 1111.0,1287.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<text x="1330.0" y="1202.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#0F766E">Chấp nhận</text>
+<text x="1330.0" y="1247.31" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#0F766E">hoặc từ chối</text>
+<polyline points="1090.0,1399.0 630.0,1399.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="651.0,1388.3 630.0,1399.0 651.0,1409.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<text x="860.0" y="1369.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#0F766E">Trả kết quả ghi</text>
+<polyline points="630.0,1567.0 203.0,1567.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="224.0,1556.3 203.0,1567.0 224.0,1577.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<text x="416.5" y="1537.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#0F766E">Cập nhật thông báo</text>
+<rect x="30" y="1612" width="1740" height="76" fill="#F3F7FA" rx="14" stroke="#738DA2" stroke-width="4"/>
+<text x="900.0" y="1662.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="400" text-anchor="middle" fill="#102A43">Một giao dịch cập nhật phiếu, hạn mức và hai bộ đếm.</text>
+</svg>

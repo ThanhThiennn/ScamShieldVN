@@ -1,5 +1,7 @@
 # Bàn giao ScamShield VN
 
+> **Cập nhật 0.6 · 24/12/2026**. Đọc [nghiệm thu](docs/TEST_REPORT.md), [kiểm thử dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md), [thiết kế Room và Firestore](docs/DATABASE_DESIGN.md), [backend](docs/BACKEND_ARCHITECTURE.md), [từ điển](docs/DATA_DICTIONARY.md), [cache AI](docs/AI_CACHE_DESIGN.md) và [điều kiện Gemini](docs/GEMINI_QA.md). Nhánh feature/verified-services-20261224, mã ứng dụng c2b0586, kiểm thử 74d657d và 4efef5c. Gói FEATURE_HANDOFF dùng riêng. Chưa nghiệm thu Gemini thật. Không hạ cấp cơ sở dữ liệu v3, không triển khai dịch vụ hoặc ghi thử trên production. Nội dung về 0.5 dưới đây là lịch sử.
+
 **Cập nhật 24/12/2026.** Dùng mã ứng dụng `be3adfa` trên `completion/final-20261224`, [bảng SHA mới](APK_MANIFEST.md), [ca đã chạy](docs/TEST_REPORT.md) và [việc chưa kiểm chứng](REMAINING_TASKS.md). Bộ nộp Nhóm 11 ở FINAL_SUBMISSION ngoài Git. Bản handoff và các số liệu dưới đây thuộc đợt PR #5, giữ để đối chiếu.
 
 ## Mốc tích hợp PR #5
