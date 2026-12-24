@@ -6,7 +6,8 @@ service cloud.firestore {
       allow read, write: if false;
     }
     function verified() {
-      return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string;
+      return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string
+        && request.auth.token.email.size() > 0;
     }
     function uid() { return request.auth.uid; }
     function validTarget(id) {

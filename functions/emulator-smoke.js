@@ -6,6 +6,8 @@ const {randomBytes} = require("node:crypto");
 const assert = require("node:assert/strict");
 
 async function smoke() {
+  assert.equal(process.versions.node.split(".")[0],"22");
+  console.log("Runtime", process.version);
   const projectId = "demo-scamshield-vn";
   assert.equal(process.env.FIRESTORE_EMULATOR_HOST, "127.0.0.1:8080");
   const app = initializeApp({projectId});

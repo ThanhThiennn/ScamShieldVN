@@ -34,7 +34,7 @@ object FamilyPush {
 
     private fun verified(uid: String): Boolean {
         val user = FirebaseAuth.getInstance().currentUser
-        return user != null && user.uid == uid && user.isEmailVerified
+        return user != null && user.uid == uid && user.isEmailVerified && !user.email.isNullOrBlank()
     }
 
     private suspend fun request(action: String, device: String, extra: Map<String, String> = emptyMap()) {

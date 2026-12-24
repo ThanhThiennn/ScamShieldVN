@@ -21,7 +21,7 @@ class FamilyMessagingService : FirebaseMessagingService() {
     private fun process(block: suspend (String) -> Unit) {
         if (!BuildConfig.PUSH_ENABLED) return
         val user = FirebaseAuth.getInstance().currentUser ?: return
-        if (!user.isEmailVerified || FamilyPush.binding(user.uid) == null) return
+        if (!user.isEmailVerified || user.email.isNullOrBlank() || FamilyPush.binding(user.uid) == null) return
         try {
             runBlocking { withTimeout(7_500) { block(user.uid) } }
         } catch (_: Exception) {

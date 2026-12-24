@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.7 · Firebase, dữ liệu và Node 22
+
+Cần xét duyệt trước khi deploy. Chưa có môi trường FCM production. Kiểm thử đăng nhập email trên AVD cùng gói cuối.
+
 ## 0.7 · Xác thực và sao lưu
 
 Google/Facebook thật BLOCKED chờ thiết lập Console. Tiếp tục backend, AVD và bộ bàn giao riêng. Gemini thật do chủ dự án thực hiện.

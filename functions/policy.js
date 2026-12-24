@@ -7,7 +7,8 @@ const sameKeys = (data, keys) => data && Object.keys(data).sort().join(",") === 
 const timestamp = value => typeof value?.toMillis === "function" ? value.toMillis() : NaN;
 
 function allowedUser(auth) {
-  return typeof auth?.uid === "string" && uidPattern.test(auth.uid) && auth.token?.email_verified === true;
+  return typeof auth?.uid === "string" && uidPattern.test(auth.uid) && auth.token?.email_verified === true &&
+    typeof auth.token.email === "string" && auth.token.email.trim().length > 0;
 }
 
 function validRegistration(input) {

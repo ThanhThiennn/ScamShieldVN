@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.7 · Firebase, dữ liệu và Node 22
+
+Mã đăng nhập 347fe97. Rules kiểm tra email không rỗng. PASS 25/25 khi chạy tuần tự, lần đầu 24/25 do các tệp cùng làm trống dữ liệu. Đã sửa lỗi cú pháp policy.js phát hiện ở lần thử đầu. FCM giả lập 6/6 với chuyển chủ sau xác nhận, kiểm tra chỉ mục pushOwners phía server. Functions Emulator Node 22.24.0 PASS callable từ chối thiếu quyền và trigger ghi claim. Không gửi FCM thật.
+
 ## 0.7 · Xác thực và sao lưu
 
 Đã đối chiếu 87/87 tệp với D:\ScamShieldVN\BACKUP_af65c96_v06, giữ thay đổi của chủ dự án trong gradle.properties. Firebase GET cho thấy billing=false, không có SHA đã đăng ký hay provider Google/Facebook ở lần kiểm tra. Chuyển FirebaseAccounts về data, hồ sơ theo UID, kiểm soát xác thực lại và liên kết. Debug Cloud biên dịch với Credential Manager 1.6.0, googleid 1.1.1, Facebook Login 19.1.0. googleid 1.2.1 không tương thích Kotlin, không nâng toolchain. JVM 117/117, lint không lỗi.

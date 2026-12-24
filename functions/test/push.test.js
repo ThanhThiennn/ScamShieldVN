@@ -2,7 +2,7 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {validAlert,validRegistration,allowedUser,payload} = require("../policy");
-const {randomUUID} = require("node:crypto");
+const {randomUUID,createHash} = require("node:crypto");
 const sender = "testSender", recipient = "testReceiver", id = "A".repeat(20);
 const device = randomUUID();
 const now = Date.now();
@@ -10,7 +10,7 @@ const at = {toMillis:()=>now};
 const link = {members:[sender,recipient],state:"active",at};
 const alert = {at,sender,read:false,link:link.members.join("~")};
 const stamp = {at,event:id};
-const auth = {uid:recipient,token:{email_verified:true}};
+const auth = {uid:recipient,token:{email_verified:true,email:"qa@example.test"}};
 
 test("bind only verified caller and allow no routing parameters", () => {
   const input = {action:"begin",device,token:"x".repeat(80)};
@@ -87,6 +87,8 @@ test("concurrent redelivery claims once and preserves a new challenge on stale t
   const time = Timestamp.now();
   const event = "R".repeat(20);
   const entry = {token:"t".repeat(64),until:Date.now()+120000};
+  await db.doc("pushOwners/"+createHash("sha256").update(entry.token).digest("hex"))
+    .set({uid:recipient,device,until:entry.until});
   await reg.set({entries:{[device]:entry,[randomUUID()]:{...entry,proof:"pending"},
     [randomUUID()]:{token:"bad",until:entry.until}}});
   await db.doc("links/"+alert.link).set({...link,at:time});
@@ -101,4 +103,31 @@ test("concurrent redelivery claims once and preserves a new challenge on stale t
   await Promise.all([deliver(recipient,event),deliver(recipient,event)]);
   assert.equal(attempts,1);
   assert.ok((await reg.get()).data().entries[device].proof);
+});
+
+
+test("device proof transfers token ownership without trusting a supplied UID", {
+  skip: process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080"
+}, async t => {
+  const {initializeApp,deleteApp} = require("firebase-admin/app");
+  const {getFirestore} = require("firebase-admin/firestore");
+  const app = initializeApp({projectId:"demo-scamshield-vn"},"owners");
+  const db = getFirestore(app);
+  t.after(async()=>{await db.terminate();await deleteApp(app)});
+  const token = randomUUID();
+  const owner = db.doc("pushOwners/"+createHash("sha256").update(token).digest("hex"));
+  let proof;
+  const {register} = require("../handlers").handlers(db,async msg=>{proof=msg.data.nonce});
+  const call = (uid,data)=>register({auth:{...auth,uid},data:{device,...data}});
+  for (const uid of ["ownerAlpha","ownerBravo"]) {
+    await call(uid,{action:"begin",token});
+    if (uid==="ownerBravo") assert.equal((await owner.get()).get("uid"),"ownerAlpha");
+    await call(uid,{action:"confirm",nonce:proof});
+    assert.equal((await owner.get()).get("uid"),uid);
+  }
+  assert.deepEqual((await db.doc("pushRegistrations/ownerAlpha").get()).get("entries"),{});
+  await call("ownerAlpha",{action:"remove"});
+  assert.equal((await owner.get()).get("uid"),"ownerBravo");
+  await call("ownerBravo",{action:"remove"});
+  assert.equal((await owner.get()).exists,false);
 });

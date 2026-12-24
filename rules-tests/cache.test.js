@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {assertFails,assertSucceeds} from "@firebase/rules-unit-testing";
 import {collection, doc, deleteDoc, getDocFromServer, getDocs, setDoc, updateDoc, Timestamp} from "firebase/firestore";
-import {db,seedLocal} from "./support.js";
+import {db,seedLocal,withClaims} from "./support.js";
 import admin from "../functions/cache-admin.js";
 const {cacheKey, plan, canonical} = admin;
 const ref = store => doc(store, "ai_explanation_cache", cacheKey);
@@ -21,6 +21,18 @@ test("no anonymous or unverified reads, no listing or client writes",async()=>{
   await assertFails(updateDoc(ref(user),{plan}));
   await assertFails(deleteDoc(ref(user)));
   await assertFails(setDoc(doc(user,"ai_explanation_cache","f".repeat(64)),{plan}));
+});
+test("provider and self-declared profile do not replace verified email", async () => {
+  for (const claims of [{email_verified:true}, {email_verified:true,email:""},
+    {email_verified:false, email:"fixture@example.test", provider:"google.com",role:"admin"}]) {
+    const client = withClaims("localGuest",claims);
+    await assertFails(getDocFromServer(ref(client)));
+    await assertFails(setDoc(doc(client,"users","localGuest"),{email_verified:true}));
+  }
+  const user = db("localAlpha");
+  const mapping = doc(user,"pushOwners","a".repeat(64));
+  await assertFails(getDocFromServer(mapping));
+  await assertFails(setDoc(mapping,{uid:"localAlpha"}));
 });
 test("server rejects expired, excessive, spoofed and malformed entries",async()=>{
   const now = Date.now();

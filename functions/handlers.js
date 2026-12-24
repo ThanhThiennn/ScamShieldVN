@@ -1,5 +1,5 @@
 "use strict";
-const {randomBytes} = require("node:crypto");
+const {randomBytes,createHash} = require("node:crypto");
 const {allowedUser, validRegistration, validAlert, payload, devicePattern, uidPattern, eventPattern} = require("./policy");
 const {HttpsError} = require("firebase-functions/v2/https");
 
@@ -8,6 +8,8 @@ const maxAge = 30 * 86400000;
 // Only the Admin SDK can read these documents. Never use an alert field as a token.
 function handlers(db, send) {
   const devices = uid => db.collection("pushRegistrations").doc(uid);
+
+  const ownerOf = token => db.collection("pushOwners").doc(createHash("sha256").update(token).digest("hex"));
 
   async function register(request) {
     if (!allowedUser(request.auth)) throw new HttpsError("permission-denied", "Verify account");
@@ -20,6 +22,12 @@ function handlers(db, send) {
       const now = Date.now();
       const entries = Object.fromEntries(Object.entries(current.entries || {})
         .filter(([, entry]) => entry.until > now));
+      const previous = current.entries?.[device];
+      if (action !== "confirm" && previous?.token && !previous.proof) {
+        const owner = ownerOf(previous.token);
+        const binding = (await tx.get(owner)).data();
+        if (binding?.uid === request.auth.uid && binding.device === device) tx.delete(owner);
+      }
       if (action === "remove") {
         delete entries[device];
       } else if (action === "begin") {
@@ -30,6 +38,18 @@ function handlers(db, send) {
       } else {
         const pending = entries[device];
         if (!pending || pending.proof !== nonce) throw new HttpsError("permission-denied", "Expired challenge");
+        // Transfer only after proof of delivery to this installation.
+        const owner = ownerOf(pending.token);
+        const prior = (await tx.get(owner)).data();
+        if (prior && prior.uid !== request.auth.uid) {
+          const oldRef = devices(prior.uid);
+          const old = (await tx.get(oldRef)).data();
+          if (old?.entries?.[prior.device]?.token === pending.token) {
+            delete old.entries[prior.device];
+            tx.set(oldRef, old);
+          }
+        }
+        tx.set(owner, {uid:request.auth.uid,device,until:now + maxAge});
         for (const [key, entry] of Object.entries(entries)) {
           if (pending.token === entry.token) delete entries[key];
         }
@@ -64,9 +84,14 @@ function handlers(db, send) {
         .filter(([device, d]) => devicePattern.test(device) && d && !Object.hasOwn(d, "proof") &&
           Number.isSafeInteger(d.until) && d.until > now && d.until <= now + maxAge &&
           validRegistration({action:"begin",device,token:d.token})).slice(0,5);
+      const owners = list.length ? await tx.getAll(...list.map(([,d])=>ownerOf(d.token))) : [];
+      const owned = list.filter(([device,d],i)=>{
+        const owner = owners[i].data();
+        return owner?.uid === recipient && owner.device === device && owner.until === d.until;
+      });
       // At most once, even if the Firestore trigger is redelivered.
       tx.create(claim, {at:alert.at});
-      return list;
+      return owned;
     });
     const results = await Promise.all(selected.map(async ([device, entry]) => {
       try {
@@ -80,6 +105,10 @@ function handlers(db, send) {
             // Do not remove a new challenge or a re-confirmed registration after a late send error.
             if (current && !Object.hasOwn(current, "proof") &&
                 current.token === entry.token && current.until === entry.until) {
+              const owner = ownerOf(entry.token);
+              const assigned = (await tx.get(owner)).data();
+              if (assigned?.uid === recipient && assigned.device === device && assigned.until === entry.until)
+                tx.delete(owner);
               delete state.entries[device];
               tx.set(registry, state);
             }
