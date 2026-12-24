@@ -35,10 +35,10 @@ class PlanCacheTest {
     @Test fun keyIsStableAndMatchesPublisher() {
         val reversed = scan.copy(signals = scan.signals.reversed(), id = "private", advice = "private")
         assertEquals(id.key, CacheIdentity(requireNotNull(ExplanationPayload.from(reversed))).key)
-        assertEquals("1|1|2|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE", id.canonical)
+        assertEquals("1|1|3|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE", id.canonical)
         assertEquals(64, id.key.length)
         val v = CacheVersions()
-        for (changed in listOf(v.copy(prompt = 2), v.copy(rules = 3), v.copy(model = "next"),
+        for (changed in listOf(v.copy(prompt = 2), v.copy(rules = 4), v.copy(model = "next"),
             v.copy(locale = "en"), v.copy(schema = 3))) assertNotEquals(id.key, CacheIdentity(data, changed).key)
         for (changed in listOf(scan.copy(level = Level.HIGH), scan.copy(type = ScanType.URL),
             scan.copy(signals = scan.signals.take(1)))) {

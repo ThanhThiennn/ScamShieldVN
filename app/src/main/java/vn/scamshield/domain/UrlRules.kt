@@ -8,7 +8,7 @@ object UrlRules {
     private val brands = mapOf("shopee" to "shopee.vn", "lazada" to "lazada.vn", "vietcombank" to "vietcombank.com.vn")
     private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd", "t.co", "cutt.ly", "tiny.cc")
     private val numericAddress = Regex("""(?:[0-9]+|0x[a-f0-9]+)(?:\.(?:[0-9]+|0x[a-f0-9]+)){0,3}""")
-    private val credentialPath = Regex("""(?:^|/)(?:login|sign-in|password|otp|nhap-ma|dang-nhap|xac-thuc)(?:$|[./;_-])""")
+    private val credentialPath = Regex("""(?:^|/)(?:login|sign[-_]?in|password|otp|nhap[-_]?ma|dang[-_]?nhap|xac[-_]?thuc)(?:$|[./;_-])""")
     private val explicitScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
     private val brandWords = Regex("(^|[-.])(login|verify|voucher|gift|pay|sale|secure|support)([-.]|$)")
     private val link = Regex("""(?i)https?://[^\s<>"“”]+|(?<![\p{L}\p{N}_.@:/+%-])(?:(?:[\p{L}\p{N}-]{1,63}+\.){1,126}[\p{L}]{2,63}|(?:[0-9]{1,3}\.){3}[0-9]{1,3})(?::[0-9]+)?(?:[/?#][^\s<>"“”]*)?(?![\p{L}\p{N}_@-])""")

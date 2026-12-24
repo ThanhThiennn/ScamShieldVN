@@ -42,7 +42,7 @@ service cloud.firestore {
         let p = d.plan;
         return d.keys().hasOnly(['cacheKey','canonical','createdAt','expiresAt','plan'])
           && d.canonical is string && d.canonical.size() <= 512
-          && parts.size() == 8 && parts[0] == '1' && parts[1] == '1' && parts[2] == '2'
+          && parts.size() == 8 && parts[0] == '1' && parts[1] == '1' && parts[2] == '3'
           && parts[3] == 'gemini-3.5-flash-lite' && parts[4] == 'vi-VN'
           && parts[5] in ['URL','MESSAGE'] && parts[6] in ['LOW','SUSPICIOUS','HIGH']
           && ids.size() <= 16 && ids.size() == ids.toSet().size()

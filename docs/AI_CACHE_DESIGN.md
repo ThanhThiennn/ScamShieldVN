@@ -11,7 +11,7 @@ Cloud Debug nội bộ cần `-PfirebaseMode=cloud -PgeminiReady=true`, tài kho
 `ExplanationPayload.from` chỉ nhận loại MESSAGE hoặc URL, mức hợp lệ và các hằng mã nằm trong từ điển lời khuyên. Không nội suy giá trị tùy ý. Mỗi mã xuất hiện một lần theo thứ tự sắp xếp. Bản ghi hóa đơn, mức chưa xác định và kết quả không có bằng chứng tương thích bị loại. Biểu diễn UTF-8 dưới đây dùng thứ tự schema, prompt, luật, model, locale, loại, mức, tập mã.
 
 ```text
-1|1|2|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE
+1|1|3|gemini-3.5-flash-lite|vi-VN|MESSAGE|SUSPICIOUS|OTP_REQUEST,PRESSURE
 ```
 
 Khóa chung là SHA-256 dạng hex chữ thường của chuỗi trên. Chuỗi canonical được so khớp lại ngoài mã băm. Mã tài khoản chỉ tham gia một phép băm riêng, có tiền tố môi trường để phân vùng Room. Đây là định danh giả cục bộ, không phải ẩn danh tuyệt đối. Khi đổi từ điển, prompt, model hoặc luật phải tăng phiên bản tương ứng, cập nhật publisher, Rules và fixture Android cùng lúc. Model là ID ổn định do Google công bố, không ghim được trọng số nội bộ của dịch vụ.

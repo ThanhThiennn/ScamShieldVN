@@ -77,6 +77,12 @@ def split(train, test):
         bucket = int(g % 5 == 0)
         membership[bucket].add(g)
         parts[bucket].append(row)
+    if not all(parts) or not test:
+        raise ValueError("Empty split")
+    # Independent check on normalized templates after connected-component allocation.
+    groups = [{template(text) for text, _ in rows} for rows in [*parts, test]]
+    if any(groups[i] & groups[j] for i, j in [(0,1),(0,2),(1,2)]):
+        raise ValueError("Template leakage across partitions")
     assert not membership[0] & membership[1]
     assert not test_groups & (membership[0] | membership[1])
     print("train validation test dropped_train", *map(len, parts), len(test), len(train)-sum(map(len, parts)))
@@ -136,6 +142,9 @@ if __name__ == "__main__":
     train = list(read("train", "bf5c34567685fcb9d73e5087289fbc64a196d39fd63d43d027bb68737786da32"))
     test = list(read("test", "166c27e44e90c6648df07c1bf03b7106a909d62d2b5122a727405a3ba8c68391"))
     train, valid = split(train, test)
+    for label, rows in [("train",train), ("validation",valid), ("test",test)]:
+        print(label, "negative positive unique_templates", sum(y == 0 for _, y in rows),
+              sum(y == 1 for _, y in rows), len({template(x) for x, _ in rows}))
     weights = fit(train)
     scores = [probability(weights, features(t)) for t, _ in valid]
     threshold = max((i/20 for i in range(2,19)), key=lambda t: metrics(valid, [s >= t for s in scores])[-1])

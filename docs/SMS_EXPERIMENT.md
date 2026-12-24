@@ -24,3 +24,15 @@ python tools/evaluation/evaluate_sms.py
 | Logistic | 100 | 20 | 419 | 58 | 86,93% | 83,33% | 63,29% | 71,94% |
 
 Dung lượng lý thuyết phần trọng số là 32.772 byte. Thời gian trung bình lần đầu trên Python desktop gồm cả trích đặc trưng là 0,267 ms/SMS. Chạy lại cùng dữ liệu và thuật toán sau khi thêm đo RAM được cùng ma trận nhầm lẫn, 0,307 ms/SMS. tracemalloc đo đỉnh 70.244 byte cấp phát tạm trong vòng suy luận Python sau khi đã nạp tập và tham số. Không bao gồm trình thông dịch, mô hình đã nạp hay bộ nhớ native. Chưa có số đo LiteRT hay Android. Tập test có thể lặp mẫu nội bộ và chứa dấu vết từ quy trình ẩn danh. Cần đánh giá thêm trên tập có nhãn lừa đảo tách khỏi quảng cáo, kiểm tra độ lệch do token ẩn danh rồi kiểm chứng tương đương tiền xử lý, RAM, tốc độ và kích thước trên thiết bị. Chưa xuất tệp .tflite và chưa cộng điểm mô hình vào cảnh báo người thân.
+
+
+## Lặp lại với 0.6 ngày 24/12/2026
+
+Hai ca kiểm tra chia tập và chỉ số đạt. Loại 178 tin khỏi phần học do trùng nhóm với test. Số mẫu âm/dương và số mẫu câu chuẩn hóa khác nhau lần lượt là 1.409/403/1.320 ở train, 306/98/313 ở validation, 439/158/562 ở test. Ngưỡng học chọn ở validation là 0,55. Không dùng test để chọn lại ngưỡng.
+
+| Phương pháp | TP | FP | TN | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Luật trên nhãn gộp | 2 | 26 | 413 | 156 | 7,14% | 1,27% | 2,15% |
+| Logistic trên nhãn gộp | 100 | 20 | 419 | 58 | 83,33% | 63,29% | 71,94% |
+
+Trọng số float32 chiếm 32.772 byte. Trên Python máy phát triển, trung bình 0,142 ms mỗi mẫu, đỉnh cấp phát tạm được tracemalloc ghi nhận là 68.724 byte. Không dùng các giá trị này làm độ trễ hoặc bộ nhớ LiteRT trên Android. Không phát hành trọng số và chưa chuyển đổi vì nhãn gộp không đáp ứng mục tiêu. Bước tiếp theo cần nhãn lừa đảo riêng và tập giữ kín theo chiến dịch, thời điểm. Nếu đạt, đối chiếu đầu ra sau chuyển đổi, chạy ngoài luồng UI và đo trên máy đích ở chế độ quan sát trước khi cho phép ảnh hưởng đến bất kỳ cảnh báo nào.

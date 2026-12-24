@@ -60,4 +60,32 @@ class FinalSignalsTest {
         assertEquals(listOf(CommunityTarget.key(Target.BANK_ACCOUNT, "001234")),
             keys("STK 123, STK 001 234"))
     }
+
+    @Test fun credentialVariantsNeedAnUnofficialBrandHostAndAWholePathSegment() {
+        for (path in listOf("dangnhap", "dang_nhap", "xacThuc", "nhap_ma", "signin", "sign_in")) {
+            val url = "https://vietcombank.example/$path"
+            assertEquals(45, engine.analyzeUrl(url).getOrThrow().score)
+            assertNull(UrlRules.qrDestination(url))
+            assertEquals(45, message("Kiểm tra $url").score)
+            assertEquals(0, engine.analyzeUrl("https://vietcombank.com.vn/$path").getOrThrow().score)
+            assertEquals(0, engine.analyzeUrl("https://vietcombank.example/${path}guide").getOrThrow().score)
+        }
+    }
+
+    @Test fun idnAndShortUrlsNeverOfferAutomaticQrHandoff() {
+        for (url in listOf("https://shοpee.example/login", "https://tinyurl.com/abc", "https://bit.ly/xyz")) {
+            val result = engine.analyzeUrl(url).getOrThrow()
+            assertTrue(result.signals.isNotEmpty())
+            assertNull(UrlRules.qrDestination(url))
+        }
+        assertEquals(15, engine.analyzeUrl("https://tinyurl.com/abc").getOrThrow().score)
+        assertEquals(0, engine.analyzeUrl("https://notbit.ly/abc").getOrThrow().score)
+    }
+
+    @Test fun ordinaryConfirmationPathAndDirectApkRemainDifferentDecisions() {
+        assertEquals(0, engine.analyzeUrl("https://shop.example/confirm").getOrThrow().score)
+        assertEquals(35, engine.analyzeUrl("https://shop.example/app%2EAPK?ref=test").getOrThrow().score)
+        assertNull(UrlRules.qrDestination("https://shop.example/app.apk"))
+        assertNull(UrlRules.qrDestination("https://shop.example:8443/confirm"))
+    }
 }
