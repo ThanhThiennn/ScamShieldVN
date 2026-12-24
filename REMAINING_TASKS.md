@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.6 · Tiếp quản Gemini · 24/12/2026
+
+BLOCKED gọi thật do chưa có xác nhận điều kiện 18+, phạm vi chuyên môn, khu vực, điều khoản và phiên QA đã xác minh. Chưa xác nhận Play Integrity Release. Không mở billing. Các ghi chú 0.5 bên dưới thuộc bộ bàn giao cũ.
+
 Mốc Android 0.5 (4) tại be3adfa ngày 24/12/2026. Bản Khách phục vụ trình diễn khi không có mạng. Các ca mô phỏng không thay thế kiểm tra dịch vụ thật và phần cứng.
 
 | Mức ưu tiên | Trạng thái | Việc còn lại và tiêu chí |

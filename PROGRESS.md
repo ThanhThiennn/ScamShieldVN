@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.6 · Tiếp quản Gemini · 24/12/2026
+
+Từ 6f4d620, nhánh feature/verified-services-20261224. Sao lưu 61 tệp. AI Logic ENFORCED, API bật và billingEnabled=false theo lần đọc metadata. Cloud Debug 0.6 (5) bật geminiReady, cloudQa. XML 101/101 JVM, 0 skip. build/next/checkpoint lưu APK và kết quả. Chỉ UID xác minh, chủ động đồng ý, App Check và kế hoạch chọn mã hợp lệ, lời khuyên dựng tại máy. Demo mô phỏng, Guest offline. Chưa gọi Gemini thật. Tiếp theo kiểm tra database và cache.
+
 ## 24/12/2026 · 07:31 ICT · Báo cáo UIT và đóng gói
 
 - Đã cập nhật trường hai lượt bằng Word COM, khôi phục updateFields=true sau khi lưu, xuất PDF và đối chiếu 102/102 mục theo trang in. 44 trang gồm 71 đề mục, 15 bảng, 16 hình có SEQ, trong đó 9 sơ đồ và 7 cặp ảnh AVD. Không còn trang trắng, mục lục tự liệt kê hoặc lỗi trường. Khung nguồn giữ nguyên SHA. Giữ nguyên phần đầu theo yêu cầu, kiểu TOC Heading kế thừa số chương nên Tổng quan bắt đầu ở II.

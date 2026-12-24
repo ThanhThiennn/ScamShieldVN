@@ -16,6 +16,13 @@ import vn.scamshield.domain.RuleEngine
 class GeminiRequestTest {
     private val scan = RuleEngine().analyzeText("Gửi mã OTP ngay").getOrThrow()
 
+    @Test fun modelAndRateErrorsAreDistinct() = runBlocking {
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.MODEL),
+            requestGemini(scan, { true }) { throw serverError("404 model not found") })
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.QUOTA),
+            requestGemini(scan, { true }) { throw serverError("429 RESOURCE_EXHAUSTED") })
+    }
+
     @Test fun offlineSkipsTheProvider() = runBlocking {
         val outcome = requestGemini(scan, { false }) { error("Provider should not be called") }
         assertEquals(GeminiOutcome.Failed(GeminiFailure.OFFLINE), outcome)
@@ -73,11 +80,11 @@ class GeminiRequestTest {
     }
 
     @Test fun handlesSuccessAndUnknownErrors() = runBlocking {
-        val json = """{"summary":"Có yêu cầu lạ.","signs":"Xin mã xác minh.","reason":"Có thể lộ bí mật.","advice":"Hãy xác minh người gửi."}"""
+        val json = """{"primary":"OTP_REQUEST","secondary":"PRESSURE","action":"OTP_REQUEST"}"""
         val success = requestGemini(scan, { true }) { json } as GeminiOutcome.Explained
-        assertTrue(success.text.contains("Hãy xác minh người gửi."))
-        for (bad in listOf(" Hãy xác minh người gửi. ", "{}", json.replace("Có thể", "https://example.org"),
-            json.replace("Có thể", "123456"), json.replace("reason", "extra"), json.repeat(25))) {
+        assertTrue(success.text.contains("Giữ bí mật"))
+        for (bad in listOf(" Giữ bí mật ", "{}", json.replace("PRESSURE", "https://example.org"),
+            json.replace("PRESSURE", "123456"), json.replace("primary", "extra"), json.repeat(25))) {
             assertEquals(GeminiOutcome.Failed(GeminiFailure.INVALID), requestGemini(scan, { true }) { bad })
         }
         assertEquals(GeminiOutcome.Failed(GeminiFailure.UNAVAILABLE),
@@ -120,7 +127,7 @@ class GeminiRequestTest {
         var calls = 0
         val result = requestGemini(scan, { true }) {
             if (++calls == 1) throw serverError("UNAVAILABLE")
-            """{"summary":"Có rủi ro.","signs":"Xin mã.","reason":"Dễ bị lộ.","advice":"Tự xác minh."}"""
+            """{"primary":"PRESSURE","secondary":"OTP_REQUEST","action":"OTP_REQUEST"}"""
         }
         assertTrue(result is GeminiOutcome.Explained)
         assertEquals(2, calls)

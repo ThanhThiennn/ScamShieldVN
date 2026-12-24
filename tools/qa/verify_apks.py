@@ -22,7 +22,7 @@ def verify(apk, mode):
     expected = PACKAGE if mode.startswith("cloud") else PACKAGE + "." + mode.split("-")[0]
     badging = subprocess.check_output([TOOLS / "aapt.exe", "dump", "badging", apk],
                                       encoding="utf-8", errors="replace")
-    require(badging.startswith(f"package: name='{expected}' versionCode='4' versionName='0.5'"), "wrong package/version")
+    require(badging.startswith(f"package: name='{expected}' versionCode='5' versionName='0.6'"), "wrong package/version")
     for marker in ("sdkVersion:'26'", "targetSdkVersion:'37'", "application-icon-",
                    "launchable-activity: name='vn.scamshield.MainActivity'", "android.permission.CAMERA",
                    "android.permission.POST_NOTIFICATIONS"):

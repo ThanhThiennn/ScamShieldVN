@@ -115,7 +115,7 @@ fun RiskBadge(result: ScanResult) {
 }
 
 @Composable
-fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composable () -> Unit = {}) {
+fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, verifiedUid: String? = null, urlReports: @Composable () -> Unit = {}) {
     Page {
         if (result == null) {
             Hint("Kết quả của phiên trước không còn trong bộ nhớ. Hãy kiểm tra lại.")
@@ -141,7 +141,7 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composa
                 }
                 Hint(result.advice)
                 urlReports()
-                key(result.id, result.score) { GeminiExplanationCard(result) }
+                key(result.id, result.score, verifiedUid) { GeminiExplanationCard(result, verifiedUid) }
                 if (vn.scamshield.BuildConfig.FIRESTORE_ENABLED) {
                     TextButton({ go(Screen.Community) }) { Text("Báo cáo cộng đồng") }
                 }

@@ -70,8 +70,8 @@ android {
         }
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.5"
+        versionCode = 5
+        versionName = "0.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     if (localFirebase) sourceSets.getByName("debug") {

@@ -170,7 +170,7 @@ private fun ProfileApp(
                 composable(Screen.Url.name) { InputScreen(vm, true) { go(Screen.Result) } }
                 composable(Screen.Result.name) {
                     val result = vm.selected
-                    ResultScreen(result, go) {
+                    ResultScreen(result, go, account?.takeIf { it.verified }?.uid) {
                         if (result != null) key(result.id) {
                             vm.qrDestination(result.id)?.let { uri ->
                                 QrWebAction(uri) { open -> vm.openQrLink(result.id, uri, open) }

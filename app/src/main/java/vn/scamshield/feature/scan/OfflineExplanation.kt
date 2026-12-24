@@ -11,9 +11,9 @@ internal fun riskLabel(result: ScanResult): String = when (result.level) {
     Level.UNKNOWN -> "Chưa đủ dữ liệu"
 }
 
-private data class OfflineGuidance(val reason: String, val action: String)
+internal data class OfflineGuidance(val reason: String, val action: String)
 
-private val guidanceBySignal = mapOf(
+internal val guidanceBySignal = mapOf(
     "IDENTITY" to OfflineGuidance("Giấy tờ tùy thân có thể bị dùng để mạo danh bạn.",
         "Không gửi ảnh giấy tờ qua cuộc trò chuyện chưa xác minh."),
     "AUTHORITY" to OfflineGuidance("Danh xưng cơ quan có thể tạo cảm giác tin cậy.",
