@@ -50,6 +50,27 @@ class QrPhotoTest {
         assertTrue(scan(Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888)).isEmpty())
     }
 
+    @Test fun offlinePayloadFixtures() = runBlocking {
+        val expected = mapOf("plain" to QrKind.TEXT, "idn" to QrKind.URL,
+            "blocked" to QrKind.URL, "wifi" to QrKind.WIFI, "smsto" to QrKind.SMS,
+            "payment" to QrKind.PAYMENT, "payment-open" to QrKind.PAYMENT,
+            "payment-invalid" to QrKind.PAYMENT)
+        for ((name, kind) in expected) {
+            val raw = scan(bitmap("qr-$name.png")).single()
+            val result = preview(raw)
+            assertEquals(name, kind, result.kind)
+            assertEquals(name, vn.scamshield.domain.NavigationDecision.BLOCK, result.decision)
+            if (kind == QrKind.PAYMENT) {
+                val payment = vn.scamshield.domain.VietQrParser.parse(raw)
+                when (name) {
+                    "payment" -> assertEquals(vn.scamshield.domain.PaymentPreview.VietQr(120000), payment)
+                    "payment-open" -> assertEquals(vn.scamshield.domain.PaymentPreview.VietQr(null), payment)
+                    else -> assertEquals(vn.scamshield.domain.PaymentPreview.BadChecksum, payment)
+                }
+            }
+        }
+    }
+
     @Test fun pickerContractAndFaults() = runBlocking {
         val picker = ActivityResultContracts.PickVisualMedia()
         assertNull(picker.parseResult(Activity.RESULT_CANCELED, null))

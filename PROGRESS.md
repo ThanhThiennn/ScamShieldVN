@@ -329,3 +329,17 @@ VietQR QRIBFTTA ngoại tuyến với 38 vector và oracle CRC độc lập. Gi�
 Tệp liên quan gồm VietQr.kt, QrScreen, VietQrTest, vietqr.tsv, benchmark/vietqr_vectors.py và docs/VIETQR_PARSER_DESIGN.md. VietQrTest PASS 38/38 + 29B1. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
 
 Bước tiếp theo → Đóng băng luật 5, chạy nghiệm thu Guest, đo benchmark và kiểm thử Android trên emulator-5580.
+
+## 2026-12-25T05:14:24.5663893+07:00 · 261dbb7 · 7 mục thay đổi trước ghi sổ
+Chốt luật 5 ở 261dbb7. Toàn bộ 528 cặp điểm và ID của baseline khớp lần chạy trước chỉnh luật. F1 holdout 35 từ 0,526 lên 0,554, khoảng bootstrap của hiệu chứa 0. Không dùng lỗi holdout để thay đổi luật.
+
+Tệp liên quan gồm benchmark/run.ps1, report.py, results/, docs/EVALUATION_REPORT và app/build/guest-{picker,confirm}.png. Guest 135/135 JVM, Lint 0 lỗi 19 cảnh báo, AVD API 36 23/23 gồm Room v1/v2. Chọn ảnh thật trong Picker AVD và mở hộp xác nhận 0 điểm, đã hủy. APK 105805455 byte SHA-256 182E9A5E41E9F3454F3A8A5754867C33F6FCB9622F1A15AEAE32F41BA868B92C khớp gói vn.scamshield.guest. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+Lệnh .\\gradlew.bat --offline -PfirebaseMode=guest -PgeminiReady=false :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug. Đo lại bằng benchmark/run.ps1.
+Bước tiếp theo → Phân tích lỗi, đo QR tổng hợp bổ sung, chuẩn bị bàn giao.
+
+## 2026-12-25T05:15:22.2791258+07:00 · 261dbb7 · 15 mục thay đổi trước ghi sổ
+Đã phân tích chênh lệch theo nhóm, SMS và URL. Holdout bỏ sót toàn bộ 18 mẫu G4, không đổi trọng số. Thêm ba ảnh thanh toán tổng hợp với BIN và số định danh toàn 0.
+
+Tệp liên quan gồm docs/ERROR_ANALYSIS.md, test-fixtures, QrPhotoTest, tools/QrFixtures.java. Lint và test APK PASS. offlinePayloadFixtures 1/1 đạt 8 ảnh, bổ sung vào 23 ca Android. Gói Guest không đổi. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Đóng gói bằng chứng AVD, hướng dẫn điện thoại, cập nhật hồ sơ bàn giao.
