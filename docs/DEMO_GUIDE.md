@@ -1,5 +1,13 @@
 # Trình diễn ScamShield VN trong 5 hoặc 10 phút
 
+## Kịch bản 0.7 trong 90 giây
+
+1. Guest → Tin nhắn → Dùng mẫu → Phân tích. Nêu lý do 80 điểm và cách xác minh qua kênh chính thức. Không nhấn liên kết mẫu.
+2. Cloud trên AVD riêng, tắt mạng → Khách → Đăng nhập. Chỉ hai nút chưa cấu hình, giải thích điều kiện OAuth. Đổi chủ đề tối và cỡ chữ 130% hoặc dùng ảnh cloud_login và dark_buttons. Tiếp tục không cần tài khoản.
+3. Dùng sơ đồ 18 và 20 để minh họa xác thực lại và giữ UID. Không mô phỏng đăng nhập thành công trước lớp. Khi không có Emulator, dùng sơ đồ 21 và 22 thay cho việc gửi thông báo thật.
+4. Nếu Demo đã nối Emulator, chạy lại SMS mẫu, chỉ rõ nhãn mô phỏng. Không yêu cầu Gemini thật.
+
+
 > “Một người mua gửi ảnh đã chuyển khoản và giục giao hàng. Một người khác yêu cầu đọc mã OTP ngay để nhận quà. Trước khi hành động, chúng ta có thể kiểm tra được gì ngay trên điện thoại?”
 
 **Sơn** phụ trách tin nhắn, URL, QR, chia sẻ, giải thích và luyện tập. **Thiên** phụ trách đối chiếu bill, lịch sử, Firebase, cộng đồng và người thân. Khi trình diễn hai máy, Thiên điều khiển máy A và Sơn điều khiển máy B ở đoạn liên kết. Mọi ví dụ dưới đây là dữ liệu tổng hợp.

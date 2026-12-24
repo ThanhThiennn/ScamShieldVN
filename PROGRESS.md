@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.7 · Bàn giao 0.7 và tài liệu
+
+Kiểm thử tại 40730c5. HANDOFF_0_7 riêng gồm 4 APK, Word và PDF 62 trang, 14 slide kèm PDF, 22 sơ đồ và 26 ảnh có phân mốc. Word COM đã cập nhật trường. PASS đối chiếu 76 đề mục, 20 bảng, 31 hình và kiểm tra không còn trang trống. SHA khung UIT không đổi. 87/87 tệp FEATURE_HANDOFF khớp bản sao lưu. Không ghi đè cấu hình cá nhân trong gradle.properties. Không gọi Gemini thật hoặc deploy.
+
 ## 0.7 · Nghiệm thu Android và cache
 
 Sau 090dc88, PASS Guest 21/21, Demo 30/30 sau sửa ca test HTTP local, quyền thông báo bị từ chối 1/1. Ban đầu Demo 29/30 vì SDK Functions yêu cầu khóa cấu hình hợp lệ. Không chỉnh mã sản phẩm để né yêu cầu. Cloud AVD ngoại tuyến khóa hai provider chưa cấu hình, nút khách PASS. Trung vị 5 lần mở lạnh Cloud 0.6 và 0.7 là 3.081 và 3.184 ms. Không ghi nhận crash/ANR ứng dụng trong bộ đệm kiểm tra. Bốn APK có SHA-256, chứng thư Debug đã đối chiếu.

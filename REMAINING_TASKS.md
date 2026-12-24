@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.7 · Bàn giao 0.7 và tài liệu
+
+Đây là bản kiểm thử nội bộ. Hướng dẫn tập trung tại docs/SOCIAL_AUTH_SETUP.md. Ưu tiên cấu hình nhà cung cấp và kiểm thử trên thiết bị được phép. Chưa có khóa Release, FCM thật, backend Safe Browsing thật, hoặc dữ liệu scam riêng cho LiteRT. Các mục bên dưới giữ lịch sử từng đợt, không thay thế kết quả 0.7.
+
 ## 0.7 · Nghiệm thu Android và cache
 
 Chưa có thiết bị thật. Chưa đăng nhập Google hoặc Facebook thật. Cần quản trị viên thiết lập theo docs/SOCIAL_AUTH_SETUP.md và kiểm thử sau khi build lại Cloud. Không merge khi chưa nghiệm thu.

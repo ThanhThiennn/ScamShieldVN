@@ -1,5 +1,12 @@
 # Kiến trúc backend và ranh giới tin cậy
 
+## Bổ sung 0.7
+
+- [Google](backend/16_google.svg) và [Facebook](backend/17_facebook.svg) cung cấp chứng thực cho Firebase Authentication. Xem [thiết kế](AUTHENTICATION_DESIGN.md), [liên kết](backend/18_link.svg), [vòng đời phiên](backend/19_session.svg). Cổng xác thực yêu cầu cả email có nội dung và email_verified khi nghiệp vụ yêu cầu xác minh. UID đến từ phiên Firebase. Không dùng tên hoặc email làm khóa.
+- [Đường gửi HIGH](backend/22_fcm.svg) bổ sung pushOwners vào lược đồ cũ. Giao dịch xác nhận thiết bị cập nhật chủ sở hữu. Đăng ký cũ mất hiệu lực khi ánh xạ thay đổi. Người nhận phải có liên kết còn hiệu lực tại thời điểm kiểm tra. Có khoảng trễ từ lúc chốt giao dịch tới khi gửi ra mạng. Không thể thu hồi tin đã chuyển cho FCM.
+- [Safe Browsing](backend/21_safe.svg) tách khỏi nguồn điểm URL. Callable trong Emulator chỉ kiểm tra hai mã mẫu. Máy chủ loopback có đường v5 riêng, không deploy. Xem [giới hạn và quy trình thử](SAFE_BROWSING.md).
+- Bộ mô phỏng dùng Node 22.24.0. Thiết kế tổng quan và sơ đồ cũ số 01–15 được đọc cùng các sơ đồ 16–22.
+
 ## Các thành phần đang chạy
 
 Ứng dụng Kotlin dùng Compose Material 3. ViewModel giữ trạng thái UI và gọi repository qua coroutine. Phân tích đầu vào và kiểm tra số tiền chạy trên thiết bị. Room lưu lịch sử theo chủ sở hữu, Firestore giữ dữ liệu phối hợp và Firebase Authentication phát hành danh tính. Không dùng Realtime Database. Các chức năng mới có giới hạn triển khai riêng.

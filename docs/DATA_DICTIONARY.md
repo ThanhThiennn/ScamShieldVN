@@ -1,4 +1,15 @@
-# Từ điển dữ liệu 0.6
+# Từ điển dữ liệu 0.7
+
+## Bổ sung 0.7
+
+| Đối tượng | Trường và kiểu | Quy tắc sử dụng |
+|---|---|---|
+| Account trong bộ nhớ | uid, email dạng chuỗi, verified boolean, displayName tùy chọn, tập phương thức, mốc thời gian từ metadata | FirebaseUser là nguồn chính. Email rỗng không mở quyền cần xác minh. Không có bản sao hồ sơ trong Firestore. |
+| pushOwners/{digest} | digest là SHA-256 hex của mã đăng ký thiết bị | Chỉ Admin SDK dùng để tìm chủ thiết bị. Khóa băm vẫn là dữ liệu cần bảo vệ. |
+| Giá trị pushOwners | uid, device dạng chuỗi, until dạng số mili giây từ epoch | Ghi khi chứng minh quyền thiết bị. Đối chiếu đủ ba trường với đăng ký trước khi gửi. Không có TTL tính phí. Bản ghi hết hạn có thể còn lưu, cần quy trình dọn riêng. |
+| webRiskFixture | sample dạng chuỗi flag hoặc unlisted | Chỉ Emulator, kết quả mock. Không lưu URL hay kết quả vào Firestore. |
+
+Không lưu mật khẩu hoặc OAuth credential. Mã đăng ký thiết bị phục vụ FCM là dữ liệu riêng backend, khác chứng thực đăng nhập.
 
 Đối chiếu HistoryDatabase.kt, RoomHistory.kt, FirestoreCommunity.kt, FirestoreFamily.kt, firestore.rules, functions/handlers.js, functions/cache-admin.js và PlanCache.kt. Các trường dưới đây là bắt buộc, trừ mục có dấu ?. Thời điểm phía Android dùng mili giây Unix dạng Long. Firestore dùng Timestamp trừ các mốc nội bộ của đăng ký push.
 

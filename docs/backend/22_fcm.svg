@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1650" viewBox="0 0 1800 1650" role="img" xml:lang="vi">
+<title>Gắn thiết bị và gửi cảnh báo gia đình</title>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="32" y="20" width="1736" height="90" fill="#102A43" rx="16" stroke="#102A43" stroke-width="4"/>
+<text x="900.0" y="79.49" font-family="Segoe UI, Arial, sans-serif" font-size="43" font-weight="700" text-anchor="middle" fill="#FFFFFF">Gắn thiết bị và gửi cảnh báo gia đình</text>
+<rect x="27" y="135" width="396" height="102" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="225.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#214D76">Thiết bị</text>
+<polyline points="225.0,237.0 225.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="476" y="135" width="396" height="102" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="674.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#075F59">Backend</text>
+<polyline points="674.0,237.0 674.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="928" y="135" width="396" height="102" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="1126.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#214D76">Firestore</text>
+<polyline points="1126.0,237.0 1126.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="1377" y="135" width="396" height="102" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="1575.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#075F59">FCM giả lập</text>
+<polyline points="1575.0,237.0 1575.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="225.0,355.0 674.0,355.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="674.0,355.0 653.0,365.7 653.0,344.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="229" y="251" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="449.5" y="316.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Bắt đầu</text>
+<polyline points="674.0,485.0 1575.0,485.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1575.0,485.0 1554.0,495.7 1554.0,474.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="678" y="381" width="893" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="1124.5" y="446.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Gửi thử thách tới thiết bị</text>
+<polyline points="1575.0,615.0 225.0,615.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="246.0,604.3 225.0,615.0 246.0,625.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="229" y="511" width="1342" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="576.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Mã xác nhận cho thiết bị</text>
+<polyline points="225.0,745.0 674.0,745.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="674.0,745.0 653.0,755.7 653.0,734.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="229" y="641" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="449.5" y="706.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Xác nhận</text>
+<polyline points="674.0,875.0 1126.0,875.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1126.0,875.0 1105.0,885.7 1105.0,864.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="678" y="771" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="815.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Chuyển chủ</text>
+<text x="900.0" y="857.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">nguyên tử</text>
+<polyline points="1126.0,1005.0 674.0,1005.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="695.0,994.3 674.0,1005.0 695.0,1015.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="678" y="901" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="966.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Cảnh báo mới</text>
+<rect x="85" y="1052" width="1630" height="92" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="1110.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#894500">Kiểm tra liên kết, hạn gửi, chủ thiết bị và claim trước khi phát</text>
+<polyline points="674.0,1265.0 1126.0,1265.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1126.0,1265.0 1105.0,1275.7 1105.0,1254.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="678" y="1161" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="1226.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Ghi claim</text>
+<polyline points="674.0,1395.0 1575.0,1395.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1575.0,1395.0 1554.0,1405.7 1554.0,1384.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="678" y="1291" width="893" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="1124.5" y="1356.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Chỉ mã sự kiện và thiết bị</text>
+<rect x="85" y="1442" width="1630" height="92" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="1500.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#894500">FCM production vẫn tắt. Người nhận có thể xem hộp thư trong ứng dụng.</text>
+</svg>

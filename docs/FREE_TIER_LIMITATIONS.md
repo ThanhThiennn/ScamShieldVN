@@ -1,5 +1,9 @@
 # Giới hạn vận hành với ngân sách 0 đồng
 
+## Đợt 0.7
+
+Đọc metadata xác nhận billing vẫn tắt. Không kích hoạt dịch vụ, không deploy, không yêu cầu Gemini thật. Functions Node 22 chạy ở Emulator. Safe Browsing dùng transport thay thế. Việc bật nhà cung cấp đăng nhập yêu cầu quản trị viên và tài khoản thử hợp lệ. Kiểm tra lại điều kiện áp dụng trước khi mở cho người dùng bên ngoài.
+
 ## Quyết định cho bản 0.6 · 24/12/2026
 
 - Lần đọc cấu hình gần nhất cho thấy billingEnabled=false, freeTier=true, App Check được thực thi cho AI Logic, API Functions và Safe Browsing tắt. Không deploy, không bật TTL. Thông tin bên dưới là ảnh chụp lịch sử về quota, không bảo đảm còn lượt.

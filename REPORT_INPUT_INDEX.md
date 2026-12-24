@@ -1,5 +1,9 @@
 # Chỉ mục dữ liệu báo cáo ScamShield VN
 
+## Bổ sung 0.7
+
+Bảng JVM và Lint lấy từ XML bốn cấu hình. Số đo Cloud so sánh APK 0.6 và 0.7 trên AVD riêng. Xem docs/TEST_REPORT.md, docs/SECURITY_TEST_REPORT.md và APK_MANIFEST.md. Sơ đồ 16–22 trong docs/backend bổ sung Google, Facebook, liên kết, phiên, UID, Safe Browsing và FCM. Ảnh cloud_login, dark_buttons, guest_score, guest_gate, demo_score, demo_gate dùng bản 0.7. Ảnh cloud_score và cloud_gate thuộc bản 0.6. Ảnh có số thứ tự thuộc mốc cũ, không đại diện cho biểu mẫu đăng nhập hiện tại.
+
 > **Cập nhật 0.6 · 24/12/2026**. Đọc [nghiệm thu](docs/TEST_REPORT.md), [kiểm thử dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md), [thiết kế Room và Firestore](docs/DATABASE_DESIGN.md), [backend](docs/BACKEND_ARCHITECTURE.md), [từ điển](docs/DATA_DICTIONARY.md), [cache AI](docs/AI_CACHE_DESIGN.md) và [điều kiện Gemini](docs/GEMINI_QA.md). Nhánh feature/verified-services-20261224, mã ứng dụng c2b0586, kiểm thử 74d657d và 4efef5c. Gói FEATURE_HANDOFF dùng riêng. Chưa nghiệm thu Gemini thật. Không hạ cấp cơ sở dữ liệu v3, không triển khai dịch vụ hoặc ghi thử trên production. Nội dung về 0.5 dưới đây là lịch sử.
 
 Bản nộp 24/12/2026 dùng khung UIT Nhóm 11, mã ứng dụng `be3adfa`, [kết quả mới](docs/TEST_REPORT.md), [phân tích bộ luật](docs/SPRINT_RULES.md) và [bảng APK](APK_MANIFEST.md). Tệp Word, PDF, ảnh AVD và sơ đồ trong FINAL_SUBMISSION được giữ cục bộ. Phần dưới đây ghi nguồn đầu vào lịch sử của đợt PR #5. Số ca, số đo và tên tài liệu cũ cần đối chiếu theo mốc.

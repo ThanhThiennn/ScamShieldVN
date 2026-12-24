@@ -1,4 +1,12 @@
-# Thiết kế dữ liệu ScamShield VN 0.6
+# Thiết kế dữ liệu ScamShield VN 0.7
+
+## Rà soát 0.7
+
+Không thay cột, khóa hoặc truy vấn Room v3. Giữ migration không phá dữ liệu. Không tạo bảng cho phương thức đăng nhập. [Phân vùng](backend/20_uid.svg) gắn với UID bất biến khi liên kết thành công. Email và tên hiển thị có thể thiếu hoặc thay đổi. Hai phiên khác UID không đọc chung lịch sử hoặc kế hoạch AI trong Room. Phiên khách trên cùng hồ sơ Android vẫn dùng chung lịch sử khách.
+
+Firestore sử dụng cache RAM, giới hạn truy vấn và phân quyền theo UID. Khi đổi tài khoản, UI phải hủy listener và không dùng kết quả cũ để cấp quyền. Không có thao tác chuyển dữ liệu theo email. Cache chung chỉ cho đọc đúng bản ghi còn hạn đã công bố, cấm ghi từ client. Không đổi thiết kế hai tầng.
+
+Thay đổi backend là bổ sung pushOwners. Đăng ký cũ thiếu ánh xạ hợp lệ sẽ bị bỏ qua, cần đăng ký lại có thử thách. Không backfill theo dữ liệu client. Khi rollback cần tắt đường gửi trước khi quay lại handler cũ vì handler cũ không kiểm tra quyền sở hữu. Duy trì inbox, không xóa dữ liệu hàng loạt. Không có thay đổi production trong đợt này.
 
 ## Dữ liệu nào là nguồn chính?
 

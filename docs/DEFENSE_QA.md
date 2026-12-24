@@ -1,5 +1,20 @@
 # Câu hỏi phản biện kỹ thuật
 
+## Phản biện 0.7
+
+**Tại sao không lưu hồ sơ theo email?** Email có thể đổi hoặc thiếu. UID do Firebase cấp gắn với dữ liệu. Đọc lại FirebaseUser không tạo hồ sơ trùng.
+
+**Nếu chọn tài khoản Google đã liên kết UID khác?** Dừng khi Firebase từ chối, giữ phiên đã xác thực lại. Không tự gộp hoặc sao chép dữ liệu.
+
+**Tại sao xác thực rồi vẫn bị chặn?** Có phiên chưa đủ cho chức năng yêu cầu email đã xác minh. Phải có email hợp lệ và xác minh từ Firebase. Dữ liệu hồ sơ tự khai không cấp quyền.
+
+**Đổi người dùng trên cùng điện thoại thì sao?** Backend chỉ gửi tới đăng ký còn khớp pushOwners. FCM vẫn có khoảng trễ trên đường giao nhận, vì vậy không gửi nội dung nhạy cảm lên màn hình khóa.
+
+**Đã dùng Safe Browsing chưa?** Có backend v5 cục bộ với transport thay thế. Chưa gọi Google thật, chưa tích hợp cảnh báo sản phẩm. Không có kết quả trùng không chứng minh an toàn.
+
+**F1 91,7% đại diện cho ai?** Chỉ 48 mẫu hồi quy. Bốn ca sai gồm cảnh báo nhầm APK và chuỗi giống thương hiệu, bỏ sót đường dẫn xác nhận và liên kết rút gọn.
+
+
 Dùng cùng [kịch bản trình diễn](DEMO_GUIDE.md). Các câu trả lời đi từ cách hệ thống hoạt động đến giới hạn có thể kiểm tra. Khi được hỏi số liệu của bản nộp, mở đúng bảng nghiệm thu cùng phiên bản APK.
 
 | Người trả lời chính | Phạm vi | Minh họa nên mở |
