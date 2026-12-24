@@ -1,14 +1,21 @@
-# APK thử nội bộ ScamShield VN 0.7 · versionCode 6
+# ScamShield VN 0.8 · versionCode 7 · nội bộ
 
-Nhánh feature/verified-services-20261224 từ af65c96. Ứng dụng 347fe97 và 3811b8b. SDK tối thiểu 26, SDK đích 37. Bộ đóng gói riêng HANDOFF_0_7, không kèm khóa ký. Ba bản Debug dùng khóa phát triển. Cloud Release chưa ký nên chưa thể cài trực tiếp.
+Android minSdk 26, targetSdk 37. Cloud Release unsigned chưa thể cài. Ba APK Debug sử dụng chữ ký phát triển. Kiểm tra lại SHA bằng SHA256SUMS.txt và kiểm tra chứng thư theo MANUAL_SETUP_CHECKLIST.md. SHA-256 tệp APK khác SHA-256 chứng thư ký.
 
-| APK | Package | Byte | SHA-256 |
+| Tệp | Package | Byte | SHA-256 |
 |---|---|---:|---|
-| ScamShieldVN-guest-debug.apk | vn.scamshield.guest | 92808706 | BECB9B1ED5E2123E0939213FB982449C06A07BC6628EB2867EA48762A52C59B2 |
-| ScamShieldVN-demo-debug.apk | vn.scamshield.demo | 92809190 | 7F55CFFB7BAE84E85FA7C56FA20209B6A9E24B18D916F7537FAF484891483E1D |
-| ScamShieldVN-cloud-debug.apk | vn.scamshield | 94538187 | 1E5F70575AE4DE35339AE0D296EA674B61E0176B518EF5FA6C0CDB484588A0F5 |
-| ScamShieldVN-cloud-release-unsigned.apk | vn.scamshield | 85582439 | 2F708F3F52BCE3AE9B048099C177BA744AF75F00CAB1B96659507AF494F9099A |
+| ScamShieldVN-guest-debug.apk | vn.scamshield.guest | 92808706 | 4EB9E53AC70D39B8F50D5AB71A38C8799264EA024D49EE9D6AF94EA0D9D421D9 |
+| ScamShieldVN-demo-debug.apk | vn.scamshield.demo | 92809198 | 1AEE78D623AA3BC5D57F44BAE4E8C7A265EDFFD0E1D7179D7C3BB53412A4FA28 |
+| ScamShieldVN-cloud-debug.apk | vn.scamshield | 94554575 | BCD15AD0FA33464AC711BF80CA14DC8A18220F62B65D612372530B2EF50C3B73 |
+| ScamShieldVN-cloud-release-unsigned.apk | vn.scamshield | 85598711 | E8662001B9416419F9C26F404A9A12A416A8908FD3FB548AB45B5D02A8C22FE8 |
 
-Guest ngoại tuyến. Demo cần Emulator demo-scamshield-vn cho các chức năng tài khoản. Cloud dùng cấu hình Firebase hiện có, thiếu Web client Google và cấu hình Meta nên khóa hai nút OAuth. Không bật gửi FCM nền, không có tra cứu Safe Browsing thật trong ứng dụng. Gemini thật do chủ dự án kiểm tra riêng. Đối chiếu chứng thư Debug, SHA-1 và Meta Key Hash theo SOCIAL_AUTH_SETUP.md.
+Guest chạy offline. Demo dùng Emulator qua 10.0.2.2. Cloud có thể truy cập dịch vụ thật, không dùng để ghi mẫu vào production. Không có chứng thư phát hành được cấp phép. APK cũ không tự nhận cấu hình OAuth sau khi sửa Console.
 
-Mỗi khi cập nhật cấu hình OAuth phải build và nghiệm thu lại bản Cloud, tạo checksum mới. Không cài đè dữ liệu cá nhân để thử nghiệm.
+## Đối chiếu kích thước
+
+| Tệp | 0.7 (byte) | 0.8 (byte) | Chênh lệch |
+|---|---:|---:|---:|
+| ScamShieldVN-guest-debug.apk | 92808706 | 92808706 | +0 |
+| ScamShieldVN-demo-debug.apk | 92809190 | 92809198 | +8 |
+| ScamShieldVN-cloud-debug.apk | 94538187 | 94554575 | +16388 |
+| ScamShieldVN-cloud-release-unsigned.apk | 85582439 | 85598711 | +16272 |

@@ -22,12 +22,14 @@ def verify(apk, mode):
     expected = PACKAGE if mode.startswith("cloud") else PACKAGE + "." + mode.split("-")[0]
     badging = subprocess.check_output([TOOLS / "aapt.exe", "dump", "badging", apk],
                                       encoding="utf-8", errors="replace")
-    require(badging.startswith(f"package: name='{expected}' versionCode='6' versionName='0.7'"), "wrong package/version")
+    require(badging.startswith(f"package: name='{expected}' versionCode='7' versionName='0.8'"), "wrong package/version")
     for marker in ("sdkVersion:'26'", "targetSdkVersion:'37'", "application-icon-",
                    "launchable-activity: name='vn.scamshield.MainActivity'", "android.permission.CAMERA",
                    "android.permission.POST_NOTIFICATIONS"):
         require(marker in badging, "Missing " + marker)
     require(("application-debuggable" in badging) == (not release), "debuggable")
+    require("android.permission.ACCESS_ADSERVICES_" not in badging and
+            "com.google.android.gms.permission.AD_ID" not in badging, "unneeded ad permissions")
     require(all(key not in badging for key in ["READ_SMS", "READ_MEDIA_IMAGES", "READ_EXTERNAL_STORAGE"]), "permissions")
     # A non-zero return alone could mean a broken tool, not an unsigned archive.
     signature = subprocess.run(["java", "-jar", TOOLS / "lib/apksigner.jar", "verify", apk], capture_output=True)

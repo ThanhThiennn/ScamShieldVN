@@ -1,4 +1,18 @@
-# Thiết kế dữ liệu ScamShield VN 0.7
+# Thiết kế dữ liệu ScamShield VN 0.8
+
+## Cơ sở kiểm toán 0.8
+
+Không đổi version 3, bảng hoặc index. Lược đồ xuất đủ 1.json, 2.json và 3.json. Mỗi ScanRow lưu kết quả và tín hiệu được phép, không lưu SMS, URL hay ảnh đầu vào. UID dùng cho phân vùng nghiệp vụ. Guest dùng chung vùng khách trong cùng bản cài Android. Không có khóa ngoại giữa scan và plan vì kế hoạch có thể hết hạn, dùng lại cho nhiều lượt và không quyết định mức cảnh báo.
+
+Chạy python -B tools/qa/check_room.py trên SQLite 3.53.4 trong bộ nhớ. Dùng DDL từ JSON và hai bước migration thực tế của HistoryDatabase.kt. Hàng cũ giữ nguyên, hai trường số tiền mới bằng null. Đối chiếu bảng và danh sách index với khởi tạo mới. Với 1.000 dòng mỗi chủ, 20 trang × 50 có 1.000 ID khác nhau cho chủ A kể cả khi trùng timestamp. Xóa một ID của A không xóa ID tương ứng của B. Plan thử được cắt còn 100 hàng, loại đúng hạn, không truy cập qua phạm vi khác. Đây là thử nghiệm SQL riêng, cần đọc cùng kiểm thử Room trên Android.
+
+EXPLAIN QUERY PLAN dùng index_scans_owner_createdAt. SQLite vẫn dùng B-tree tạm cho khóa sắp xếp cuối là id khi timestamp trùng. Truy vấn cache tìm bằng PK kép. Chưa có số đo đủ để tăng chi phí ghi bằng một index mới. LIMIT 51 gồm một dòng báo còn trang. OFFSET trên dữ liệu thay đổi có thể dịch vị trí giữa hai trang, không bảo đảm snapshot xuyên nhiều lần tải.
+
+## Đọc ghi từ xa
+
+Kiểm tra từng truy vấn thực tế. Trang phiếu dùng con trỏ timestamp và ID, tối đa 10. Trang gia đình giới hạn 25, giữ ID con trỏ đi cùng kết quả để không áp dụng trang cũ khi quay về đầu. Cảnh báo đọc 20 bản mới nhất. Khi HIGH, duyệt trang có thời hạn, xử lý từng nhóm tối đa bốn tác vụ ghi song song. Mỗi người nhận cần xác nhận quan hệ trong giao dịch riêng. Số đọc/ghi tăng theo số quan hệ, không tuyên bố chi phí cố định. Thống kê đọc theo số loại lý do cố định. Tra cứu tự nguyện tối đa ba khóa phân biệt. Không thêm collection, listener, TTL hoặc index production.
+
+Kiểm tra schema và truy vấn trong mã không thay thế kiểm tra index trên dự án thật. Chưa thay đổi chỉ mục production. Nếu cần quay về 0.7 thì dùng nhánh mã được duyệt và giữ dữ liệu v3. Bản cũ sẽ không tái sử dụng khóa luật 4. Không ép hạ phiên bản Android trên thiết bị có dữ liệu.
 
 ## Rà soát 0.7
 

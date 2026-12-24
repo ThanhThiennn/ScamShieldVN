@@ -1,5 +1,25 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.8 · Loại quyền quảng cáo Cloud và kiểm tra APK
+
+Từ cb512eb. EMULATOR PASS Guest 21/21 trong 32,447 giây. UI Guest SMS 80, URL 30, lịch sử, QR trước cấp quyền, OCR, cộng đồng, gia đình, luyện tập đã chụp. Phát hiện facebook-core khai báo bốn quyền AdServices trên Cloud. Bổ sung loại bỏ ở manifest riêng và test chặn gói chứa quyền này. Gate FAIL đúng với bản trung gian. Chỉ build lại Cloud. Bản mới PASS 4/4 gói, không có quyền AdServices hoặc AD_ID. Ký Debug, unsigned Release. Checklist đối chiếu đúng chứng thư.
+
+## 0.8 · Backend cục bộ và nghiên cứu
+
+Xác thực tại 7d4490e và URL/cache 42c76d2. Rules 27/27, handler FCM 7/7 với bộ gửi giả. Safe Browsing 9/11 lần đầu, biến deadline thiếu trong catch. Sửa rồi MOCK PASS 11/11. Python 5/5. F1 logistic sau loại trùng trên 561 nhóm nhất quán 71,97–72,20%, vẫn chỉ dùng nhãn gộp. Không xuất LiteRT.
+
+## 0.8 · Đối chiếu bốn APK và dữ liệu
+
+Guest, Demo, Cloud Debug và Cloud Release build offline PASS, 124/124 JVM mỗi cấu hình và 0 lỗi Lint. SHA-256, package, phiên bản, chứng thư Debug, Key Hash đối chiếu PASS. Release unsigned. SQL trong bộ nhớ 1→2→3, 2.000 dòng và giới hạn cache PASS. EMULATOR PASS 27/27 Rules, gồm hai phiên đọc cache, phiên cũ, đăng xuất và quyền token. AVD đang chạy.
+
+## 0.8 · Android và khóa cache
+
+Guest Debug build PASS 124/124 JVM, Lint 0 lỗi 17 cảnh báo. Giới hạn chờ xác thực, khóa khi Task chưa xong, chặn nhầm trang gia đình, xử lý URL chia sẻ sai định dạng, đường dẫn tiếng Việt và QR. Tăng ruleVersion lên 4 trong định danh cache, không đổi prompt, model hay ngưỡng. Đang build Demo và Cloud.
+
+## 0.8 · Tiếp quản từ 3600785
+
+Nhánh feature/verified-services-20261224. Đã đọc tài liệu, xác minh bản sao D:\ScamShieldVN\BACKUP_3600785_v07 khớp 111/111 SHA-256. ADB chỉ có emulator-5554 đang dùng, dự kiến AVD riêng. Không sửa gradle.properties của chủ dự án.
+
 ## 0.7 · Bàn giao 0.7 và tài liệu
 
 Kiểm thử tại 40730c5. HANDOFF_0_7 riêng gồm 4 APK, Word và PDF 62 trang, 14 slide kèm PDF, 22 sơ đồ và 26 ảnh có phân mốc. Word COM đã cập nhật trường. PASS đối chiếu 76 đề mục, 20 bảng, 31 hình và kiểm tra không còn trang trống. SHA khung UIT không đổi. 87/87 tệp FEATURE_HANDOFF khớp bản sao lưu. Không ghi đè cấu hình cá nhân trong gradle.properties. Không gọi Gemini thật hoặc deploy.

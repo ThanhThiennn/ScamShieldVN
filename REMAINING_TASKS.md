@@ -1,5 +1,25 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.8 · Loại quyền quảng cáo Cloud và kiểm tra APK
+
+Đo Cloud bằng đúng gói đã sửa, chạy Demo với cache luật 4 và Functions smoke. Chưa chạy TalkBack đầy đủ, OAuth thật hoặc kiểm thử phần cứng.
+
+## 0.8 · Backend cục bộ và nghiên cứu
+
+Chạy smoke Functions trên Node 22 và kiểm thử Android Demo trước khi chốt mã. Thiếu dịch vụ production, không deploy. Danh sách 13 mục thao tác nằm trong MANUAL_SETUP_CHECKLIST.md.
+
+## 0.8 · Đối chiếu bốn APK và dữ liệu
+
+Chưa kiểm thử provider hoặc dữ liệu production. Không thay Rules đã triển khai. Xem MANUAL_SETUP_CHECKLIST.md cho phần thiết bị và quản trị.
+
+## 0.8 · Android và khóa cache
+
+Chạy Rules cho phiên bản 3 và 4. Xác nhận quyền sau đăng xuất, cache và UI trên AVD. OAuth Android/Web trống, không có cấu hình Meta cục bộ.
+
+## 0.8 · Tiếp quản từ 3600785
+
+Khóa Gemini thật theo yêu cầu chủ dự án. Chỉ cập nhật báo cáo UIT sau nghiệm thu dịch vụ thật. Hướng dẫn chung sẽ nằm trong MANUAL_SETUP_CHECKLIST.md.
+
 ## 0.7 · Bàn giao 0.7 và tài liệu
 
 Đây là bản kiểm thử nội bộ. Hướng dẫn tập trung tại docs/SOCIAL_AUTH_SETUP.md. Ưu tiên cấu hình nhà cung cấp và kiểm thử trên thiết bị được phép. Chưa có khóa Release, FCM thật, backend Safe Browsing thật, hoặc dữ liệu scam riêng cho LiteRT. Các mục bên dưới giữ lịch sử từng đợt, không thay thế kết quả 0.7.

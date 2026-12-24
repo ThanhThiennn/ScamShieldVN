@@ -26,7 +26,9 @@ fun FamilyScreen(vm: FamilyViewModel) {
     var manage by remember { mutableStateOf(false) }
     var unreadOnly by remember { mutableStateOf(false) }
     val cursor by vm.cursor.collectAsStateWithLifecycle()
-    val links = if (manage) vm.links.collectAsStateWithLifecycle().value else FeedState<FamilyLink>(loading = false)
+    val links = if (manage) {
+        vm.links.collectAsStateWithLifecycle().value.takeIf { it.cursor == cursor } ?: FeedState()
+    } else FeedState<FamilyLink>(loading = false)
     val online = !links.loading && !links.offline && links.error == null && !vm.busy
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),

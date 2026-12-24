@@ -9,27 +9,31 @@ import vn.scamshield.data.remote.cloudError
 import vn.scamshield.domain.*
 
 data class FeedState<T>(
-    val rows: List<T> = emptyList(), val loading: Boolean = true, val offline: Boolean = false, val error: String? = null
+    val rows: List<T> = emptyList(), val loading: Boolean = true, val offline: Boolean = false, val error: String? = null,
+    val cursor: String? = null
 )
+
+internal fun FeedState<*>.isFirstServerPage() =
+    cursor == null && !loading && !offline && error == null
 
 class FamilyViewModel(val uid: String, private val repository: FamilyRepository) : ViewModel() {
     var localAlerts by mutableStateOf(false)
     private val refresh = MutableStateFlow(0)
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun <T> observe(source: () -> Flow<FamilyFeed<T>>) = refresh.flatMapLatest {
-        source().map { FeedState(it.rows, false, it.offline) }
-            .catch { emit(FeedState(loading = false, error = cloudError(it))) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), FeedState())
-
     private val after = MutableStateFlow<String?>(null)
     @OptIn(ExperimentalCoroutinesApi::class)
-    val links = observe {
-        after.flatMapLatest { cursor -> repository.links(cursor) }
-    }
+    private fun <T> observe(
+        pages: Flow<String?>, source: (String?) -> Flow<FamilyFeed<T>>
+    ) = combine(refresh, pages) { _, page -> page }.flatMapLatest { page ->
+        source(page).map { FeedState(it.rows, false, it.offline, cursor = page) }
+            .onStart { emit(FeedState(cursor = page)) }
+            .catch { emit(FeedState(loading = false, error = cloudError(it), cursor = page)) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), FeedState())
+
+    val links = observe(after, repository::links)
     fun page(cursor: String?) { after.value = cursor }
     val cursor = after.asStateFlow()
     suspend fun stillLinked(alert: FamilyAlert) = repository.stillLinked(alert).getOrDefault(false)
-    val alerts = observe(repository::alerts)
+    val alerts = observe(flowOf(null)) { repository.alerts() }
     var busy by mutableStateOf(false)
         private set
     var notice by mutableStateOf("")
@@ -69,8 +73,7 @@ class FamilyViewModel(val uid: String, private val repository: FamilyRepository)
                 var cursor: String? = null
                 do {
                     val cached = links.value
-                    val page = if (cursor == null && after.value == null && !cached.loading &&
-                        cached.error == null && !cached.offline) cached.rows
+                    val page = if (cursor == null && after.value == null && cached.isFirstServerPage()) cached.rows
                     else repository.links(cursor).first { !it.offline }.rows
                     result.addAll(page)
                     cursor = page.lastOrNull()?.id

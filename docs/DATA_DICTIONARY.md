@@ -1,4 +1,15 @@
-# Từ điển dữ liệu 0.7
+# Từ điển dữ liệu 0.8
+
+## Đối chiếu thay đổi 0.8
+
+| Thành phần | Kiểu và nguồn | Ý nghĩa |
+|---|---|---|
+| FeedState.cursor | String? cục bộ trong ViewModel | ID sau cùng của trang trước, null ở đầu. Đổi trang làm mới trạng thái. Không phải field Firestore. |
+| canonical, phần thứ ba | Số phiên bản luật ở dạng chữ số trong chuỗi | 4 cho 0.8. Phiên bản cache và prompt vẫn là 1. Khóa băm riêng cho mỗi phiên bản. Không có điểm hay dữ liệu cá nhân trong canonical. |
+| email, email_verified | Chuỗi và boolean trong Firebase Auth token | Rules yêu cầu địa chỉ có phần trước và sau @, không khoảng trắng, đã xác minh. Đây là điều kiện bổ sung, quyền sở hữu đến từ UID. |
+| pushClaims | Dấu xử lý backend | Một dấu theo event. Thử lại có điều kiện trong chính lần xử lý, không tạo sự kiện mới. |
+
+Không thêm cột Room hoặc trường mới vào tài liệu Firestore. Không chuyển dữ liệu giữa UID.
 
 ## Bổ sung 0.7
 
