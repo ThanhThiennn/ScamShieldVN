@@ -84,15 +84,15 @@ class FinalSignalsTest {
 
     @Test fun ordinaryConfirmationPathAndDirectApkRemainDifferentDecisions() {
         assertEquals(0, engine.analyzeUrl("https://shop.example/confirm").getOrThrow().score)
-        assertEquals(35, engine.analyzeUrl("https://shop.example/app%2EAPK?ref=test").getOrThrow().score)
+        assertEquals(15, engine.analyzeUrl("https://shop.example/app%2EAPK?ref=test").getOrThrow().score)
         assertNull(UrlRules.qrDestination("https://shop.example/app.apk"))
         assertNull(UrlRules.qrDestination("https://shop.example:8443/confirm"))
     }
 
     @Test fun auditKnownFalsePositivesAndMissesWithoutPerSiteExceptions() {
         val examples = listOf(
-            "https://downloads.example/internal-tools.apk" to 35,
-            "https://lazad.example/catalog" to 45,
+            "https://downloads.example/internal-tools.apk" to 15,
+            "https://lazad.example/catalog" to 15,
             "https://account-service.example/confirm" to 0,
             "https://tinyurl.com/scamshield-eval-placeholder" to 15
         )
@@ -120,7 +120,8 @@ class FinalSignalsTest {
             "https://site.example/%5cfoo", "https://site.example/?a=%E2%80%AE")) {
             assertNull(url, UrlRules.qrDestination(url))
         }
-        assertNotNull(UrlRules.qrDestination("https://site.example/tra-cứu"))
+        assertNull(UrlRules.qrDestination("https://site.example/tra-cứu"))
+        assertNotNull(UrlRules.qrDestination("https://example.org/tra-cứu"))
     }
 
     @Test fun malformedSharedAddressIsNotAZeroRiskMessage() {

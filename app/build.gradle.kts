@@ -155,6 +155,8 @@ dependencies {
         implementation("com.facebook.android:facebook-login:19.1.0")
     }
     implementation(libs.exif)
+    implementation("com.google.guava:guava:32.1.3-android")
+    implementation("com.ibm.icu:icu4j:76.1")
     implementation(libs.room)
     ksp(libs.roomCompiler)
     androidTestImplementation(libs.testRunner)

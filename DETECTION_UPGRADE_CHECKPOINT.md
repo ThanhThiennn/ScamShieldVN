@@ -24,3 +24,10 @@ Khóa benchmark 1.0. Đã chạy luật cũ trên toàn tập, lưu baseline.csv
 Tệp liên quan gồm benchmark/, test/baseline, BenchmarkTest, docs/DATASET_CARD.md. verify.py OK, Guest 92808706 byte và BenchmarkTest.paired PASS trên luật cũ. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
 
 Bước tiếp theo → Nâng URL bằng Guava và ICU4J, kiểm tra SDK, đo Guest.
+
+## 2026-12-25T04:59:35.6008476+07:00 · 356d810 · 11 mục thay đổi trước ghi sổ
+URL v5, Guava Android và ICU4J, cache rules 5. Chặn QR không có PSL, chỉnh kỳ vọng điểm APK và typo theo development, giữ nguyên 48 mẫu. AVD 5580 chỉ đọc đã đo cold start, PSS.
+
+Tệp liên quan gồm UrlRules, UrlSecurity, PlanCache, app/build.gradle.kts, test liên quan và docs/URL_SECURITY_DESIGN.md. Guest URL 120/120 ma trận cùng các test Signals, RuleEngine, PlanCache và development đạt. APK chỉ thêm dependency 105721173 byte. Số đo ở app/build/bench/perf.txt. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Bổ sung SMS và kiểm tra development. Giữ AVD 5580 cho kiểm thử Android.
