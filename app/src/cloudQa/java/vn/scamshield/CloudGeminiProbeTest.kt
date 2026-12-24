@@ -25,6 +25,11 @@ class CloudGeminiProbeTest {
         val result = runBlocking {
             vn.scamshield.data.remote.GeminiRepository.explain(scan, user.uid) { true }
         }
-        assertEquals("OK", (result as? GeminiOutcome.Failed)?.reason?.name ?: "OK")
+        // Never accept an offline or shared hit as evidence that Google served the request.
+        val source = when (result) {
+            is GeminiOutcome.Explained -> result.source.name
+            is GeminiOutcome.Failed -> result.reason.name
+        }
+        assertEquals(ExplanationSource.FRESH.name, source)
     }
 }
