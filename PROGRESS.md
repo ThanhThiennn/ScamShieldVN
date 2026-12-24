@@ -280,3 +280,10 @@ Chốt taxonomy 4 nhóm 15 dạng, protocol và nguồn A–D. Tập giữ lại
 Tệp liên quan gồm docs/SCAM_TAXONOMY, DATASET_SOURCES, EVALUATION_PROTOCOL (.md). Đã mở và kiểm tra 4 nguồn, 2 trang thương hiệu. Guest cần thêm -PgeminiReady=false cho từng lần chạy. Manifest v1 SHA-256 chưa khóa.
 
 Bước tiếp theo → Ghi và khóa mẫu, lưu đầu ra baseline development.
+
+## 2026-12-25T04:55:36.6917305+07:00 · f02e576 · 7 mục thay đổi trước ghi sổ
+Khóa benchmark 1.0. Đã chạy luật cũ trên toàn tập, lưu baseline.csv cạnh guest.apk, chỉ đọc lỗi development. D191/192 và D219/220 nhầm tên gần giống, D199/200 và D223/224 nhầm APK đơn lẻ. D016 và D082 là cảnh báo bị tính nhầm.
+
+Tệp liên quan gồm benchmark/, test/baseline, BenchmarkTest, docs/DATASET_CARD.md. verify.py OK, Guest 92808706 byte và BenchmarkTest.paired PASS trên luật cũ. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Nâng URL bằng Guava và ICU4J, kiểm tra SDK, đo Guest.
