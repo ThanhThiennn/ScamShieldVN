@@ -30,8 +30,10 @@ internal enum class GeminiFailure(val notice: String) {
     UNAVAILABLE("Chưa gọi được Gemini. Bạn vẫn có thể đọc giải thích trên thiết bị.")
 }
 
+internal enum class ExplanationSource { FRESH, ROOM, SHARED }
+
 internal sealed interface GeminiOutcome {
-    data class Explained(val text: String) : GeminiOutcome
+    data class Explained(val text: String, val source: ExplanationSource = ExplanationSource.FRESH) : GeminiOutcome
     data class Failed(val reason: GeminiFailure) : GeminiOutcome
 }
 

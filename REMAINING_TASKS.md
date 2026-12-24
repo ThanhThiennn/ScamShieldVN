@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.6 · Cache hai tầng · 24/12
+
+Shared cache Cloud và Gemini thật chưa nghiệm thu dịch vụ. Cần phê duyệt riêng trước triển khai. Không bật TTL trả phí. Tiếp theo đo A/B Guest và rà soát tính năng ngoài.
+
 ## 0.6 · Room v3 và truy vấn · 24/12
 
 Chưa có Firestore cache production. Tiếp theo kiểm tra Rules và luồng cache trên Emulator. Không triển khai Rules.

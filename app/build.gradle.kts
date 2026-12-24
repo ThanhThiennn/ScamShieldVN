@@ -59,6 +59,10 @@ android {
         buildConfigField("int", "DEMO_AUTH_PORT", if (localFirebase) demoAuthPort.toString() else "0")
         buildConfigField("int", "DEMO_FIRESTORE_PORT", if (localFirebase) demoFirestorePort.toString() else "0")
         buildConfigField("boolean", "GEMINI_ENABLED", geminiReady.toString())
+        // Read only. Cloud opt-in requires separately reviewed and deployed cache rules.
+        val sharedCache = localFirebase || (cloud && geminiReady &&
+            providers.gradleProperty("sharedAiCache").orNull == "true")
+        buildConfigField("boolean", "SHARED_AI_CACHE", sharedCache.toString())
         buildConfigField("boolean", "GUEST_ONLY", (mode == "guest").toString())
         buildConfigField("boolean", "FIRESTORE_ENABLED", onlineFeatures.toString())
         buildConfigField("boolean", "PUSH_ENABLED", push.toString())

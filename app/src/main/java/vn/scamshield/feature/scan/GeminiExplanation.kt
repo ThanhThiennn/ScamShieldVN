@@ -53,6 +53,11 @@ internal fun GeminiExplanationCard(result: ScanResult, verifiedUid: String?) {
             if (cloud && verifiedUid == null) {
                 Text("Cần đăng nhập và xác minh email để yêu cầu giải thích.")
             } else if (explanation != null) {
+                if (!demo) Text(when ((outcome as GeminiOutcome.Explained).source) {
+                    ExplanationSource.FRESH -> "Gemini vừa trả lời"
+                    ExplanationSource.ROOM -> "Giải thích AI đã lưu trên thiết bị"
+                    ExplanationSource.SHARED -> "Giải thích AI đã lưu và kiểm duyệt"
+                }, style = MaterialTheme.typography.titleSmall)
                 Text(explanation)
                 Text(if (demo) "Dữ liệu mô phỏng tại máy." else "Gemini chọn thứ tự ưu tiên. Lời khuyên lấy từ bộ hướng dẫn tại máy.",
                     style = MaterialTheme.typography.bodySmall)
@@ -62,7 +67,7 @@ internal fun GeminiExplanationCard(result: ScanResult, verifiedUid: String?) {
             } else {
                 if (failure != null) Text(failure.notice, color = MaterialTheme.colorScheme.error)
                 if (cloud) {
-                    Text("Chỉ gửi loại kiểm tra, mức cảnh báo và mã dấu hiệu kèm mô tả chuẩn. Không gửi nội dung gốc. Google có thể lưu, cho người đánh giá và dùng dữ liệu miễn phí để cải thiện sản phẩm. Chỉ dành cho nhóm phát triển từ 18 tuổi tại Việt Nam.",
+                    Text("Ưu tiên bản lưu tối đa 7 ngày. Khi cần, tra khóa chung và chỉ gửi loại kiểm tra, mức cảnh báo và mã dấu hiệu kèm mô tả chuẩn. Không gửi nội dung gốc. Google có thể lưu, cho người đánh giá và dùng dữ liệu miễn phí để cải thiện sản phẩm. Chỉ dành cho nhóm phát triển từ 18 tuổi tại Việt Nam.",
                         style = MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Checkbox(consent, { consent = it })

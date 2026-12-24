@@ -80,6 +80,33 @@ class LocalFirebaseTest {
         }
     }
 
+    @Test fun reviewedPlanRoundTrip() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        assumeTrue(androidx.test.platform.app.InstrumentationRegistry.getArguments()
+            .getString("publishedPlan") == "synthetic")
+        runBlocking {
+            val cache = AndroidPlanCache(ApplicationProvider.getApplicationContext())
+            val scan = RuleEngine().analyzeText("Gửi mã OTP ngay").getOrThrow()
+            try {
+                repeat(2) {
+                    val uid = register()
+                    val repo = ExplanationRepository({ auth.currentUser?.uid == it },
+                        android.os.SystemClock::elapsedRealtime, cache, "demo") { _, _ ->
+                        error("No model in Demo")
+                    }
+                    val shared = repo.explain(scan, uid) { true }
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.SHARED,
+                        (shared as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    val offline = repo.explain(scan, uid) { false }
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.ROOM,
+                        (offline as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    auth.signOut()
+                    assertTrue(repo.explain(scan, uid) { false } is vn.scamshield.feature.scan.GeminiOutcome.Failed)
+                }
+            } finally { auth.signOut() }
+        }
+    }
+
     @Test fun familyRoundTrip() {
         assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
         runBlocking {

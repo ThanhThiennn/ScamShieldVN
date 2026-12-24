@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.6 · Cache hai tầng · 24/12
+
+Sau 0093590, cache Room theo phạm vi và SHA-256 canonical, lookup Firestore bằng get, kiểm tra kế hoạch, không kéo dài TTL và gom yêu cầu trong tiến trình. Lượt Rules đầu FAIL do dạng hex, sửa chuẩn hóa chữ thường. Emulator PASS 24/24 Rules, 3/3 backend mô phỏng. Demo 108/108 JVM, Lint 0 lỗi, 4 cảnh báo phiên bản. AVD 28/28 (93,040 giây) gồm 2 tài khoản đọc fixture dùng chung rồi Room offline, từ chối thông báo riêng 1/1, UI mô phỏng PASS. Không có phản hồi Gemini thật.
+
 ## 0.6 · Room v3 và truy vấn · 24/12
 
 Sau f68451f, Cloud Debug trên AVD API 36 ngoại tuyến hiển thị 80 điểm, giải thích tại máy và yêu cầu xác minh tài khoản. Không gọi AI. Một hộp thoại ANR của com.android.systemui lúc khởi động AVD đã được xử lý trước khi chạy lại. Room v3 thêm bảng ai_cache riêng. Lịch sử lọc theo chủ, loại, QR và mức trước LIMIT 51, hiển thị 50. Bỏ lặp khóa tra cứu, kiểm tra lại phiên khi nhận kết quả Firestore. Guest build và JVM PASS. RoomHistoryTest 6/6 trên AVD gồm 1→2→3, 2→3, phân trang, giới hạn cache.

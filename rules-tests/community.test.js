@@ -103,3 +103,17 @@ test("unpaired or malformed counters never grant write access", async () => {
   await assertFails(setDoc(doc(client, "other", "value"), {count: 1}));
   await assertFails(getDoc(doc(client, "other", "value")));
 });
+
+test("concurrent duplicate and independent votes preserve both counters", async()=>{
+  const id = "URL_"+"9".repeat(64);
+  const write = uid => report(db(uid),uid,id,"INVESTMENT");
+  const results = await Promise.allSettled([write("writerOne"), write("writerOne"), write("writerTwo")]);
+  assert.equal(results.filter(row=>row.status==="fulfilled").length,2);
+  assert.equal((await getDoc(doc(db("readerOne"),"targets",id))).data().count,2);
+});
+test("reject overlength keys and forged counter types",async()=>{
+  const user = db("writerLong");
+  await assertFails(report(user,"writerLong","URL_"+"a".repeat(65)));
+  await assertFails(setDoc(doc(user,"targets",key),{count:"3"}));
+  await assertFails(setDoc(doc(user,"pushRegistrations","writerLong"),{entries:{}}));
+});

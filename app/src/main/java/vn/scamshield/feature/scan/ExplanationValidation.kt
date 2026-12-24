@@ -17,7 +17,7 @@ internal class ExplanationPayload private constructor(
             if (result.type == ScanType.BILL || result.bill != null || result.level == Level.UNKNOWN ||
                 result.score == null || result.score !in 0..100) return null
             // Select constants from our own dictionary. Never interpolate a caller-provided ID.
-            val codes = guidanceBySignal.keys.filter { id -> result.signals.any { it.id == id } }
+            val codes = guidanceBySignal.keys.filter { id -> result.signals.any { it.id == id } }.sorted()
             if (codes.isEmpty() && (result.signals.isNotEmpty() || result.level != Level.LOW)) return null
             return ExplanationPayload(result.type, result.level, codes)
         }

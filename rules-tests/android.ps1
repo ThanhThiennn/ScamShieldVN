@@ -1,7 +1,8 @@
 param(
     [ValidatePattern('^emulator-\d+$')][string]$Serial = "emulator-5554",
     [string]$SdkPath = "$env:LOCALAPPDATA/Android/Sdk",
-    [string]$ArtifactDirectory
+    [string]$ArtifactDirectory,
+    [switch]$PublishedPlan
 )
 $ErrorActionPreference = "Stop"
 if ($env:FIRESTORE_EMULATOR_HOST -ne '127.0.0.1:8080' -or
@@ -34,7 +35,8 @@ foreach ($file in @($app, $tests)) {
 }
 
 function Invoke-DemoSuite([string[]]$Filter, [int]$Minimum) {
-    $result = & $adb -s $Serial shell am instrument -w @Filter "$package.test/androidx.test.runner.AndroidJUnitRunner"
+    $cacheArgs = if ($PublishedPlan) { @('-e','publishedPlan','synthetic') } else { @() }
+    $result = & $adb -s $Serial shell am instrument -w @cacheArgs @Filter "$package.test/androidx.test.runner.AndroidJUnitRunner"
     $code = $LASTEXITCODE
     $result | Where-Object { $_ -match '^(Time: [0-9.,]+|OK \(\d+ tests?\)|FAILURES!!!|Tests run: [\d, :a-zA-Z]+)$' }
     if ($code -or ($result -match 'FAILURES|INSTRUMENTATION_FAILED') -or

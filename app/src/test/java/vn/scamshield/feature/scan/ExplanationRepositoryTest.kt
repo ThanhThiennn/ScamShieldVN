@@ -40,7 +40,7 @@ class ExplanationRepositoryTest {
         assertNull(empty.render(payload.demoJson()))
     }
 
-    @Test fun stopsWhenIdentityChangesAndRejectsConcurrentRequests() = runTest {
+    @Test fun stopsWhenIdentityChangesAndRejectsOldRequests() = runTest {
         var owner = "A"
         val release = CompletableDeferred<Unit>()
         val entered = CompletableDeferred<Unit>()
@@ -51,7 +51,7 @@ class ExplanationRepositoryTest {
         }
         val call = async { repo.explain(scan, owner) { true } }
         entered.await()
-        assertEquals(GeminiOutcome.Failed(GeminiFailure.LIMIT), repo.explain(scan, owner) { true })
+        assertEquals(GeminiOutcome.Failed(GeminiFailure.ACCESS), repo.explain(scan, "B") { true })
         owner = "B"
         release.complete(Unit)
         assertEquals(GeminiOutcome.Failed(GeminiFailure.ACCESS), call.await())
