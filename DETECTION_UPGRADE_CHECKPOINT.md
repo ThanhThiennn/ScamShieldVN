@@ -31,3 +31,10 @@ URL v5, Guava Android và ICU4J, cache rules 5. Chặn QR không có PSL, chỉn
 Tệp liên quan gồm UrlRules, UrlSecurity, PlanCache, app/build.gradle.kts, test liên quan và docs/URL_SECURITY_DESIGN.md. Guest URL 120/120 ma trận cùng các test Signals, RuleEngine, PlanCache và development đạt. APK chỉ thêm dependency 105721173 byte. Số đo ở app/build/bench/perf.txt. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
 
 Bước tiếp theo → Bổ sung SMS và kiểm tra development. Giữ AVD 5580 cho kiểm thử Android.
+
+## 2026-12-25T05:01:17.0504972+07:00 · 360984b · 9 mục thay đổi trước ghi sổ
+SMS v5 ưu tiên yêu cầu trong ngữ cảnh, phủ định, lời khuyên và gộp phí. Room v3 không đổi.
+
+Tệp liên quan gồm RuleEngine, OfflineExplanation, ExplanationValidation, ScanScreens, SmsContextTest, docs/RULE_ENGINE_DESIGN.md. JVM SMS, Signal, Explanation và development PASS. Chưa đọc holdout. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Tách bộ đọc ảnh dùng chung, thêm Photo Picker và hộp chọn ACTION_SEND.

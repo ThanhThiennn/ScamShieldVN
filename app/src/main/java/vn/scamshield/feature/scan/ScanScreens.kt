@@ -142,7 +142,7 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, verifiedUid: String?
                     result.signals.forEach {
                         HorizontalDivider()
                         Row {
-                            Text(it.description, Modifier.weight(1f))
+                            Text("${it.id} · ${it.description}", Modifier.weight(1f))
                             Text("+${it.points}", color = MaterialTheme.colorScheme.primary)
                         }
                     }

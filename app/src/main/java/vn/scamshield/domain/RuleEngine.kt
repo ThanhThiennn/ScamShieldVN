@@ -56,11 +56,11 @@ class RuleEngine : Analyzer {
         val clauses = folded.split(clauseBoundary).map { it.replace(spaces, " ").trim() }
         fun matched(pattern: Regex): Boolean = clauses.any { clause ->
             pattern.findAll(clause).any { match ->
-                val prefix = clause.take(match.range.first)
+                val prefix = clause.take(match.range.first).takeLast(120)
                 // Advice to enter a code in an already open app is different from sending it to someone.
                 val localEntry = pattern === credential && match.value.startsWith("nhap ") &&
                     !hasLink && localApp.containsMatchIn(prefix) && !forwarding.containsMatchIn(clause)
-                !localEntry && !negation.containsMatchIn(prefix)
+                !localEntry && !negatedAction.containsMatchIn(match.value) && !negation.containsMatchIn(prefix) && !warning.containsMatchIn(prefix)
             }
         }
         return buildList {
@@ -69,11 +69,32 @@ class RuleEngine : Analyzer {
             if (matched(authority) && (isNotEmpty() || matched(payment) || matched(remoteAccess) || matched(pressure)))
                 add(Signal("AUTHORITY", "Tự xưng đại diện tổ chức kèm yêu cầu nhạy cảm hoặc thúc giục", 15))
             if (matched(familyTransfer)) add(Signal("NEW_ACCOUNT", "Nhờ chuyển tiền sang tài khoản mới hoặc số lạ", 35))
-            if (matched(pressure)) add(Signal("PRESSURE", "Gây áp lực thời gian hoặc đe dọa khóa tài khoản", 20))
-            val promisedProfit = matched(investment) && matched(guarantee)
-            if (matched(reward) || promisedProfit) add(Signal("REWARD", "Hứa thưởng, việc nhẹ lương cao hoặc cam kết lợi nhuận", 20))
-            if (matched(payment) || matched(paymentChannel) || (promisedProfit && matched(advance)))
-                add(Signal("ADVANCE_PAYMENT", "Đề nghị thu phí qua kênh riêng, đặt cọc hoặc chuyển tiền trước để nhận quyền lợi", 35))
+            if (matched(pressure) && !matched(urgentTransfer)) add(Signal("PRESSURE", "Gây áp lực thời gian hoặc đe dọa khóa tài khoản", 20))
+            val promisedProfit = matched(profitOffer)
+            if (matched(reward) || promisedProfit) add(Signal("REWARD", "Hứa thưởng, việc nhẹ lương cao hoặc cam kết lợi nhuận", if (promisedProfit) 35 else 20))
+            val reason = when {
+                matched(recovery) -> "Ứng phí cho dịch vụ lấy lại tiền"
+                matched(commission) -> "Nạp tiền hoặc đặt cọc cho nhiệm vụ hưởng hoa hồng"
+                matched(loan) -> "Yêu cầu phí trước cho khoản vay"
+                matched(gift) -> "Trả phí để nhận quà hoặc bưu phẩm"
+                matched(deposit) -> "Thúc đặt cọc hoặc trả trước để giữ ưu đãi"
+                matched(payment) || matched(paymentChannel) || (promisedProfit && matched(advance)) ->
+                    "Đề nghị thu phí qua kênh riêng, đặt cọc hoặc chuyển tiền trước để nhận quyền lợi"
+                else -> null
+            }
+            if (reason != null) add(Signal("ADVANCE_PAYMENT", reason, 35))
+            else if (none { it.id == "NEW_ACCOUNT" }) {
+                val diversion = when {
+                    matched(refund) -> "Đòi hoàn khoản chuyển nhầm sang nơi nhận khác"
+                    matched(charity) -> "Kêu gọi đóng góp qua ví riêng hoặc tài khoản cá nhân"
+                    matched(callExcuse) -> "Viện lý do gián đoạn cuộc gọi rồi yêu cầu chuyển tiền"
+                    matched(urgentTransfer) -> "Thúc chuyển tiền gấp"
+                    else -> null
+                }
+                if (diversion != null) add(Signal("TRANSFER_REQUEST", diversion, 35))
+            }
+            if (matched(receipt)) add(Signal("RECEIPT_PRESSURE", "Thúc giao hàng dựa trên ảnh trước khi kiểm tra báo có", 35))
+            if (matched(install)) add(Signal("SIDELOAD", "Dụ cài ứng dụng từ tệp hoặc ngoài kho", 35))
             if (matched(remoteAccess)) add(Signal("REMOTE_ACCESS", "Yêu cầu chia sẻ màn hình hoặc cài ứng dụng điều khiển từ xa", 35))
         }
     }
@@ -82,8 +103,20 @@ class RuleEngine : Analyzer {
         val spacedOtp = Regex("""(?i)\bo[ ._-]{1,3}t[ ._-]{1,3}p\b""")
         val localApp = Regex("""\b(?:ung dung|app) (?:ban (?:vua|dang) (?:dung|mo)|chinh thuc|cua ban)\b[^,]{0,20}$""")
         val forwarding = Regex("""\b(?:cho toi|cho minh|gui|doc lai|chup|link|trang web|lien ket|chia se)\b""")
-        val investment = Regex("""\b(?:gop von|dau tu|gui von)\b""")
-        val guarantee = Regex("""\b(?:chac chan|bao dam|dam bao|cam ket) (?:co )?(?:lai|loi nhuan|sinh loi)\b""")
+        val negatedAction = Regex("""\b(?:khong|dung)(?: can| nen| duoc)? (?:nap|ung|dong|tra|chuyen|dat coc|nop|gui|giao|cam ket|yeu cau)\b""")
+        val warning = Regex("""\b(?:canh bao (?:lua dao|thu doan)|khong (?:bao gio )?yeu cau|phong tranh lua dao)\b[^,]{0,70}$""")
+        val profitOffer = Regex("""\b(?:gop von|dau tu|gui von)\b.{0,55}\b(?:chac chan|bao dam|dam bao|cam ket) (?:co )?(?:lai|loi nhuan|sinh loi)\b""")
+        val recovery = Regex("""\b(?:lay lai|thu hoi) tien\b.{0,48}\b(?:nop phi|tra phi|dong phi|chuyen khoan truoc)\b""")
+        val commission = Regex("""\b(?:ctv|cong tac vien|nhiem vu)\b.{0,36}\b(?:nap tien|dat coc|ung tien)\b|\bnap tien\b.{0,30}\bhoa hong\b""")
+        val loan = Regex("""\bvay (?:nong|nhanh)\b.{0,42}\b(?:dong|nop|tra) phi\b""")
+        val gift = Regex("""\b(?:dong|tra|nop) phi\b.{0,40}\b(?:nhan qua|nhan buu kien|hai quan)\b""")
+        val deposit = Regex("""\b(?:dat coc|chuyen khoan truoc)\b.{0,36}\b(?:giu phong|ngoai san|giu cho|nhan voucher|mo don)\b""")
+        val refund = Regex("""\bchuyen (?:nham|du)\b.{0,48}\b(?:hoan tien|chuyen lai)\b.{0,32}\b(?:khac|moi)\b""")
+        val charity = Regex("""\b(?:quy tu thien|cuu tro|quyen gop)\b.{0,55}\b(?:vi rieng|tai khoan ca nhan)\b""")
+        val callExcuse = Regex("""\b(?:video bi loi|mang yeu|khong goi duoc)\b.{0,45}\bchuyen (?:tien|khoan)\b""")
+        val urgentTransfer = Regex("""\bchuyen (?:khoan|tien) (?:gap|ngay lap tuc|ngay de)\b""")
+        val receipt = Regex("""\b(?:bien lai|bill|anh chuyen khoan)\b.{0,45}\b(?:giao|gui) hang\b.{0,30}\b(?:truoc khi tien ve|dung doi|khoi cho)\b""")
+        val install = Regex("""\b(?:cai|tai)(?: dat)? (?:file |tep |ung dung )?(?:apk|ngoai (?:kho|cua hang))\b""")
         val advance = Regex("""\b(?:chuyen khoan|chuyen tien|nap tien|dat coc)\b[^,]{0,24}\b(?:truoc|ngay|gap)\b""")
         val paymentChannel = Regex("""\b(?:ket ban|nhan tin rieng|lien he rieng)\b[^,]{0,55}\b(?:tai khoan|stk)\b[^,]{0,18}\b(?:thu phi|nop phi|dong phi|dat coc)\b""")
         val invisible = Regex("""\p{Cf}""")
@@ -93,7 +126,7 @@ class RuleEngine : Analyzer {
         val marks = Regex("""\p{M}+""")
         val spaces = Regex("""[\p{Zs}\t]+""")
         val clauseBoundary = Regex("""[.!?;:\r\n]+|\b(?:nhung|tuy nhien)\b""")
-        val negation = Regex("""\b(?:khong|dung|cho|cam)(?:\s+(?:bao gio|nen|duoc phep|duoc|nen bao gio|can|hay|tuyet doi))*\s*$""")
+        val negation = Regex("""\b(?:khong|dung|cho|cam)(?:\s+(?:bao gio|nen|duoc phep|duoc|nen bao gio|can|hay|tuyet doi)){0,4}\s*$""")
         const val credentialName = """(?:otp|mat khau|ma xac minh|ma xac thuc|ma xac nhan|ma pin|ma bao mat|ma dang nhap)"""
         const val requestVerb = """(?:gui|chuyen tiep|cho (?:minh|toi) xin|cung cap|chia se|doc|nhap|tiet lo)"""
         // Keep a colon inside a direct request ("gửi cho tôi: mã OTP"), not across unrelated clauses.

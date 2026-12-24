@@ -71,6 +71,7 @@ internal class ExplanationPayload private constructor(
 
 internal val explanationFields = setOf("primary", "secondary", "action")
 internal val signalNames = mapOf(
+    "TRANSFER_REQUEST" to "Thúc chuyển tiền", "RECEIPT_PRESSURE" to "Thúc giao hàng", "SIDELOAD" to "Cài ngoài kho",
     "IDENTITY" to "Xin giấy tờ", "AUTHORITY" to "Tự xưng đại diện", "NEW_ACCOUNT" to "Đổi tài khoản nhận",
     "COMMUNITY" to "Phiếu cộng đồng", "OTP_REQUEST" to "Xin mã bí mật", "PRESSURE" to "Thúc giục",
     "REWARD" to "Hứa thưởng", "ADVANCE_PAYMENT" to "Đòi trả trước", "REMOTE_ACCESS" to "Điều khiển từ xa",
