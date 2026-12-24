@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.7 · Xác thực và sao lưu
+
+Google/Facebook thật BLOCKED chờ thiết lập Console. Tiếp tục backend, AVD và bộ bàn giao riêng. Gemini thật do chủ dự án thực hiện.
+
 ## 0.6 · Bàn giao 0.6 · kiểm tra cuối
 
 Chỉ chạy Gemini thật khi đủ điều kiện trong docs/GEMINI_QA.md. Thử Android vật lý, kiểm tra Node 22, cấu hình IAM, ký chính thức khi có quyền. Giữ shared cache production và gửi nền tắt. Không dùng bản nội bộ thay cho gói 0.5 đã nghiệm thu.

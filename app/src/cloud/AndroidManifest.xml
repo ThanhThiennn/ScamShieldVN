@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <application>
+        <provider android:name="com.facebook.internal.FacebookInitProvider" tools:node="remove" />
+        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="${metaId}" />
+        <meta-data android:name="com.facebook.sdk.ClientToken" android:value="${metaClient}" />
+        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false" />
+        <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="false" />
+        <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="false" />
+        <activity android:name="com.facebook.CustomTabActivity" android:enabled="${facebookReady}" />
+        <activity android:name="com.facebook.FacebookActivity" android:enabled="${facebookReady}" />
+    </application>
+</manifest>

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose)
@@ -21,6 +23,15 @@ require(localFirebase || (demoAuthPort == 9099 && demoFirestorePort == 8080)) {
     "Custom emulator ports require firebaseMode=demo"
 }
 val cloud = mode == "cloud"
+val localSettings = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+}
+val metaId = localSettings.getProperty("facebookAppId").orEmpty().trim()
+val metaClient = localSettings.getProperty("facebookClientToken").orEmpty().trim()
+val facebookReady = cloud && metaId.matches(Regex("[0-9]{5,24}")) &&
+    metaClient.matches(Regex("[a-zA-Z0-9_-]{16,128}"))
+var googleReady = false
+var googleClient = ""
 // Opt in only after the Console wizard and App Check registration for this installation.
 val geminiReady = providers.gradleProperty("geminiReady").orNull == "true"
 require(!geminiReady || cloud) { "Gemini requires firebaseMode=cloud" }
@@ -42,6 +53,18 @@ if (cloud) {
         val info = (it as Map<*, *>)["client_info"] as Map<*, *>
         (info["android_client_info"] as? Map<*, *>)?.get("package_name") == "vn.scamshield"
     }) { "Firebase Android client mismatch" }
+    val client = (json["client"] as List<*>).filterIsInstance<Map<*, *>>().first {
+        val info = it["client_info"] as Map<*, *>
+        (info["android_client_info"] as? Map<*, *>)?.get("package_name") == "vn.scamshield"
+    }
+    val oauth = (client["oauth_client"] as? List<*>)?.filterIsInstance<Map<*, *>>().orEmpty()
+    val number = (json["project_info"] as Map<*, *>)["project_number"].toString()
+    val web = oauth.firstOrNull { it["client_type"].toString() == "3" }?.get("client_id")?.toString()
+    googleReady = web != null && web.startsWith("$number-") && web.endsWith(".apps.googleusercontent.com") &&
+        oauth.any { it["client_type"].toString() == "1" &&
+            (it["android_info"] as? Map<*, *>)?.get("package_name") == "vn.scamshield" }
+    if (googleReady && web != null && web.matches(Regex("[a-zA-Z0-9._-]+"))) googleClient = web
+    else googleReady = false
     apply(plugin = "com.google.gms.google-services")
 }
 
@@ -74,9 +97,23 @@ android {
         }
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.6"
+        buildConfigField("String", "GOOGLE_CLIENT", "\"$googleClient\"")
+        buildConfigField("boolean", "GOOGLE_READY", googleReady.toString())
+        buildConfigField("boolean", "FACEBOOK_READY", facebookReady.toString())
+        if (cloud) {
+            manifestPlaceholders["facebookReady"] = facebookReady.toString()
+            manifestPlaceholders["metaId"] = if (facebookReady) "fb$metaId" else ""
+            manifestPlaceholders["metaClient"] = if (facebookReady) metaClient else ""
+        }
+        versionCode = 6
+        versionName = "0.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    sourceSets.getByName("main").kotlin.directories.add(
+        file(if (cloud) "src/cloud/java" else "src/offline/java").absolutePath
+    )
+    if (cloud) listOf("debug", "release").forEach {
+        sourceSets.getByName(it).manifest.srcFile("src/cloud/AndroidManifest.xml")
     }
     if (localFirebase) sourceSets.getByName("debug") {
         manifest.srcFile("src/localFirebase/AndroidManifest.xml")
@@ -111,6 +148,12 @@ androidComponents {
 }
 
 dependencies {
+    if (cloud) {
+        implementation("androidx.credentials:credentials:1.6.0")
+        implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+        implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+        implementation("com.facebook.android:facebook-login:19.1.0")
+    }
     implementation(libs.exif)
     implementation(libs.room)
     ksp(libs.roomCompiler)

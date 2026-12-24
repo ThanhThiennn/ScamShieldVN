@@ -43,7 +43,11 @@ interface CommunityRepository {
     suspend fun submitReport(input: ReportInput): Result<Unit>
     suspend fun lookup(type: Target, value: String): Result<Int>
 }
-data class Account(val uid: String, val email: String, val verified: Boolean)
+data class Account(
+    val uid: String, val email: String, val verified: Boolean,
+    val displayName: String? = null, val methods: Set<String> = emptySet(),
+    val createdAt: Long? = null, val lastLoginAt: Long? = null
+)
 interface AuthRepository {
     val session: Flow<Account?>
     suspend fun register(email: String, password: String): Result<Account>

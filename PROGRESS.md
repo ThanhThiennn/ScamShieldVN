@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.7 · Xác thực và sao lưu
+
+Đã đối chiếu 87/87 tệp với D:\ScamShieldVN\BACKUP_af65c96_v06, giữ thay đổi của chủ dự án trong gradle.properties. Firebase GET cho thấy billing=false, không có SHA đã đăng ký hay provider Google/Facebook ở lần kiểm tra. Chuyển FirebaseAccounts về data, hồ sơ theo UID, kiểm soát xác thực lại và liên kết. Debug Cloud biên dịch với Credential Manager 1.6.0, googleid 1.1.1, Facebook Login 19.1.0. googleid 1.2.1 không tương thích Kotlin, không nâng toolchain. JVM 117/117, lint không lỗi.
+
 ## 0.6 · Bàn giao 0.6 · kiểm tra cuối
 
 Mã kiểm thử 74d657d và 4efef5c. Probe chỉ chấp nhận nguồn FRESH, build androidTest và Lint Cloud Debug PASS. Không có lượt API thật mới. Bản sao khung UIT được cập nhật trường bằng Word COM. PDF 54 trang, 78 đề mục, 19 bảng, 24 hình, khớp 121/121 đích. PowerPoint 12 slide có PDF, không còn cảnh báo tràn chữ. Giữ đủ 61/61 file 0.5 khớp bản sao. Đã kiểm tra metadata giới hạn khóa Android và quét APK, không phát hiện khóa máy chủ hoặc Gemini riêng. Tài liệu đối chiếu trong docs và FEATURE_HANDOFF. Không deploy hay đẩy GitHub.
