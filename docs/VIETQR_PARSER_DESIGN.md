@@ -1,0 +1,10 @@
+# VietQR · tập con QRIBFTTA
+
+Đối chiếu 25/12/2026. [Dịch vụ chuyển tiền nhanh Napas 247 bằng mã VietQR](https://www.napas.com.vn/dich-vu-chuyen-tien-nhanh-napas-247) mô tả sản phẩm và quan hệ với EMVCo, không ghi ngày. [EMV® QR Codes](https://www.emvco.com/emv-technologies/qr-codes/) liệt kê Merchant-Presented Mode v1.1 công bố 27/11/2020. Trường cụ thể theo [Tài liệu quy định về định dạng mã VietQR trong dịch vụ chuyển nhanh NAPAS247](https://kiemtrabank.com/documents/QR_Format_T%26C_v1.0_VN_092021.pdf#page=29) v1.0, 09/2021, mục 5.2.3.2 và ví dụ chuyển đến tài khoản. Bản PDF do bên thứ ba lưu trữ. Không chứng nhận tương thích mọi phiên bản.
+
+1. Cách ly payload thanh toán, không ghi vào Room, chuyển cộng đồng hay AI. Chỉ hỗ trợ ASCII in được, tối đa 1024 ký tự. Độ dài TLV tính ký tự, trong tập con này trùng số byte UTF-8. Unicode ngoài phạm vi trả Unsupported trước giải mã, tránh đoán độ dài.
+2. Đọc lặp ID hai chữ số, độ dài 01–99, kiểm tra biên, cấm trùng mỗi tầng. 00=01 đứng đầu, 63 dài 04 đứng cuối. Tính CRC-16 qua cả 6304, bỏ bốn chữ số hex cuối, đa thức 1021, khởi tạo FFFF, không phản chiếu, xorout 0.
+3. Hồ sơ này yêu cầu 01 bằng 11 hoặc 12, 38.00 bằng A000000727, 38.02 bằng QRIBFTTA, 38.01 chứa 00 là BIN sáu chữ số và 01 là định danh số 1–19 chữ số. Không tra cứu BIN hay tài khoản. 53=704, 58=VN. Nếu có 62 chỉ hỗ trợ 08 mục đích tối đa 25 ký tự. Giới hạn chủ động, các trường khác và chuyển tới thẻ chưa hỗ trợ.
+4. 54 vắng trả null. Nếu có nhận số nguyên VND dương, tối đa 13 ký tự, chấp nhận dấu chấm cuối theo ví dụ tài liệu. Chuyển Long, không làm tròn. Chỉ trả số tiền đã kiểm tra cấu trúc và CRC. Không trả tên, tài khoản, nội dung chuyển hoặc mở ứng dụng.
+
+[Catalogue of parametrised CRC algorithms](https://reveng.sourceforge.io/crc-catalogue/16.htm#crc.cat.crc-16-ibm-3740) mục CRC-16/IBM-3740, truy cập 25/12/2026, không dùng ngày cập nhật làm ngày công bố. Check 29B1 với 123456789. Dùng thêm 38 vector [tạo độc lập](../benchmark/vietqr_vectors.py) qua binascii.crc_hqx, cả lỗi cấu trúc có CRC đúng. BIN và tài khoản toàn số 0 là giả lập. CRC không xác thực chủ thể, biên lai hay giao dịch.

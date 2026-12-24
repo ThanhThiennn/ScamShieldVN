@@ -13,6 +13,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import vn.scamshield.domain.NavigationDecision
+import vn.scamshield.domain.PaymentPreview
+import vn.scamshield.domain.VietQrParser
 import vn.scamshield.feature.scan.HostPreview
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -106,7 +108,19 @@ fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Un
                             info.signals.forEach { Text(it.id + " · " + it.description) }
                         }
                         QrKind.TEXT -> Text(content.filterNot { it.category == CharCategory.FORMAT })
-                        QrKind.PAYMENT -> Hint("Mã thanh toán. Không tự chuyển tiền.")
+                        QrKind.PAYMENT -> when (val payment = remember(content) { VietQrParser.parse(content) }) {
+                            is PaymentPreview.VietQr -> {
+                                Text("Mã thanh toán VietQR — hãy đối chiếu tên chủ tài khoản trong ứng dụng ngân hàng trước khi chuyển tiền.")
+                                val amount = payment.amountVnd?.let {
+                                    java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("vi-VN")).format(it) + " VND"
+                                }
+                                Text("Số tiền: " + (amount ?: "Chưa xác định"))
+                                Hint("CRC khớp chỉ giúp kiểm tra lỗi dữ liệu. Chưa xác minh người nhận, biên lai hay giao dịch.")
+                            }
+                            PaymentPreview.BadChecksum -> Hint("CRC không khớp. Hãy yêu cầu mã mới.")
+                            PaymentPreview.Invalid -> Hint("Cấu trúc thanh toán không hợp lệ hoặc thiếu dữ liệu.")
+                            PaymentPreview.Unsupported -> Hint("Mã thanh toán ngoài phạm vi VietQR được hỗ trợ.")
+                        }
                         QrKind.WIFI -> Hint("Cấu hình Wi-Fi. Không tự kết nối.")
                         QrKind.SMS -> Hint("Yêu cầu gửi SMS. Không gửi tin nhắn.")
                         QrKind.TEL -> Hint("Số điện thoại. Không gọi điện.")

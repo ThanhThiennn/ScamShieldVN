@@ -322,3 +322,10 @@ Preview QR dùng UrlAnalysis chung. Kiểm tra eTLD+1, hiển thị host và ch�
 Tệp liên quan gồm QrPayload, QrScreen, HostPreview, ScanScreens, AndroidManifest và QrSecurityTest. Ma trận 40/40 payload và 40/40 quyết định, ScanViewModelSafetyTest đạt. Chưa build lại sau khôi phục nút sao chép. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
 
 Bước tiếp theo → Thêm parser VietQR giới hạn chuyển đến tài khoản theo tài liệu 09/2021.
+
+## 2026-12-25T05:10:47.4192230+07:00 · 0e01c08 · 9 mục thay đổi trước ghi sổ
+VietQR QRIBFTTA ngoại tuyến với 38 vector và oracle CRC độc lập. Giới hạn ASCII, VND, không giữ thông tin tài khoản.
+
+Tệp liên quan gồm VietQr.kt, QrScreen, VietQrTest, vietqr.tsv, benchmark/vietqr_vectors.py và docs/VIETQR_PARSER_DESIGN.md. VietQrTest PASS 38/38 + 29B1. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Đóng băng luật 5, chạy nghiệm thu Guest, đo benchmark và kiểm thử Android trên emulator-5580.
