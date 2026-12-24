@@ -54,21 +54,22 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             supportingText = {
                 val address = value.text
                 val host by key(isUrl, address) {
-                    produceState<String?>(null) {
+                    produceState<UrlAnalysis.Parsed?>(null) {
                         if (isUrl && address.length in 1..4096) {
                             kotlinx.coroutines.delay(160)
                             this.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                                runCatching { UrlRules.parse(address).host }.getOrNull()
+                                UrlRules.inspect(address) as? UrlAnalysis.Parsed
                             }
                         }
                     }
                 }
-                Text(when {
+                if (!tooLong && !error && host != null) Column { HostPreview(requireNotNull(host)) }
+                else Text(when {
                     tooLong -> "Nội dung quá dài nên chưa được áp dụng. Hãy sửa hoặc xóa nội dung hiện tại."
                     error && isUrl -> "Cần URL HTTP(S) hợp lệ, tối đa 4.096 ký tự."
                     error -> "Cần nhập từ 1 đến 5.000 ký tự."
                     !isUrl -> "${value.text.length} / 5.000"
-                    else -> "Tên miền: ${host ?: "—"}"
+                    else -> "Tên miền chưa xác định"
                 })
             }
         )
@@ -171,8 +172,9 @@ internal fun QrWebAction(uri: java.net.URI, onConfirm: ((java.net.URI) -> Unit) 
         title = { Text("Mở bên ngoài ScamShield?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Máy chủ: ${uri.host}")
-                Text("Trang này có thể chưa được xác minh. Chỉ tiếp tục nếu bạn tin nguồn QR.")
+                val info = remember(uri) { UrlRules.inspect(uri.toString()) as? UrlAnalysis.Parsed }
+                info?.let { HostPreview(it) }
+                Text("Không phát hiện dấu hiệu trong chuỗi địa chỉ — chưa kiểm chứng nội dung trang đích.")
                 Text(uri.toASCIIString())
             }
         },
@@ -184,7 +186,15 @@ internal fun QrWebAction(uri: java.net.URI, onConfirm: ((java.net.URI) -> Unit) 
                     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW,
                         android.net.Uri.parse(destination.toASCIIString())).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
                     failed = try {
-                        context.startActivity(intent)
+                        val pm = context.packageManager
+                        val flags = android.content.pm.PackageManager.MATCH_DEFAULT_ONLY or
+                            android.content.pm.PackageManager.GET_RESOLVED_FILTER
+                        val browsers = pm.queryIntentActivities(intent, flags)
+                            .filter { it.filter?.countDataAuthorities() == 0 }
+                        val preferred = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+                        val browser = browsers.firstOrNull { it.activityInfo.packageName == preferred?.activityInfo?.packageName }
+                            ?: browsers.singleOrNull() ?: throw android.content.ActivityNotFoundException()
+                        context.startActivity(intent.setClassName(browser.activityInfo.packageName, browser.activityInfo.name))
                         false
                     } catch (_: android.content.ActivityNotFoundException) {
                         true

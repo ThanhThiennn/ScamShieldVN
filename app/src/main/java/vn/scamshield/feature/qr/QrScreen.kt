@@ -1,18 +1,19 @@
 package vn.scamshield.feature.qr
 
 import android.Manifest
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import android.os.Build
 import android.os.PersistableBundle
 import android.widget.Toast
-import vn.scamshield.domain.UrlRules
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import vn.scamshield.domain.NavigationDecision
+import vn.scamshield.feature.scan.HostPreview
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,7 +33,7 @@ import com.google.mlkit.vision.barcode.*
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import vn.scamshield.core.components.*
-import vn.scamshield.domain.ScanType
+
 
 @Composable
 fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Unit) {
@@ -43,8 +44,7 @@ fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Un
     val vm: QrPhotoViewModel = viewModel()
     val state by vm.state.collectAsStateWithLifecycle()
     val content = state.codes.singleOrNull().orEmpty()
-    val input = remember(content) { runCatching { parseQrText(content, false) }.getOrNull() }
-    val url = input?.type == ScanType.URL
+    val result = remember(content) { preview(content) }
     var picking by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
         picking = false
@@ -84,7 +84,13 @@ fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Un
                 Hint("Có nhiều mã QR. Chọn một mã để xem trước.")
                 state.codes.forEachIndexed { index, code ->
                     OutlinedButton({ vm.accept(listOf(code)) }) {
-                        Text("Mã " + (index + 1) + " · " + code.take(100))
+                        val info = remember(code) { preview(code) }
+                        val title = info.web?.ascii ?: when (info.kind) {
+                            QrKind.TEXT -> code.take(100).filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }
+                            QrKind.PAYMENT -> "Thanh toán"
+                            else -> info.kind.name
+                        }
+                        Text("Mã " + (index + 1) + " · " + title)
                     }
                 }
                 TextButton(vm::reset) { Text("Quét lại") }
@@ -92,8 +98,26 @@ fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Un
             content.isNotEmpty() -> {
                 ShieldCard {
                     Text("Nội dung QR", style = MaterialTheme.typography.titleMedium)
-                    if (url) Text("Máy chủ đích: " + remember(content) { UrlRules.parse(content).host })
-                    Text(content)
+                    when (result.kind) {
+                        QrKind.URL -> {
+                            val info = requireNotNull(result.web)
+                            HostPreview(info)
+                            Text(info.canonical.toASCIIString())
+                            info.signals.forEach { Text(it.id + " · " + it.description) }
+                        }
+                        QrKind.TEXT -> Text(content.filterNot { it.category == CharCategory.FORMAT })
+                        QrKind.PAYMENT -> Hint("Mã thanh toán. Không tự chuyển tiền.")
+                        QrKind.WIFI -> Hint("Cấu hình Wi-Fi. Không tự kết nối.")
+                        QrKind.SMS -> Hint("Yêu cầu gửi SMS. Không gửi tin nhắn.")
+                        QrKind.TEL -> Hint("Số điện thoại. Không gọi điện.")
+                        QrKind.MALFORMED -> Hint("Địa chỉ hoặc nội dung QR không hợp lệ.")
+                        QrKind.UNSUPPORTED -> Hint("Định dạng không được hỗ trợ.")
+                    }
+                }
+                if (result.decision == NavigationDecision.BLOCK) {
+                    OutlinedButton(onClick = {}, enabled = false) { Text("Không cho phép mở") }
+                } else Hint("Sau khi phân tích, hãy kiểm tra lại tên miền trước khi quyết định mở.")
+                if (result.kind == QrKind.URL || result.kind == QrKind.TEXT) {
                     OutlinedButton(onClick = {
                         val clip = ClipData.newPlainText("QR", content)
                         if (Build.VERSION.SDK_INT >= 33) {
@@ -104,9 +128,9 @@ fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Un
                         context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
                         if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, "Đã sao chép", Toast.LENGTH_SHORT).show()
                     }) { Text("Sao chép nội dung") }
+                    val url = result.kind == QrKind.URL
+                    PrimaryButton(if (url) "Kiểm tra URL" else "Kiểm tra tin nhắn") { onRead(content, url) }
                 }
-                if (url) Hint("Ứng dụng không tự mở trang web. Hãy kiểm tra địa chỉ trước khi dùng.")
-                if (input != null) PrimaryButton(if (url) "Kiểm tra URL" else "Kiểm tra tin nhắn") { onRead(content, url) }
                 TextButton(vm::reset) { Text("Quét lại") }
             }
             !permission -> {

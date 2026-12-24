@@ -315,3 +315,10 @@ AVD 36 Guest 16/17 ban đầu. Sửa instrumentation đợi cửa sổ Picker �
 Tệp liên quan gồm SharedImageTest, QrPhotoTest và nhóm ảnh vừa ghi. Tất cả 17 ca đã qua ít nhất một lần. Picker chọn ảnh thực và điện thoại thật chưa xác nhận. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
 
 Bước tiếp theo → Áp dụng preview, chặn tác vụ và phân biệt payload.
+
+## 2026-12-25T05:09:04.2201511+07:00 · 026afff · 9 mục thay đổi trước ghi sổ
+Preview QR dùng UrlAnalysis chung. Kiểm tra eTLD+1, hiển thị host và chặn scheme. Xác nhận gắn với kết quả, chỉ giải quyết trình duyệt có bộ lọc web chung. Giữ sao chép chủ động với URL và văn bản.
+
+Tệp liên quan gồm QrPayload, QrScreen, HostPreview, ScanScreens, AndroidManifest và QrSecurityTest. Ma trận 40/40 payload và 40/40 quyết định, ScanViewModelSafetyTest đạt. Chưa build lại sau khôi phục nút sao chép. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
+
+Bước tiếp theo → Thêm parser VietQR giới hạn chuyển đến tài khoản theo tài liệu 09/2021.
