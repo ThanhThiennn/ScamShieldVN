@@ -1,5 +1,9 @@
 # Bàn giao ScamShield VN
 
+**Cập nhật 24/12/2026.** Dùng mã ứng dụng `be3adfa` trên `completion/final-20261224`, [bảng SHA mới](APK_MANIFEST.md), [ca đã chạy](docs/TEST_REPORT.md) và [việc chưa kiểm chứng](REMAINING_TASKS.md). Bộ nộp Nhóm 11 ở FINAL_SUBMISSION ngoài Git. Bản handoff và các số liệu dưới đây thuộc đợt PR #5, giữ để đối chiếu.
+
+## Mốc tích hợp PR #5
+
 Đồ án Android hỗ trợ nhận diện dấu hiệu lừa đảo tại Việt Nam của Thiên và Sơn. Kho https://github.com/ThanhThiennn/ScamShieldVN, workspace D:\ScamShieldVN\ScamShieldVN. Đọc [nhật ký](PROGRESS.md) để biết HEAD, trạng thái kiểm thử và PR #5. Mốc đầu lượt nghiệm thu là 51ca2bd trên integration/final-scamshield-vn, mã ứng dụng d296083.
 
 Ứng dụng dùng Kotlin, Compose, MVVM, Room và ML Kit cục bộ. Phần trực tuyến gồm Firebase Authentication và Firestore cộng đồng, bảo vệ người thân. Đọc [kiến trúc](docs/ARCHITECTURE.md), [kiểm toán](docs/FULL_PROJECT_AUDIT.md), [QA cũ](docs/TEST_REPORT.md), [thiết lập](docs/MANUAL_SETUP.md), [demo](docs/DEMO_GUIDE.md) và [phát hành](docs/RELEASE_GUIDE.md).

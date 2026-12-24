@@ -1,5 +1,7 @@
 # Kiến trúc và phạm vi đồ án
 
+**Bản nộp be3adfa.** Cờ GUEST_ONLY tách giao diện Khách khỏi luồng đăng nhập. LOW có dấu hiệu được trình bày riêng. BillOcrViewModel hỗ trợ hủy và thời hạn 60 giây ở coroutine, không bảo đảm ngắt đồng bộ tác vụ native. Giữ MVVM, Room và các repository Firestore. Xem [bộ luật](SPRINT_RULES.md) và [kiểm thử](TEST_REPORT.md).
+
 Tin nhắn gây áp lực, liên kết nhái thương hiệu và ảnh biên lai thiếu ngữ cảnh dễ khiến người nhận hành động vội. ScamShield VN giúp người dùng kiểm tra tín hiệu trước khi chia sẻ thông tin hay giao hàng. Điểm là tổng trọng số theo quy tắc, không phải xác suất đã hiệu chuẩn.
 
 ## Luồng Android

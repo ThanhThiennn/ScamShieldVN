@@ -1,5 +1,36 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 24/12/2026 · 07:31 ICT · Báo cáo UIT và đóng gói
+
+- Đã cập nhật trường hai lượt bằng Word COM, khôi phục updateFields=true sau khi lưu, xuất PDF và đối chiếu 102/102 mục theo trang in. 44 trang gồm 71 đề mục, 15 bảng, 16 hình có SEQ, trong đó 9 sơ đồ và 7 cặp ảnh AVD. Không còn trang trắng, mục lục tự liệt kê hoặc lỗi trường. Khung nguồn giữ nguyên SHA. Giữ nguyên phần đầu theo yêu cầu, kiểu TOC Heading kế thừa số chương nên Tổng quan bắt đầu ở II.
+- Đã cập nhật tài liệu nghiệm thu, giới hạn, hướng dẫn cài đặt, kịch bản và câu hỏi. FINAL_SUBMISSION được loại khỏi Git. Các file Word, PDF, APK, số liệu CSV và dữ liệu minh họa chỉ có ở bản nộp cục bộ. Đối chiếu trạng thái Git sau cùng trong THAY_DOI.md ở bộ nộp.
+
+## 24/12/2026 · 07:28 ICT · Hồ sơ nghiệm thu Nhóm 11
+
+- Đã tổng hợp JVM.csv theo lớp từ XML tách riêng bốn cấu hình, đối chiếu từng tổng 95/95. Đã kiểm tra lại tiếng Việt trong APK_MANIFEST.md, lưu bốn mã băm riêng với mốc lịch sử. Đã ghi TEST_REPORT.md cho bản nộp và chuẩn bị kịch bản, 30 câu hỏi cùng dữ liệu tổng hợp.
+- Word COM đã tạo mục lục và hai danh mục, xuất PDF thử. Phát hiện TOC Heading của khung kế thừa đánh số chương. Đang kiểm tra bố cục, thứ tự trang và các trường Word. Không thay đổi bản khung gốc.
+
+## 24/12/2026 · 07:21 ICT · Hoàn tất kiểm thử Android
+
+- Demo cài -r đúng SHA, 25/25 trong 39,648 s và quyền thông báo bị từ chối 1/1 trong 2,048 s. Kiểm tra email trống PASS. Photo Picker đã chọn đúng ảnh tổng hợp duy nhất trong phiên AVD và nhận gợi ý 100.000 đồng. Không thấy sự kiện am_anr hoặc am_crash hay dòng crash gắn với vn.scamshield khi kiểm tra cuối. Không suy rộng thành chứng nhận ổn định dài hạn.
+- Đã lưu ảnh kiểm thử, trả cỡ chữ và độ phân giải mặc định, kết thúc AVD chỉ đọc. Máy thật, TalkBack thực tế và Release ký BLOCKED. Không gọi dịch vụ production hoặc Gemini. Tiếp tục cập nhật Word và PDF từ khung UIT.
+
+## 24/12/2026 · 07:19 ICT · Kiểm tra giao diện
+
+- Đã xác định cửa sổ bị che do Cài đặt và Android Photo Picker ở tiền cảnh. Sau khi trở lại ứng dụng và cuộn trong khung nội dung, PASS mở Cài đặt từ màn QR và quay lại, cấp quyền trên AVD thiếu ống kính có thông báo thử lại, giao diện tối 840×1680 chữ 180%, giao diện sáng 1600×2100. Đã trả 1080×2400 và chữ 100%. Không thấy am_crash/am_anr của ứng dụng trong bộ đệm sự kiện.
+- Cloud Debug cài -r thành công, đối chiếu SHA khớp. NOT RUN luồng production. Bắt đầu kiểm thử Demo Android với Local Emulator Suite, ca từ chối thông báo riêng PASS 1/1.
+
+## 24/12/2026 · 07:17 ICT · Guest trên AVD
+
+- Thiết bị API 36 riêng chỉ đọc, Guest cài -r đúng SHA, mạng mặc định none trước/sau. PASS 19/19 trong 28,884 s. COLD 6072/6473/7598/4915/4745 ms, trung vị 6072 so với 2976 ban đầu. HOT 159, WARM 896, PSS 132105 kB. Quan sát trạng thái đang đọc 4377/3402 ms. Chưa thể quy chênh lệch cho thay đổi mã.
+- PASS trên UI với SMS 80, URL 30 có nhãn lưu ý, dữ liệu trống, URL sai, 5000/5001 ký tự, tài khoản Guest, lịch sử lọc và hủy xóa, phản xạ, từ chối camera, hủy OCR và đối chiếu lệch 10000 đồng. Intent dòng lệnh đầu không đọc được ảnh, lần có cấp quyền đúng URI đạt. Trình chọn ảnh hệ thống đã mở, chưa chọn ảnh qua UI tự động. Một số lượt dò nhãn bị ảnh hưởng bởi cửa sổ Cài đặt và bộ chọn ảnh, tiếp tục xác minh từng ca. Chưa chạy Demo Android.
+
+## 24/12/2026 · 07:07 ICT · Tiếp quản Nhóm 11 và APK
+
+- Kiểm tra lại be3adfa trên completion/final-20261224. Còn tài liệu trình diễn đang soạn. Không có tiến trình build treo. Sao lưu 4/4 SHA-256 khớp. Đã sao chép khung UIT Nhóm 11 ra FINAL_SUBMISSION, giữ nguyên file nguồn, đủ 9 sơ đồ.
+- Bộ build offline đã kết thúc thành công. XML tách theo cấu hình xác nhận 95/95 JVM, không skip ở mỗi Guest, Demo, Cloud Debug và Cloud Release. Lint 0 lỗi, 17 cảnh báo mỗi Debug, 3 Release. verify_apks.py đạt trên bốn APK 0.5 (4). Release chưa ký, metadata revision be3adfa. Đã tạo SHA256SUMS.txt cạnh APK.
+- Không có điện thoại được cấp quyền. Đang đo AVD cùng thông số bản gốc. Chưa có kết quả cuối kiểm thử Android, Word và GitHub.
+
 ## 24/12/2026 · 01:49 ICT · Giao diện và OCR
 
 - Commit trước 105e0ae. LOW có tín hiệu dùng nhãn riêng và cảnh báo bằng chữ. Nút phân tích phản ánh trạng thái, kiểm tra độ dài, ngăn dán quá dài rồi phân tích nhầm nội dung cũ. Thêm thông tin riêng tư của lịch sử, mở cài đặt sau khi từ chối camera. OCR có hủy và thời hạn coroutine 60 giây, cho nhập tay nếu quá hạn. Không cam kết dừng tức thời I/O chặn hoặc tác vụ native.

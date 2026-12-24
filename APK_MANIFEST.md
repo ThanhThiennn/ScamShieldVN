@@ -1,4 +1,23 @@
-# APK ScamShield VN 0.5 · versionCode 4
+# ScamShield VN 0.5 · Nhóm 11 · 24/12/2026
+
+Mã nguồn ứng dụng tại `be3adfa9b2ed8752b7f2a8cf9ec8e8f2f80a72aa` trên nhánh `completion/final-20261224`. Các commit tài liệu tiếp theo không thay đổi APK. Cả bốn bản dùng versionCode 4, minSdk 26 và targetSdk 37. Gemini và gửi FCM nền đều tắt.
+
+| Tệp | Package | Ký | Byte | SHA-256 |
+|---|---|---|---:|---|
+| `ScamShieldVN-guest-debug.apk` | vn.scamshield.guest | Debug | 92786648 | `EA6ADD351BB071A3C72C60F92986283697760F92DEF3215F9D2926DB71084D34` |
+| `ScamShieldVN-demo-debug.apk` | vn.scamshield.demo | Debug | 92743654 | `FDAFA7C6F9F664E5BA28B1CC397386656579C693274161F6842734DC8E4505FF` |
+| `ScamShieldVN-cloud-debug.apk` | vn.scamshield | Debug | 92745662 | `9F0A4ABE32383543DC240815DC7907E9D6CF74799E1379251318049E2F3A23A0` |
+| `ScamShieldVN-cloud-release-unsigned.apk` | vn.scamshield | Chưa ký | 84125686 | `BC9B9B59826E90E4FAF9ABB3DC20E193087267DB549485116FEE681B06F8AE96` |
+
+Kết quả kiểm tra bằng aapt, apksigner và tools/qa/verify_apks.py xác nhận package, phiên bản, quyền, cờ debuggable, tính toàn vẹn ZIP, cấu hình Firebase và provider theo loại bản dựng. Ba bản Debug cài được trên AVD API 36 và có SHA-256 sau cài khớp bảng trên. Release chưa ký, không cài trực tiếp. Chưa có khóa phát hành chính thức. Sau khi ký bằng khóa của nhóm phải tính lại SHA-256, kiểm tra chứng thư và nghiệm thu trên máy riêng.
+
+Guest dùng ngoại tuyến. Demo chỉ dành cho Auth và Firestore Emulator. Cloud có kết nối thật, không dùng để tạo phiếu mẫu. Khi nhận bộ nộp, so từng tệp bằng Get-FileHash với SHA256SUMS.txt đi kèm. Không chạy lại công cụ ghi checksum vào bản nhận trước khi đối chiếu. Không cài đè bản khác chữ ký hoặc gỡ ứng dụng để xử lý xung đột.
+
+---
+
+## Lưu trữ lịch sử PR #5 · Không dùng mã băm dưới đây cho bộ nộp Nhóm 11
+
+### APK ScamShield VN 0.5 · versionCode 4
 
 ## Nguồn và nơi nhận
 

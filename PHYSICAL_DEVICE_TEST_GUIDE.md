@@ -1,18 +1,18 @@
 # Nghiệm thu trên điện thoại Android
 
-Ngày 23/12/2026 ADB chưa có điện thoại kết nối. **Tất cả ca vật lý dưới đây chưa chạy**. Kết quả AVD và dịch vụ thật xem PROGRESS.md. Không suy ra phần cứng hoạt động chỉ từ việc giải mã ảnh QR tổng hợp.
+Ngày 24/12/2026 ADB chưa có điện thoại kết nối. **Tất cả ca vật lý dưới đây chưa chạy**. Kết quả AVD ở TEST_REPORT.md trong bộ nộp. Lần này chưa chạy dịch vụ thật. Không suy ra phần cứng hoạt động chỉ từ việc giải mã ảnh QR tổng hợp.
 
 ## Chuẩn bị và khắc phục kết nối
 
 1. Dùng máy thử của nhóm, Android 8.0 trở lên. Sao lưu dữ liệu cần giữ trước khi cài. Mở Cài đặt → Giới thiệu điện thoại → Số bản dựng, chạm bảy lần. Trên Samsung vào Thông tin phần mềm. Xác nhận mã mở khóa ngay trên điện thoại rồi mở Tùy chọn nhà phát triển → Gỡ lỗi USB.
 2. Android Studio → Tools → SDK Manager → SDK Tools → Android SDK Platform-Tools. Cắm cáp truyền dữ liệu, mở khóa và chấp nhận dấu vân tay RSA của đúng máy phát triển. Dùng Device Manager → Physical. Nếu unauthorized, kết nối lại rồi xác nhận. Chỉ thu hồi ủy quyền USB nếu chấp nhận đăng ký lại các máy khác.
 3. Nếu không có thiết bị, thử cổng trực tiếp, cáp khác và chế độ truyền tệp. Kiểm tra Device Manager trên Windows và driver chính hãng. Với offline, thử Tools → Troubleshoot Device Connections. Không dừng adb server khi có người khác dùng.
-4. Đối chiếu SHA-256 với APK_MANIFEST.md. Tại PowerShell ở gốc kho, thay SERIAL bằng máy được phép, không đưa serial vào báo cáo. Chọn Guest Debug trước. Cloud Debug dùng cùng package với Release, khác chữ ký. Nếu INSTALL_FAILED_UPDATE_INCOMPATIBLE thì dừng, không gỡ ứng dụng đang chứa dữ liệu. Không cài unsigned. Demo mặc định cần AVD.
+4. Đối chiếu SHA-256 với APK_MANIFEST.md. Tại PowerShell trong thư mục FINAL_SUBMISSION, thay SERIAL bằng máy được phép, không đưa serial vào báo cáo. Chọn Guest Debug trước. Cloud Debug dùng cùng package với Release, khác chữ ký. Nếu INSTALL_FAILED_UPDATE_INCOMPATIBLE thì dừng, không gỡ ứng dụng đang chứa dữ liệu. Không cài unsigned. Demo mặc định cần AVD.
 
 ```powershell
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 & $adb devices -l
-$apk = "app/build/outputs/handoff/ScamShieldVN-guest-debug.apk"
+$apk = ".\ScamShieldVN-guest-debug.apk"
 Get-FileHash $apk -Algorithm SHA256
 & $adb -s SERIAL install -r $apk
 ```

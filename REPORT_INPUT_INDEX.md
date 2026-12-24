@@ -1,6 +1,9 @@
 # Chỉ mục dữ liệu báo cáo ScamShield VN
 
-Tài liệu này tập hợp bằng chứng để viết báo cáo sau. Không chỉnh sửa Word trong đợt bàn giao. Bản đề xuất gốc docs/ScamShield_VN (1).docx ở máy của nhóm, được .gitignore loại khỏi Git. Khi chuyển máy, xin bản gốc đúng phiên bản nếu cần trích nguyên văn. Không suy ra số liệu thực tế của Việt Nam từ bộ mẫu thử.
+Bản nộp 24/12/2026 dùng khung UIT Nhóm 11, mã ứng dụng `be3adfa`, [kết quả mới](docs/TEST_REPORT.md), [phân tích bộ luật](docs/SPRINT_RULES.md) và [bảng APK](APK_MANIFEST.md). Tệp Word, PDF, ảnh AVD và sơ đồ trong FINAL_SUBMISSION được giữ cục bộ. Phần dưới đây ghi nguồn đầu vào lịch sử của đợt PR #5. Số ca, số đo và tên tài liệu cũ cần đối chiếu theo mốc.
+
+## Nguồn bàn giao ban đầu
+ Bản đề xuất gốc docs/ScamShield_VN (1).docx ở máy của nhóm, được .gitignore loại khỏi Git. Khi chuyển máy, xin bản gốc đúng phiên bản nếu cần trích nguyên văn. Không suy ra số liệu thực tế của Việt Nam từ bộ mẫu thử.
 
 ## Đối chiếu yêu cầu
 
