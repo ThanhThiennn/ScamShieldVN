@@ -1,5 +1,9 @@
 # Chỉ mục dữ liệu báo cáo ScamShield VN
 
+## Nguồn cho lần cập nhật sau 0.8
+
+Chờ nghiệm thu dịch vụ thật trước khi cập nhật Word, PDF và slide. Dùng HANDOFF_0_8/JVM.csv, Hinh_anh, THAY_DOI.md, [kiểm thử](docs/TEST_REPORT.md), [dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md), [thí nghiệm SMS](docs/SMS_EXPERIMENT.md) và [checklist](MANUAL_SETUP_CHECKLIST.md). Đánh dấu rõ dữ liệu tổng hợp, bộ phát triển 48 dòng, Android Emulator, Firebase Emulator và dịch vụ bị chặn. Không gán kết quả kiểm thử 0.7 cho 0.8.
+
 ## Bổ sung 0.7
 
 Bảng JVM và Lint lấy từ XML bốn cấu hình. Số đo Cloud so sánh APK 0.6 và 0.7 trên AVD riêng. Xem docs/TEST_REPORT.md, docs/SECURITY_TEST_REPORT.md và APK_MANIFEST.md. Sơ đồ 16–22 trong docs/backend bổ sung Google, Facebook, liên kết, phiên, UID, Safe Browsing và FCM. Ảnh cloud_login, dark_buttons, guest_score, guest_gate, demo_score, demo_gate dùng bản 0.7. Ảnh cloud_score và cloud_gate thuộc bản 0.6. Ảnh có số thứ tự thuộc mốc cũ, không đại diện cho biểu mẫu đăng nhập hiện tại.

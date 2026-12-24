@@ -1,5 +1,11 @@
 # Bàn giao ScamShield VN
 
+## Mốc tiếp quản 0.8
+
+Nhánh feature/verified-services-20261224, gốc 3600785. Giữ gradle.properties của chủ dự án ngoài các commit đợt này. Không sao chép cấu hình cục bộ, nhật ký xác thực hay keystore. Xem HANDOFF_0_8/THAY_DOI.md trên máy bàn giao để tra SHA. Bộ 0.7 được đối chiếu với bản sao ngoài repository.
+
+Đọc [các bước thủ công](MANUAL_SETUP_CHECKLIST.md) trước khi thử Cloud. Kiểm tra [kết quả theo môi trường](docs/TEST_REPORT.md) và [giới hạn](REMAINING_TASKS.md). Không dùng hướng dẫn thử với dữ liệu tổng hợp trên dự án thật. Chưa cập nhật báo cáo UIT, slide hoặc triển khai dịch vụ thật. Các mốc dưới đây thuộc lịch sử.
+
 ## Mốc tiếp quản 0.7
 
 Tiếp tục feature/verified-services-20261224, giữ bộ FEATURE_HANDOFF 0.6 riêng. HANDOFF_0_7 chứa bản thử nghiệm tiếp theo. Đọc PROGRESS.md, REMAINING_TASKS.md và docs/TEST_REPORT.md mới nhất. Thiết lập chính thức theo docs/SOCIAL_AUTH_SETUP.md trước khi thử Google hoặc Facebook. Gemini thật do chủ dự án phụ trách. Không deploy Functions hoặc Rules. Xem phần dưới như quy trình và bằng chứng của các mốc trước.

@@ -1,5 +1,9 @@
 # ScamShield VN - NHÓM 11 NT118.R11
 
+## 0.8 · Bản kiểm thử nội bộ · versionCode 7
+
+Bắt đầu bằng [hướng dẫn cấu hình và nghiệm thu](MANUAL_SETUP_CHECKLIST.md). [Báo cáo thử](docs/TEST_REPORT.md), [dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md) và [đóng gói](APK_MANIFEST.md) ghi phạm vi từng môi trường. Bản cài và ảnh AVD nằm trong HANDOFF_0_8 ở máy bàn giao. Cloud Release chưa ký. Tài liệu có nhãn 0.7 trở về trước chỉ dùng đối chiếu lịch sử.
+
 ## 0.7 · Bản kiểm thử nội bộ
 
 Kế thừa af65c96, mã phiên bản 6. Đọc [kết quả](docs/TEST_REPORT.md), [thiết lập xã hội](docs/SOCIAL_AUTH_SETUP.md), [thiết kế xác thực](docs/AUTHENTICATION_DESIGN.md) và [backend kiểm tra URL](docs/SAFE_BROWSING.md). Cloud có mã Google và Meta nhưng chưa có cấu hình đăng nhập thật. Không triển khai Rules hoặc Functions. Không dùng bản Release chưa ký để cài đặt. Các mốc 0.6 trở về trước ở dưới là lịch sử.

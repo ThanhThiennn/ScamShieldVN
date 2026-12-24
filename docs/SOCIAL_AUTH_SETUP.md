@@ -1,4 +1,6 @@
-# Đăng nhập Google và Facebook cho bản 0.7
+# Đăng nhập Google và Facebook · Tham chiếu cấu hình 0.7
+
+Quy trình hiện hành cho 0.8 được gom tại [MANUAL_SETUP_CHECKLIST.md](../MANUAL_SETUP_CHECKLIST.md). Các giá trị chứng thư của bản Debug vẫn trùng. Phần sau ghi lại xuất phát điểm 0.7.
 
 Lần đọc metadata ngày 24/12/2026 cho thấy billing tắt, danh sách SHA Android và cấu hình nhà cung cấp Google, Facebook trống. Cấu hình Android cục bộ chưa có OAuth client. Nhóm phải xác nhận tài khoản quản trị, điều khoản, thông tin hỗ trợ và cài đặt nhà cung cấp. Không gửi mã đăng nhập, token, khóa hoặc mật khẩu qua chat.
 

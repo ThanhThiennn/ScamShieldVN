@@ -1,3 +1,59 @@
+# Kiểm thử ScamShield VN 0.8 · versionCode 7
+
+Phạm vi từ 3600785 trên feature/verified-services-20261224. Chỉ kết quả được đánh dấu PRODUCTION PASS mới là bằng chứng thật. Không có mục nào trong đợt này đạt mức đó. Tệp JVM.csv trong bộ bàn giao gồm tên bộ thử, số ca, lỗi, bỏ qua và thời gian từ XML. Tổng theo cột không phải số bài độc lập giữa các biến thể.
+
+| Cấu hình | Build offline | JVM | Lint lỗi / cảnh báo | Chữ ký |
+|---|---|---|---|---|
+| Guest Debug | PASS | 124/124 | 0 / 17 | Debug PASS |
+| Demo Debug | PASS | 124/124 | 0 / 17 | Debug PASS |
+| Cloud Debug | PASS | 124/124 | 0 / 17 | Debug PASS |
+| Cloud Release | PASS | 124/124 | 0 / 3 | Unsigned đúng chủ đích |
+
+Lượt đầu build và chạy JVM cả bốn cấu hình. Sau thay đổi riêng manifest Cloud, chạy lại Gradle Cloud Debug và Release. APK được đóng gói lại, kiểm tra mới, hai tác vụ JVM UP-TO-DATE do đầu vào test không đổi. Không đếm gấp đôi. Lint còn gợi ý phiên bản công cụ và thư viện, không nâng toolchain. Công cụ tools/qa/verify_apks.py kiểm tra package, version, SDK, chữ ký, cờ, quyền, mã provider và tệp cấu hình. Phiên bản trung gian Cloud bị từ chối bởi kiểm tra quyền quảng cáo. Bốn APK cuối PASS. So sánh SHA-256 tệp và thông tin chứng thư riêng.
+
+## Đo trên AVD API 36
+
+AVD riêng, 1080 × 2400, 420 dpi, font 100%, mạng tắt. Cài APK bằng adb install -r, so sánh SHA với tệp cài, mở một lần trước khi ghi số đo. am start -W -S, TotalTime, kiểm tra LaunchState COLD. PSS lấy từ dumpsys meminfo sau mỗi chuỗi. Đơn vị ms, kB và byte. Không trộn lần đo lịch sử với phép đối chiếu mới.
+
+| Bản | Năm lượt | Trung vị | PSS | Kích thước APK |
+|---|---|---:|---:|---:|
+| Guest 0.8 | 5498, 4865, 4177, 3759, 3039 | 4177 | 138096 | 92808706 |
+| Cloud 0.7 đo lại | 2987, 3549, 3048, 3434, 2915 | 3048 | 142446 | 94538187 |
+| Cloud 0.8 | 3185, 3233, 3198, 3055, 3235 | 3198 | 142932 | 94554575 |
+
+Mốc Cloud 0.7 đã bàn giao là 3184 ms, 143025 kB. Lượt mới thay đổi 150 ms, 486 kB và 16388 byte so với bản cũ đo trong cùng phiên. Độ phân tán của các lượt mở có giao nhau. Chưa đảo thứ tự cài và chỉ lấy một mẫu PSS, chưa đủ để xác định nguyên nhân hoặc kết luận có rò rỉ. WARM/HOT và trace luồng chính NOT RUN trong đợt này. Hai ca Guest OCR có resultMs 4969 và 4067, thời gian quan sát trạng thái tải 4967 và 3421. Không coi thời gian UI là latency thuần của mô hình.
+
+Tệp native trong APK Cloud chiếm 61.481.604 byte theo tổng kích thước nén các tệp .so ở cả hai phiên bản. DEX Debug tăng 8.299 byte. Không loại ABI vì chưa xác định thiết bị đích. Chưa bật R8 và resource shrinking do chưa có kiểm thử Release đã ký, callback OAuth và các đường SDK động. Không tuyên bố lợi ích kích thước khi chưa đo bản tối ưu.
+
+## Chất lượng phát hiện
+
+Bộ hồi quy 48 dòng, 24 mẫu rủi ro. TP 22, FP 2, TN 22, FN 2. Precision 22/24, recall 22/24 và F1 91,7%. U10 báo nhầm ở 35 vì tín hiệu APK. U11 báo nhầm ở 45 vì tên miền gần thương hiệu. U18 ở 0, riêng đường dẫn confirm chưa chứng minh hành vi. U20 ở 15 vì rút gọn che đích. Không mở trang đích, thêm ngoại lệ theo mã mẫu hay đổi ngưỡng 35/70. Các kiểm thử mới xét đường dẫn tiếng Việt có và không dấu, phần trăm, tên miền chính thức và từ dài hơn. Không suy rộng sang dữ liệu người dùng. SMS_EXPERIMENT.md trình bày nhãn gộp và giới hạn đánh giá độc lập.
+
+## Kết quả Android và máy chủ
+
+| Hạng mục | Kết quả | Phạm vi thực hiện |
+|---|---|---|
+| Android Guest | EMULATOR PASS 21/21 | API 36, 32,447 giây. Share, ảnh, QR, OCR, Room, migration và phân vùng chủ sở hữu |
+| Android Demo | EMULATOR PASS 31/31 | 48,646 giây, không bỏ qua. Thêm một lượt riêng từ chối quyền thông báo 1/1. SHA bản cài đúng với APK đã đóng gói |
+| Firestore Rules | EMULATOR PASS 27/27 | Phiên, ownership, giới hạn, kiểu, cache, người thân và cộng đồng |
+| Functions | EMULATOR PASS 3/3 | Node 22.24.0, chặn thiếu xác thực, nhận sự kiện, bỏ qua cảnh báo đã đọc |
+| FCM | MOCK PASS 7/7 | Firestore Emulator, bộ gửi thay thế, kiểm tra lại quyền khi thử lại |
+| Safe Browsing v5 | MOCK PASS 11/11 | Lượt đầu 9/11. Đã sửa phạm vi biến hạn chờ và kiểm tra lại. Ca Demo dùng phản hồi tổng hợp từ Functions cục bộ |
+| SQLite | PASS | So sánh schema, 2 chủ × 1000 dòng, truy vấn phân trang và hết hạn. Xem DATABASE_TEST_REPORT.md |
+| SMS nghiên cứu | PASS 5/5 kiểm thử Python | Đánh giá lại theo nhóm. Chưa đủ bằng chứng dùng cho nhận diện lừa đảo. LiteRT trên Android NOT RUN |
+
+### Giao diện trên API 36
+
+- EMULATOR PASS Guest ngoại tuyến. Mẫu SMS 80, URL 30, lịch sử, lời nhắc camera QR, chọn biên lai, giới hạn truy cập cộng đồng và người thân, luyện phản xạ. Demo hiển thị rõ mô phỏng, tại máy, không gọi API. Ảnh demo_gate.png trong Hinh_anh.
+- EMULATOR PASS Cloud Debug ngoại tuyến. Google và Facebook hiển thị chưa khả dụng. Kiểm tra chế độ sáng và chế độ tối chữ 130%, vào Guest, nhãn hiện và ẩn mật khẩu, báo lỗi email trống, điều hướng quên mật khẩu và đăng ký. Lượt tự động đầu chọn nhầm tiêu đề, sau khi chọn đúng nút đã xác minh lại và chụp login_error.png, reset.png và signup.png. Không gửi thư thật. Kiểm tra nhãn qua UI Automator chưa thay thế đánh giá giọng đọc, thứ tự focus và thao tác TalkBack trực tiếp.
+- Bộ đệm sự kiện trên AVD thử nghiệm không ghi nhận am_crash hoặc am_anr của vn.scamshield trong các lần kiểm tra. Chỉ kết luận theo cửa sổ quan sát. Không thu thập nhật ký chứa thông tin đăng nhập.
+
+### Phạm vi chưa đạt
+
+BLOCKED_MANUAL với Google, Facebook, liên kết thật, điện thoại, TalkBack, khóa nhóm, App Check Release, Safe Browsing thật, FCM nền, IAM, Rules và cache production. Cloud Functions production BLOCKED_BUDGET. Gemini thật NOT RUN theo phân công. Không đổi cấu hình, prompt, model hoặc cờ Gemini. Chưa kiểm tra lại trạng thái thanh toán trực tuyến. Không triển khai hay bật dịch vụ trả phí. Chi tiết và điều kiện thử lại trong MANUAL_SETUP_CHECKLIST.md.
+
+---
+
 # Nghiệm thu nội bộ 0.7 · 24/12/2026
 
 Mã ứng dụng 347fe97 và 3811b8b. Backend bổ sung 090dc88. Cùng bộ JVM cho bốn cấu hình, không cộng số ca giữa các cấu hình. XML cho thấy không có ca bị bỏ qua. Các cảnh báo Lint chỉ thuộc AndroidGradlePluginVersion, GradleDependency và NewerVersionAvailable. Không nâng toolchain.

@@ -1,3 +1,33 @@
+# Kiểm toán an toàn 0.8 · phạm vi nội bộ
+
+Các mức ưu tiên dưới đây là đánh giá kỹ thuật của đợt kiểm thử. P0 cần ngăn phát hành ngay vì nguy cơ nghiêm trọng hoặc mất dữ liệu, P1 có thể làm sai nghiệp vụ hoặc mở rộng quyền, P2 ảnh hưởng tính nhất quán và trải nghiệm. Chưa phát hiện P0 trong phạm vi đã thực hiện. Điều này không bảo đảm ứng dụng an toàn tuyệt đối.
+
+## Phát hiện và quyết định
+
+| Mức | Bằng chứng và tác động | Xử lý và phép kiểm tra |
+|---|---|---|
+| P1 | Manifest hợp nhất đưa bốn quyền AdServices từ facebook-core 19.1.0 vào Cloud dù đã bỏ AD_ID và không có nghiệp vụ quảng cáo. Khai báo quyền chưa chứng minh có thu thập dữ liệu. | Loại quyền attribution, AD_ID, custom audience, topics ở src/cloud. Trình kiểm tra bác bỏ APK trung gian và chấp nhận cả bốn gói cuối. |
+| P1 | Danh sách gia đình có thể vừa đổi cursor nhưng còn giữ hàng của trang trước. HIGH có thể dùng nhầm trang làm trang đầu. | Giữ cursor của kết quả, ẩn trang sai, không dùng lại trang sau, trang lỗi hoặc offline để gửi. JVM kiểm tra nhánh này. Giao dịch kiểm tra timestamp và trạng thái. |
+| P1 | Đường dẫn tiếng Việt có dấu trên host mạo danh không khớp từ khóa đã hỗ trợ ở dạng không dấu. QR có thể đề nghị chuyển tiếp host bị ánh xạ IDN hoặc URL chứa ký tự điều khiển mã hóa. | Chuẩn hóa riêng chuỗi xét từ khóa, không sửa URL thật. Chặn đề nghị chuyển tiếp QR khi host gốc ngoài ASCII hoặc thành phần giải mã chứa điều khiển. Test có ca đối chứng tên miền chính thức, từ dài hơn, dấu tiếng Việt và percent encoding. |
+| P1 | Hủy await không hủy lệnh Firebase đã gửi. UI có thể chờ quá lâu hoặc nhận thao tác mới khi SDK còn xử lý. | Hạn chờ, kiểm tra chủ phiên và cổng Task. Hủy scope cha không chuyển thành lỗi UI. Trạng thái auth thực vẫn có thể về muộn. Chưa kiểm thử timeout nhà cung cấp thật. |
+| P1 | Dữ liệu v5 hỏng có thể tạo kết quả âm hoặc dùng lại tiền tố vừa hết hạn. | Từ chối định dạng bất hợp lệ, kiểm tra lại thời hạn và tạm dừng truy vấn khi gặp 429. MOCK PASS 11/11. |
+| P2 | Ô xác nhận còn sửa khi đang gửi, xử lý tên miền trên luồng giao diện mỗi ký tự, chia sẻ URL độc lập hỏng có thể chuyển thành tin nhắn. | Khóa ô khi gửi, chờ ngắn rồi xử lý host trên Dispatchers.Default, từ chối địa chỉ HTTP(S) đơn lẻ sai. Không suy ra giảm độ trễ từ thay đổi mã. |
+
+## Ranh giới tin cậy
+
+- MainActivity exported nhận chia sẻ. Không tự mở URL. Nhận một URI content có authority và cờ cấp đọc, kiểm tra MIME và quy tắc ClipData. Android vẫn quyết định quyền đọc thực. Không xin quyền đọc hộp SMS hoặc toàn bộ thư viện. Không có luồng WebView tự tải trang cần phân tích. Backup tắt. Cloud chặn cleartext. Demo chỉ cho ngoại lệ host cục bộ.
+- Manifest Cloud có callback Firebase Auth và reCAPTCHA do SDK quản lý, receiver FCM và dịch vụ thu hồi có quyền phía hệ thống. CustomTabActivity Facebook bị vô hiệu khi chưa cấu hình. PreviewActivity của Compose chỉ có ở Debug. Chưa đánh giá callback thực tế khi có cấu hình Meta. Không phân phối Debug như Release.
+- Rules EMULATOR PASS 27/27 gồm hai UID đọc cache đúng quyền, cấm ghi, dữ liệu sai, thiếu email, sai kiểu, sai version, truy cập sau đăng xuất hoặc đổi UID, quyền trên phiếu và ánh xạ push. Không thay Rules trên server thật. Authentication là nguồn UID. Admin SDK cần IAM và kiểm tra độc lập. Không tin vai trò trong hồ sơ client.
+- Backend FCM dùng Firestore Emulator và hàm gửi thay thế, 7/7. Các tình huống thử lại bao gồm hủy liên kết, đã đọc, đổi chủ, mất phản hồi, chỉ dẫn chờ dài và lỗi lần hai. Không gửi tới FCM thật. Không có cam kết chuyển phát đúng một lần.
+- Dữ liệu được phân vùng trong Room nhưng chưa mã hóa riêng. Hạn dùng cache khác việc xóa vật lý, dòng hết hạn có thể còn tới lần ghi tiếp theo. Lịch sử khách dùng chung. Hủy liên kết không thu hồi dữ liệu cũ. Không có tác vụ xóa toàn bộ dữ liệu tài khoản từ xa. Firebase có thể quản lý phiên riêng.
+- Dò cấu hình riêng theo mẫu trong diff và tên tệp đóng gói, kiểm tra các chuỗi nhạy cảm đã biết trong DEX. Không xuất giá trị xác thực. Cấu hình client Firebase cần cho Cloud vẫn có trong ứng dụng. Không coi quét theo mẫu là bằng chứng không tồn tại mọi bí mật. Không công bố nhật ký hoặc dữ liệu xác minh.
+
+## Trước khi phát hành
+
+OAuth và kiểm tra liên kết thật, TalkBack đầy đủ, điện thoại, ký, xác minh App Check bản phát hành, đánh giá IAM và quyền production vẫn bắt buộc trước khi tuyên bố đạt các hạng mục đó. Xem MANUAL_SETUP_CHECKLIST.md. Không triển khai backend hoặc đổi gói trong đợt này.
+
+---
+
 # An toàn bản 0.7 · 24/12/2026
 
 | Hạng mục | Trạng thái | Phạm vi |

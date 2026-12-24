@@ -1,28 +1,11 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
-## 0.8 · Đổi phiên và thông báo người thân
+## 0.8 · Chốt nghiệm thu cục bộ ngày 25/12/2026
 
-Giữ quyền push tắt. Chưa có backend vận hành, chưa thử FCM thật. Đo lại trên thiết bị và kiểm tra độ trễ, quyền nền, chuyển UID, hủy liên kết trước khi phát hành.
+Thực hiện MANUAL_SETUP_CHECKLIST.md theo điều kiện từng phần. Chưa có OAuth Android/Web trong cấu hình hiện tại hoặc thiết lập Meta. BLOCKED_MANUAL với đăng nhập và liên kết thật, cấu hình và quyền quản trị, IAM, App Check Release, Rules và cache chung trên production, Safe Browsing thật, FCM nền, USB, một hoặc hai điện thoại, TalkBack và ký Release. Gemini thật do chủ dự án phụ trách. Cloud Functions production BLOCKED_BUDGET. Không deploy hoặc đổi gói.
 
-## 0.8 · Loại quyền quảng cáo Cloud và kiểm tra APK
+Chưa có tập độc lập nhãn lừa đảo phù hợp. Không xuất LiteRT từ nhãn gộp. Cần đánh giá lại U10, U11, U18 và U20 với ngữ cảnh bổ sung. Chưa kiểm tra trace khởi động, bộ nhớ dài hạn, R8 hoặc SDK trên bản Release ký chính thức. Chỉ cập nhật Word, PDF và slide và xét merge sau nghiệm thu thật. Các phần cũ dưới đây dùng để đối chiếu lịch sử.
 
-Đo Cloud bằng đúng gói đã sửa, chạy Demo với cache luật 4 và Functions smoke. Chưa chạy TalkBack đầy đủ, OAuth thật hoặc kiểm thử phần cứng.
-
-## 0.8 · Backend cục bộ và nghiên cứu
-
-Chạy smoke Functions trên Node 22 và kiểm thử Android Demo trước khi chốt mã. Thiếu dịch vụ production, không deploy. Danh sách 13 mục thao tác nằm trong MANUAL_SETUP_CHECKLIST.md.
-
-## 0.8 · Đối chiếu bốn APK và dữ liệu
-
-Chưa kiểm thử provider hoặc dữ liệu production. Không thay Rules đã triển khai. Xem MANUAL_SETUP_CHECKLIST.md cho phần thiết bị và quản trị.
-
-## 0.8 · Android và khóa cache
-
-Chạy Rules cho phiên bản 3 và 4. Xác nhận quyền sau đăng xuất, cache và UI trên AVD. OAuth Android/Web trống, không có cấu hình Meta cục bộ.
-
-## 0.8 · Tiếp quản từ 3600785
-
-Khóa Gemini thật theo yêu cầu chủ dự án. Chỉ cập nhật báo cáo UIT sau nghiệm thu dịch vụ thật. Hướng dẫn chung sẽ nằm trong MANUAL_SETUP_CHECKLIST.md.
 
 ## 0.7 · Bàn giao 0.7 và tài liệu
 

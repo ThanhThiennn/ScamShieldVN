@@ -1,5 +1,13 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.8 · Chốt nghiệm thu cục bộ ngày 25/12/2026
+
+Mốc mã ứng dụng 479c920, bổ sung backend và kiểm thử tại 787ddb7. Bộ HANDOFF_0_8 chứa 4 APK đã kiểm tra, 20 ảnh AVD chọn lọc, JVM.csv, báo cáo kiểm thử, thiết kế và checklist 13 mục. Tệp THAY_DOI.md ghi SHA toàn bộ đợt. Đối chiếu lại 111/111 tệp 0.7 với bản sao ngoài repo. Chỉ commit cục bộ.
+
+EMULATOR PASS Guest 21/21, Demo 31/31 và một lượt từ chối quyền riêng. UI Cloud ngoại tuyến qua kiểm tra trạng thái provider, tiếp tục làm khách, sáng và tối chữ 130%, lỗi email, hiện ẩn mật khẩu, điều hướng quên mật khẩu và đăng ký. Không có sự kiện crash hoặc ANR của ứng dụng trong các lần kiểm tra. Cloud 0.7 và 0.8 đo lại cùng AVD API 36 có trung vị lần lượt 3048 và 3198 ms. Không kết luận cải thiện. Xem docs/TEST_REPORT.md.
+
+Không gọi Gemini, không đổi cấu hình riêng, không triển khai. Các mục bên dưới là nhật ký theo từng mốc, kể cả việc đang làm tại thời điểm ghi.
+
 ## 0.8 · Đổi phiên và thông báo người thân
 
 Sau 479c920. Bổ sung thử lại một lần có điều kiện với lỗi gửi tạm thời. Kiểm tra lại quyền, quan hệ, trạng thái đã đọc và thiết bị. MOCK PASS 7/7. Functions Emulator Node 22.24.0 EMULATOR PASS 3/3, gồm trường hợp đã đọc có đối chứng. AVD Demo API 36 EMULATOR PASS 31/31, 0 bỏ qua, từ chối quyền thông báo riêng 1/1. Hai UID dùng kế hoạch tổng hợp luật 4, Room hit 1571 và 3497 µs. Xác nhận SHA Demo đã cài. Không gửi thông báo thật. Chi tiết ở docs/DATABASE_TEST_REPORT.md.

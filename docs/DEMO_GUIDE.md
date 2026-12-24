@@ -1,5 +1,11 @@
 # Trình diễn ScamShield VN trong 5 hoặc 10 phút
 
+## Trình diễn 0.8 ngoại tuyến
+
+Dùng Guest Debug trong HANDOFF_0_8. Mở Tin nhắn, dùng mẫu và phân tích. Giải thích mức CAO ở 80 điểm từ tín hiệu tại máy. Kiểm tra Lịch sử và Luyện phản xạ. Ở Quét QR có thể minh họa từ chối quyền. OCR chỉ đọc chữ. Không dùng ảnh thật của người khác. Nếu máy chiếu gặp sự cố, dùng ảnh AVD trong Hinh_anh và nói rõ đó là ảnh đã chụp.
+
+Demo Debug dùng Firebase Emulator và giải thích mô phỏng. Cloud Debug chưa có cấu hình OAuth hoàn chỉnh. Dùng [checklist](../MANUAL_SETUP_CHECKLIST.md) để xác định phần có thể trình diễn thật. Phần dưới đây là kịch bản 0.7.
+
 ## Kịch bản 0.7 trong 90 giây
 
 1. Guest → Tin nhắn → Dùng mẫu → Phân tích. Nêu lý do 80 điểm và cách xác minh qua kênh chính thức. Không nhấn liên kết mẫu.
