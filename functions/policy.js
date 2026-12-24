@@ -8,7 +8,7 @@ const timestamp = value => typeof value?.toMillis === "function" ? value.toMilli
 
 function allowedUser(auth) {
   return typeof auth?.uid === "string" && uidPattern.test(auth.uid) && auth.token?.email_verified === true &&
-    typeof auth.token.email === "string" && auth.token.email.trim().length > 0;
+    typeof auth.token.email === "string" && /^[^\s@]+@[^\s@]+$/.test(auth.token.email);
 }
 
 function validRegistration(input) {

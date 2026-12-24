@@ -1,5 +1,9 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 0.8 · Đổi phiên và thông báo người thân
+
+Sau 479c920. Bổ sung thử lại một lần có điều kiện với lỗi gửi tạm thời. Kiểm tra lại quyền, quan hệ, trạng thái đã đọc và thiết bị. MOCK PASS 7/7. Functions Emulator Node 22.24.0 EMULATOR PASS 3/3, gồm trường hợp đã đọc có đối chứng. AVD Demo API 36 EMULATOR PASS 31/31, 0 bỏ qua, từ chối quyền thông báo riêng 1/1. Hai UID dùng kế hoạch tổng hợp luật 4, Room hit 1571 và 3497 µs. Xác nhận SHA Demo đã cài. Không gửi thông báo thật. Chi tiết ở docs/DATABASE_TEST_REPORT.md.
+
 ## 0.8 · Loại quyền quảng cáo Cloud và kiểm tra APK
 
 Từ cb512eb. EMULATOR PASS Guest 21/21 trong 32,447 giây. UI Guest SMS 80, URL 30, lịch sử, QR trước cấp quyền, OCR, cộng đồng, gia đình, luyện tập đã chụp. Phát hiện facebook-core khai báo bốn quyền AdServices trên Cloud. Bổ sung loại bỏ ở manifest riêng và test chặn gói chứa quyền này. Gate FAIL đúng với bản trung gian. Chỉ build lại Cloud. Bản mới PASS 4/4 gói, không có quyền AdServices hoặc AD_ID. Ký Debug, unsigned Release. Checklist đối chiếu đúng chứng thư.

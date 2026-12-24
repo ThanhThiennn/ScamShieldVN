@@ -55,7 +55,9 @@ if ([int](& $adb -s $Serial shell getprop ro.build.version.sdk) -ge 33) {
         Invoke-DemoSuite -Filter @('-e','class','vn.scamshield.LocalFirebaseTest#localNotificationHonorsSessionAndPermission') -Minimum 1
         & $adb -s $Serial shell pm grant $package $permission
         if ($LASTEXITCODE) { throw "Cannot grant notification permission" }
-        Invoke-DemoSuite -Filter @() -Minimum 25
+        # On API 33+ with both fixtures selected the whole 0.8 suite must be present.
+        $expected = if ($PublishedPlan -and $LocalFunctions) { 31 } else { 25 }
+        Invoke-DemoSuite -Filter @() -Minimum $expected
     } finally {
         $action = if ($prior) { 'grant' } else { 'revoke' }
         & $adb -s $Serial shell pm $action $package $permission

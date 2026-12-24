@@ -6,7 +6,7 @@ const {HttpsError} = require("firebase-functions/v2/https");
 const maxAge = 30 * 86400000;
 
 // Only the Admin SDK can read these documents. Never use an alert field as a token.
-function handlers(db, send) {
+function handlers(db, send, wait = ms => new Promise(resolve => setTimeout(resolve, ms))) {
   const devices = uid => db.collection("pushRegistrations").doc(uid);
 
   const ownerOf = token => db.collection("pushOwners").doc(createHash("sha256").update(token).digest("hex"));
@@ -64,6 +64,24 @@ function handlers(db, send) {
     return {ok:true};
   }
 
+  // A retry is allowed only after an explicit rejection. Never retry an ambiguous send timeout.
+  async function canRetry(recipient, id, device, entry) {
+    const box = db.collection("inbox").doc(recipient);
+    return db.runTransaction(async tx => {
+      const alert = (await tx.get(box.collection("alerts").doc(id))).data();
+      if (typeof alert?.sender !== "string" || !uidPattern.test(alert.sender) ||
+          ![recipient+"~"+alert.sender,alert.sender+"~"+recipient].includes(alert.link)) return false;
+      const [link,limit,registry,owner,claim] = await tx.getAll(
+        db.collection("links").doc(alert.link), box.collection("limits").doc(alert.sender),
+        devices(recipient), ownerOf(entry.token), box.collection("pushClaims").doc(id));
+      const current=registry.data()?.entries?.[device], assigned=owner.data(), now=Date.now();
+      return claim.exists && current?.token===entry.token && current.until===entry.until &&
+        current.until>now && !Object.hasOwn(current,"proof") && assigned?.uid===recipient &&
+        assigned.device===device && assigned.until===entry.until &&
+        validAlert(recipient,id,alert,link.data(),limit.data(),now);
+    });
+  }
+
   async function deliver(recipient, id) {
     if (typeof recipient !== "string" || typeof id !== "string" ||
         !uidPattern.test(recipient) || !eventPattern.test(id)) return 0;
@@ -95,10 +113,23 @@ function handlers(db, send) {
     });
     const results = await Promise.all(selected.map(async ([device, entry]) => {
       try {
-        await send({token:entry.token, data:payload(id, device), android:{priority:"high",ttl:300000}});
+        const message={token:entry.token, data:payload(id, device), android:{priority:"high",ttl:300000}};
+        try {
+          await send(message);
+        } catch (error) {
+          if (error?.code !== "messaging/server-unavailable") throw error;
+          const header = error.httpResponse?.headers?.["retry-after"];
+          const delay = header == null ? 10000 : /^\d+$/.test(header)
+            ? Number(header)*1000 : Date.parse(header)-Date.now();
+          // Stay within this handler's lifetime. Use the inbox if a longer wait is required.
+          if (!Number.isFinite(delay) || delay>20000) return 0;
+          await wait(Math.max(10000,delay)+Math.floor(Math.random()*2000));
+          if (!await canRetry(recipient,id,device,entry)) return 0;
+          await send(message);
+        }
         return 1;
       } catch (error) {
-        if (error.code === "messaging/registration-token-not-registered") {
+        if (error?.code === "messaging/registration-token-not-registered") {
           await db.runTransaction(async tx => {
             const state = (await tx.get(registry)).data();
             const current = state?.entries?.[device];

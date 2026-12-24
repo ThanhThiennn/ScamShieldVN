@@ -131,3 +131,48 @@ test("device proof transfers token ownership without trusting a supplied UID", {
   await call("ownerBravo",{action:"remove"});
   assert.equal((await owner.get()).exists,false);
 });
+
+test("one transient retry only while consent, unread state and ownership still hold", {
+  skip: !/^127\.0\.0\.1:\d{1,5}$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? "")
+},async t=>{
+  const {initializeApp,deleteApp}=require("firebase-admin/app");
+  const {getFirestore,Timestamp}=require("firebase-admin/firestore");
+  const app=initializeApp({projectId:"demo-scamshield-vn"},"retry");
+  const db=getFirestore(app);
+  t.after(async()=>{await db.terminate();await deleteApp(app);});
+  const owner="retryReceiver";
+  const members=[sender,owner], pair=members.join("~"), path="inbox/"+owner;
+  const token=randomUUID(), until=Date.now()+120000;
+  const binding=db.doc("pushOwners/"+createHash("sha256").update(token).digest("hex"));
+  const registry=db.doc("pushRegistrations/"+owner);
+  const relation=db.doc("links/"+pair);
+  await registry.set({entries:{[device]:{token,until}}});
+  for(const scenario of ["recovers","twice","unlinked","read","transferred","ambiguous","throttled"]) {
+    const event=randomUUID().replaceAll("-","").slice(0,20);
+    const row=db.doc(path+"/alerts/"+event);
+    const at=Timestamp.now();
+    await binding.set({uid:owner,device,until});
+    await relation.set({members,state:"active",at});
+    await row.set({sender,link:pair,read:false,at});
+    await db.doc(path+"/limits/"+sender).set({event,at});
+    let attempts=0, waits=0, interval=0;
+    const {deliver}=require("../handlers").handlers(db,async()=>{
+      attempts++;
+      if(scenario==="recovers" && attempts===2) return;
+      const error=Error("synthetic");
+      error.code=scenario==="ambiguous"?"messaging/unknown-error":"messaging/server-unavailable";
+      if(scenario==="throttled")error.httpResponse={headers:{"retry-after":"120"}};
+      throw error;
+    },async ms=>{
+      waits++;interval=ms;
+      if(scenario==="unlinked")await relation.delete();
+      if(scenario==="read")await row.update({read:true});
+      if(scenario==="transferred")await binding.update({uid:"anotherOwner"});
+    });
+    assert.equal(await deliver(owner,event),scenario==="recovers"?1:0,scenario);
+    assert.equal(await deliver(owner,event),0);
+    assert.equal(attempts,["recovers","twice"].includes(scenario)?2:1,scenario);
+    assert.equal(waits,["ambiguous","throttled"].includes(scenario)?0:1);
+    if(waits) assert.ok(interval>=10000 && interval<12000);
+  }
+});

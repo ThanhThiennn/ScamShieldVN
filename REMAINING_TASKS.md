@@ -1,5 +1,9 @@
 # Giới hạn và công việc còn lại · Nhóm 11
 
+## 0.8 · Đổi phiên và thông báo người thân
+
+Giữ quyền push tắt. Chưa có backend vận hành, chưa thử FCM thật. Đo lại trên thiết bị và kiểm tra độ trễ, quyền nền, chuyển UID, hủy liên kết trước khi phát hành.
+
 ## 0.8 · Loại quyền quảng cáo Cloud và kiểm tra APK
 
 Đo Cloud bằng đúng gói đã sửa, chạy Demo với cache luật 4 và Functions smoke. Chưa chạy TalkBack đầy đủ, OAuth thật hoặc kiểm thử phần cứng.

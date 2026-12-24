@@ -1,3 +1,28 @@
+# Nghiệm thu dữ liệu 0.8
+
+- PASS SQLite 3.53.4 trong bộ nhớ. Chạy python -B tools/qa/check_room.py từ gốc. So sánh lược đồ 1→2→3 với bản tạo mới, trùng timestamp, phân trang, xóa theo chủ, giới hạn 100 kế hoạch, TTL và phân vùng. Không kết nối cơ sở dữ liệu người dùng. Chi tiết truy vấn ở DATABASE_DESIGN.md.
+- EMULATOR PASS 27/27 Firestore Rules. Dùng Node 22, demo-scamshield-vn và node --test --test-concurrency=1 rules-tests/*.test.js trong Auth và Firestore Emulator. Kiểm tra chéo hai UID, quyền sau đăng xuất, token, hồ sơ tự khai, email rỗng, phiên bản luật cũ và mới, mã ngoài tập, TTL, field dư, phiếu trùng, giới hạn và quan hệ. Tệp thử dọn dữ liệu Emulator của riêng nó, không chạy lệnh đó trên production.
+- MOCK PASS 7/7 functions/test/push.test.js gồm giao dịch Firestore Emulator với bộ gửi thay thế, chuyển quyền sau thử thách, kết quả lỗi cũ, giao lại sự kiện và thu hồi trước lần thử thứ hai. Việc gọi Admin SDK không chứng minh quyền client. Quyền client được kiểm tra riêng.
+- EMULATOR PASS Functions Node 22.24.0, 3/3 kiểm tra trong functions/emulator-smoke.js. Callable từ chối khi thiếu xác thực. Trigger tạo claim cho sự kiện đủ điều kiện. Với cảnh báo đã đọc, không thấy claim trong cửa sổ quan sát có đối chứng dương. Thử nghiệm này không xác minh chuyển phát FCM.
+- EMULATOR PASS trên Demo API 36, 31/31 trong 48,646 giây với cả fixture cache và Functions, thêm một lượt riêng từ chối thông báo 1/1 trong 3,099 giây. Bao gồm repository cũ sau đổi UID, liên kết gia đình và thu hồi, offline, hồ sơ, cộng đồng, dữ liệu tổng hợp, thông báo và tra cứu qua Functions cục bộ.
+
+### Đo đường đọc cache
+
+Cùng bản ghi do functions/cache-admin.js xuất bản trong Emulator. Hai tài khoản liên tiếp trong reviewedPlanRoundTrip, một lần đo mỗi nhánh bằng đồng hồ đơn điệu. Đơn vị µs.
+
+| Lượt | Firestore Emulator hit | Room hit | Miss với bộ sinh giả |
+|---|---:|---:|---:|
+| UID A | 87769 | 1571 | 26357 |
+| UID B | 26866 | 3497 | 22735 |
+
+Hai mẫu không đủ cho kết luận thống kê. Đường miss dùng phản hồi mô phỏng. Không gọi mô hình, không ngoại suy sang chi phí hoặc độ trễ production.
+
+---
+
+Các bằng chứng 0.6 và 0.7 dưới đây chỉ thuộc đợt trước.
+
+---
+
 # Kiểm thử dữ liệu 0.7
 
 - PASS 25/25 Firestore Emulator khi chạy tuần tự. Lượt đầu 24/25 do các file test chạy song song trên cùng dữ liệu. Dùng node --test --test-concurrency=1 rules-tests/*.test.js bên trong Auth và Firestore Emulator. Không dùng kết quả đồng thời bị nhiễu.

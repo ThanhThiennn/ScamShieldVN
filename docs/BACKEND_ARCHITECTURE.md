@@ -1,4 +1,18 @@
-# Kiến trúc backend và ranh giới tin cậy
+# Kiến trúc backend và ranh giới tin cậy · 0.8
+
+## Đường gửi HIGH và độ tin cậy
+
+Trong mã thử, đăng ký mới yêu cầu tài khoản có địa chỉ email và trạng thái xác minh, device UUID, thử thách đến được thiết bị và xác nhận hợp lệ. Chỉ thay ánh xạ chủ sở hữu sau khi xác nhận. Mỗi người tối đa năm đăng ký, thời gian chờ giữa yêu cầu bắt đầu là 30 giây. Xác nhận có hạn năm phút. Đăng ký hết hạn sau 30 ngày. Chủ thiết bị do máy chủ xác định qua pushOwners. Dọn đăng ký lỗi chỉ khi mã, chủ và hạn còn khớp, tránh xóa nhầm đăng ký mới.
+
+- Android nhận HIGH từ lượt phân tích mới trừ bill. Tối đa 20 cảnh báo mới nhất hiển thị trong inbox. Bản ghi sự kiện không lưu văn bản gốc. Rules ràng buộc cặp thành viên, kích hoạt, timestamp máy chủ, người gửi và giới hạn. Rules không thể chứng minh nội dung đã được bộ phân tích chấm HIGH. Đây là giới hạn tin cậy client.
+- Trigger kiểm tra lại inbox, liên kết, dấu giới hạn gần nhất, chủ thiết bị và hạn. Giao dịch tạo pushClaims trước khi chuyển ra mạng. Dấu này chặn sự kiện được chuyển tới lần nữa, không bảo đảm đã giao thành công.
+- Chỉ thử lại một lần khi có lỗi từ chối tạm thời messaging/server-unavailable. Tôn trọng Retry-After nếu SDK cung cấp, đợi ít nhất mười giây có độ lệch ngẫu nhiên. Nếu chỉ dẫn chờ hơn hai mươi giây thì bỏ lần thử trong handler. Không thử khi timeout chưa rõ kết quả, lỗi quyền, lỗi hạn mức hoặc lỗi không xác định. Trước lần thử lại phải đọc lại trạng thái chưa đọc, thời gian, quan hệ, quyền thiết bị và dấu xử lý. Một sự kiện vẫn có thể bị thu hồi sau lần kiểm tra cuối. Không cam kết giao đúng một lần. Tham khảo [hướng dẫn gửi FCM](https://firebase.google.com/docs/cloud-messaging/scale-fcm).
+- Dữ liệu gửi chỉ gồm loại, mã sự kiện và mã thiết bị. Android kiểm tra lại binding, phiên, quyền, dữ liệu máy chủ và chống hiển thị lặp. Luồng nền dùng family_alerts, VISIBILITY_SECRET. Thông báo cục bộ family_foreground dùng VISIBILITY_PRIVATE, chỉ báo chung. Hủy liên kết ngăn gửi mới theo quan hệ, không xóa thiết bị khỏi các quan hệ còn lại. Khi đăng xuất ưu tiên xóa binding cục bộ, đăng ký phía server có thể còn tới hạn nếu không kết nối được.
+- PUSH_ENABLED bị khóa trong cả bốn APK. Chưa có bằng chứng giao qua FCM thật. Việc thử Functions cục bộ với demo-scamshield-vn không mở đường gửi ra dịch vụ thật. Không đưa Firebase Admin vào Android.
+
+## Tính nhất quán trong truy vấn
+
+Dữ liệu trang liên kết nay mang cursor đã thực sự phát trang. UI ẩn trang không khớp và chỉ tái sử dụng trang đầu đã đồng bộ khi nhận HIGH. Từng giao dịch gửi so sánh lại thời gian tạo và trạng thái liên kết, giảm rủi ro dùng bản đã bị thay thế. Điểm này đã có trong repository trước 0.8. Mỗi listener dùng awaitClose để gỡ đăng ký. StateFlow của danh sách bật theo subscriber. Truy vấn cache AI dùng get(Source.SERVER) một lần, không có listener tồn tại lâu.
 
 ## Bổ sung 0.7
 

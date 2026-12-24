@@ -206,6 +206,25 @@ class LocalFirebaseTest {
         }
     }
 
+    @Test fun repositoryCannotReuseThePreviousSession() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        runBlocking {
+            try {
+                val owner = register()
+                val reports = FirestoreCommunity(owner)
+                val family = FirestoreFamily(owner)
+                val viewer = register()
+                assertTrue(reports.reports(null).isFailure)
+                assertTrue(family.invite(viewer).isFailure)
+                assertTrue(runCatching { family.links().first() }.isFailure)
+                auth.signOut()
+                assertTrue(reports.reports(null).isFailure)
+                assertTrue(family.markRead("notARealAlert").isFailure)
+                assertTrue(runCatching { family.alerts().first() }.isFailure)
+            } finally { auth.signOut() }
+        }
+    }
+
     @Test fun familyRoundTrip() {
         assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
         runBlocking {

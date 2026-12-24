@@ -32,6 +32,26 @@ async function smoke() {
       const row=await inbox.collection("pushClaims").doc(event).get();
       if (row.exists && row.get("at").isEqual(at)) {
         console.log("PASS Firestore emulator invoked onDocumentCreated and wrote claim");
+        // Independently exercise the same trigger path after the recipient has marked an alert read.
+        const readEvent=randomBytes(10).toString("hex"), control=randomBytes(10).toString("hex");
+        const when=Timestamp.now(), revoked=store.batch();
+        for (const [key,read] of [[readEvent,true],[control,false]]) {
+          const other=read ? "readSender" : "liveSender";
+          const pair=other+"~"+recipient;
+          revoked.set(store.doc("links/"+pair),{members:[other,recipient],state:"active",at:when});
+          revoked.set(inbox.collection("limits").doc(other),{at:when,event:key});
+          revoked.set(inbox.collection("alerts").doc(key),{at:when,link:pair,sender:other,read});
+        }
+        await revoked.commit();
+        const claims=inbox.collection("pushClaims");
+        for (let n=0;n<30;n++) {
+          if ((await claims.doc(control).get()).exists) break;
+          await new Promise(resolve=>setTimeout(resolve,1000));
+        }
+        assert.ok((await claims.doc(control).get()).exists);
+        await new Promise(resolve=>setTimeout(resolve,1500));
+        assert.equal((await claims.doc(readEvent).get()).exists,false);
+        console.log("PASS no claim observed for already-read alert with positive control");
         return;
       }
       await new Promise(resolve=>setTimeout(resolve,1000));
