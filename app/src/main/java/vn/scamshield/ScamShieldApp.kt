@@ -156,10 +156,11 @@ private fun ProfileApp(
             NavHost(nav, startDestination = Screen.Home.name, modifier = Modifier.padding(padding)) {
                 composable(Screen.Home.name) {
                     val recent by vm.recent.collectAsStateWithLifecycle()
-                    HomeScreen(recent.rows.firstOrNull(), go, open, account != null, unread)
+                    HomeScreen(recent, go, open, account != null, unread)
                 }
                 composable(Screen.Family.name) {
                     if (family != null) FamilyScreen(family)
+                    else if (!auth.configured || !BuildConfig.FIRESTORE_ENABLED) OfflineFeature(go, "Liên kết người thân")
                     else Page {
                         Hint(if (account?.verified == true) "Dịch vụ gia đình chưa được bật trên bản này." else "Đăng nhập và xác minh email để liên kết. Chỉ khi cả hai đồng ý mới gửi cảnh báo chung trong ứng dụng.")
                         PrimaryButton("Tài khoản") { go(Screen.Account) }
@@ -194,6 +195,7 @@ private fun ProfileApp(
                 }
                 composable(Screen.Community.name) {
                     if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) CommunityScreen(account.uid)
+                    else if (!auth.configured || !BuildConfig.FIRESTORE_ENABLED) OfflineFeature(go, "Tra cứu và báo cáo cộng đồng")
                     else Page {
                         Hint(if (account?.verified == true) "Dịch vụ cộng đồng chưa được bật trên bản này." else "Cần xác minh email để tra cứu hoặc gửi báo cáo.")
                         PrimaryButton("Tài khoản") { go(Screen.Account) }
@@ -226,6 +228,20 @@ private fun ProfileApp(
                     composable(screen.name) { AuthScreen(screen, auth, go) }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OfflineFeature(go: (Screen) -> Unit, title: String) {
+    Page {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        Hint(if (BuildConfig.GUEST_ONLY)
+            "Tính năng này cần bản có kết nối và tài khoản đã xác minh. Bản Khách chỉ xử lý dữ liệu trên thiết bị."
+        else "Dịch vụ hiện không khả dụng. Bạn vẫn có thể kiểm tra nội dung trên thiết bị.")
+        PrimaryButton("Kiểm tra tin nhắn") { go(Screen.Message) }
+        OutlinedButton({ go(Screen.Url) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text("Kiểm tra URL")
         }
     }
 }

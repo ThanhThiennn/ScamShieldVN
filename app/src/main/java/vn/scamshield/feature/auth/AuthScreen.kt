@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.*
 import vn.scamshield.core.components.*
 import vn.scamshield.core.navigation.Screen
+import vn.scamshield.BuildConfig
 
 @Composable
 fun AuthScreen(screen: Screen, auth: AuthViewModel, go: (Screen) -> Unit) {
@@ -18,7 +19,19 @@ fun AuthScreen(screen: Screen, auth: AuthViewModel, go: (Screen) -> Unit) {
     val user = auth.account
     fun navigate(target: Screen) { auth.notice = ""; go(target) }
     Page {
-        if (!auth.configured) Hint("Chưa cấu hình Firebase. Bạn vẫn có thể quét ở chế độ khách.")
+        if (!auth.configured) {
+            Text("Chế độ khách", style = MaterialTheme.typography.headlineSmall)
+            Hint(if (BuildConfig.GUEST_ONLY)
+                "Bản Khách hoạt động ngoại tuyến. Để đăng nhập, tra cứu cộng đồng hoặc liên kết người thân, hãy dùng bản có kết nối."
+            else "Không thể khởi tạo dịch vụ tài khoản. Bạn vẫn có thể kiểm tra nội dung trên thiết bị.")
+            ShieldCard {
+                Text("Quyền riêng tư", style = MaterialTheme.typography.titleMedium)
+                Text("Những người dùng chung bản cài này có thể xem lịch sử khách, kể cả số tiền đã đối chiếu.")
+                TextButton({ go(Screen.History) }) { Text("Quản lý lịch sử") }
+            }
+            PrimaryButton("Về trang chủ") { go(Screen.Home) }
+            return@Page
+        }
         if (auth.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (user != null) {
             ShieldCard {

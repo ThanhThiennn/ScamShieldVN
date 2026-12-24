@@ -1,4 +1,84 @@
-# Nghiệm thu ScamShield VN 0.5
+# Nghiệm thu ScamShield VN 0.5 · Nhóm 11 · 24/12/2026
+
+Mã ứng dụng `be3adfa9b2ed8752b7f2a8cf9ec8e8f2f80a72aa`, mốc đối chứng `9a79099`. Windows, JDK 25, Java đích 17, Gradle Wrapper 9.6.0 offline, AGP 9.4.1, minSdk 26, compileSdk và targetSdk 37. Dữ liệu tổng hợp. Không chạy Gemini, không thay đổi dịch vụ thật.
+
+PASS dùng cho tiêu chí đã quan sát đạt. FAIL dùng khi kết quả trái tiêu chí. BLOCKED là thiếu điều kiện thực hiện. NOT RUN là chưa thực hiện trong đợt này. Các lượt thử lại không cộng thành ca mới.
+
+## Vấn đề và kiểm chứng
+
+| Ưu tiên | Vấn đề | Thay đổi và bằng chứng |
+|---|---|---|
+| Cao | Thiếu yêu cầu “mã xác nhận”, ngắt câu ở dấu hai chấm | Hồi quy JVM cho câu tự xưng công an 55 điểm, xin OTP sau dấu hai chấm 40 điểm và phủ định. |
+| Cao | Tên miền ngoài miền chuẩn có thương hiệu, đường dẫn đăng nhập được qua bước xem trước QR | Kết hợp máy chủ và đường dẫn, ca mẫu đạt 45 và không đề nghị mở. Không tải trang đích. |
+| Trung bình | Lẫn số tài khoản với số di động | Nhận nhãn STK, chữ hoa có dấu, nhóm số và loại trường hợp mơ hồ trước khi tạo khóa. Xem FinalSignalsTest. |
+| Trung bình | Màn hình Guest gợi chức năng cần Firebase, LOW có tín hiệu dễ gây chủ quan | Tách Guest, ẩn thao tác không khả dụng, đổi nhãn theo tín hiệu. AVD với URL 30 điểm hiện “Mức thấp · Cần lưu ý”. |
+| Trung bình | Ảnh chậm, thay ảnh hoặc hủy có thể để lại tác vụ cũ | Hủy từ giao diện, giới hạn 60 giây và nhập tay khi quá hạn. Kiểm tra JVM dùng đồng hồ ảo, AVD kiểm tra hủy và thay ảnh. Không đảm bảo dừng tức thời I/O hoặc tác vụ native. |
+| Trung bình | Nhập quá dài, quyền đã từ chối và dữ liệu dùng chung khó nhận biết | Ngăn phân tích nhầm nội dung cũ, giải thích quyền camera và lịch sử. Kiểm tra AVD với cỡ chữ 100% và 180%. |
+| Cần theo dõi | Mở lạnh chậm trên AVD ở đợt cuối | Số đo dưới đây. Chưa xác định nguyên nhân, chưa xác nhận đạt mục tiêu hiệu năng trên điện thoại. |
+
+## Biên dịch và kiểm thử tự động
+
+| Cấu hình | Build | JVM | Bỏ qua | Lint lỗi / cảnh báo | Kiểm tra APK |
+|---|---|---|---:|---:|---|
+| Guest Debug | PASS | PASS 95/95 | 0 | 0 / 17 | PASS ký Debug, cài và băm |
+| Demo Debug | PASS | PASS 95/95 | 0 | 0 / 17 | PASS ký Debug, cài và băm |
+| Cloud Debug | PASS | PASS 95/95 | 0 | 0 / 17 | PASS ký Debug, cài và băm |
+| Cloud Release | PASS | PASS 95/95 | 0 | 0 / 3 | PASS kiểm tra tĩnh bản chưa ký, BLOCKED cài đặt |
+
+Bốn cấu hình chạy cùng bộ 95 ca, không phải 380 kịch bản độc lập. Cảnh báo Lint liên quan phiên bản. Tệp JVM.csv trong bộ nộp tóm tắt XML theo lớp, không chứa output của bài thử. So tên gói và SHA-256 với APK_MANIFEST.md. Đã dùng aapt, apksigner, tools/qa/verify_apks.py và băm lại tệp cài trên AVD. Không có khóa ký phát hành chính thức.
+
+Lệnh tái lập từ thư mục gốc với bộ nhớ đệm đủ phụ thuộc. Thay MODE lần lượt bằng guest, demo và cloud. Lưu APK và kết quả trước khi đổi chế độ. Cloud cần cấu hình cục bộ hợp lệ.
+
+```powershell
+.\gradlew.bat --offline -PfirebaseMode=MODE -PgeminiReady=false :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest --rerun :app:lintDebug
+.\gradlew.bat --offline -PfirebaseMode=cloud -PgeminiReady=false :app:assembleRelease :app:lintRelease
+.\gradlew.bat --offline -PfirebaseMode=cloud -PgeminiReady=false -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false :app:testReleaseUnitTest --rerun
+```
+
+## Android API 36 và Firebase Emulator
+
+| Kiểm tra | Kết quả | Bằng chứng và phạm vi |
+|---|---|---|
+| Guest không mạng | PASS 19/19, 28,884 s | AndroidJUnitRunner. OCR 7, Room 4 gồm migration, chia sẻ 3, QR 3 và dữ liệu hồi quy 2. |
+| Demo | PASS 25/25, 39,648 s | 19 ca chung và 6 ca Firebase cục bộ. Đăng nhập, thay phiên, kết nối lại, phiếu cộng đồng, liên kết và cảnh báo qua SDK, repository và ViewModel. |
+| Từ chối thông báo | PASS 1/1, 2,048 s | Chạy riêng trên Demo. Không chứng minh FCM nền. |
+| Firestore Rules | PASS 18/18 | Dự án demo-scamshield-vn. Phân quyền, giao dịch, chống trùng và đồng thuận. Không triển khai Rules. |
+| FCM giả lập | PASS 3/3 | Hàm gửi thay thế, không gửi tới thiết bị thật. |
+| Giao diện | PASS các thao tác đã liệt kê | SMS mẫu 80, URL 30, giải thích, Back, trường rỗng, URL sai, SMS 5.000/5.001 ký tự, Guest, email trống trong Demo, lọc lịch sử, hủy xóa, trả lời và chuyển câu luyện tập. |
+| Chọn và chia sẻ ảnh | PASS khi có quyền | Photo Picker gợi ý 100.000 đ, đối chiếu 90.000 đ lệch 10.000 đ. Lượt ADB đầu không đọc được URI, gửi lại với quyền đọc đạt. Hủy OCR trở về màn chọn ảnh. |
+| Camera và giao diện thích ứng | PASS giới hạn trên AVD | Từ chối, mở Cài đặt, quay lại, cấp quyền nhưng thiếu ống kính có trạng thái thử lại. Kiểm tra tối 840×1680 chữ 180% có cuộn và sáng 1600×2100. Dò nhãn khi cửa sổ hệ thống che ứng dụng được thực hiện lại sau khi trở về đúng màn hình. |
+| Crash và ANR | PASS trong cửa sổ quan sát | Không thấy am_crash, am_anr hay dòng crash gắn với ứng dụng trong bộ đệm cuối phiên. Không có kiểm thử tải kéo dài. |
+| Điện thoại, camera thật, hai máy và TalkBack trên máy thật | BLOCKED | ADB không có điện thoại được cấp quyền. Chưa kiểm tra tiêu cự, góc nghiêng, ánh sáng và thông báo của từng hãng. |
+| Cloud thật, FCM nền, hết hạn OCR 60 giây trên máy và tải dài hạn | NOT RUN | Không chạy tài khoản production, không deploy hoặc ghi dữ liệu. Kết quả Cloud trước đây thuộc đợt PR #5. |
+
+## Hiệu năng Guest Debug ngoại tuyến
+
+Cùng cấu hình AVD API 36, 1080×2400, 420 dpi, chữ 100%. Dùng LaunchState và TotalTime của `adb shell am start -W`. Hai phiên cách nhau vài giờ, tải máy chủ không được kiểm soát hoàn toàn.
+
+| Chỉ số | 9a79099 | be3adfa |
+|---|---:|---:|
+| COLD, 5 lượt (ms) | 3711, 3241, 2627, 2923, 2976 | 6072, 6473, 7598, 4915, 4745 |
+| Trung vị COLD (ms) | 2976 | 6072 |
+| WARM, 1 lượt (ms) | 759 | 896 |
+| HOT, 1 lượt (ms) | 109 | 159 |
+| PSS sau mở ấm (kB) | 137329 | 132105 |
+| Quan sát trạng thái đọc ảnh đầu / thay ảnh (ms) | 5578 / 3728 | 4377 / 3402 |
+
+Trung vị mở lạnh tăng 3096 ms. Không quy chênh lệch cho một sửa đổi cụ thể. Thời gian thấy nhãn đang đọc gồm cả giao diện, nạp thư viện và đồng bộ kiểm thử. Chưa chứng minh OCR nhanh hơn hoặc giảm tiêu thụ bộ nhớ. Cần đo xen kẽ hai APK và thu trace trên phần cứng trước khi phát hành.
+
+## Bộ hồi quy 48 mẫu
+
+Với `app/src/test/resources/evaluation/rule-engine-v1.tsv`, mỗi loại có 12 mẫu rủi ro và 12 mẫu lành tính. Dương tính khi điểm cục bộ từ 35. Mức HIGH từ 70. Mỗi mã tín hiệu cộng một lần và điểm tối đa 100. Không tra phiếu cộng đồng trong phép đo.
+
+| Loại | TP | FP | TN | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| SMS | 12 | 0 | 12 | 0 | 100% | 100% | 100% |
+| URL | 10 | 2 | 10 | 2 | 83,3% | 83,3% | 83,3% |
+| Chung | 22 | 2 | 22 | 2 | 91,7% | 91,7% | 91,7% |
+
+FAIL theo nhãn kịch bản ở bốn URL. U10 (35) là APK nội bộ giả định và U11 (45) là tên miền gần thương hiệu, bị cảnh báo nhầm. U18 (0) có đường dẫn /confirm chung chung và U20 (15) rút gọn che trang đích, bị bỏ sót. Các bài kiểm tra hồi quy xác nhận đúng hành vi đã biết. Không thêm ngoại lệ riêng cho bốn mẫu. Điểm luật không phải xác suất và F1 trên tập phát triển không đại diện cho tỷ lệ phát hiện ngoài thực tế.
+
+---
 
 ## Nghiệm thu PR #5 trên nhánh tích hợp
 

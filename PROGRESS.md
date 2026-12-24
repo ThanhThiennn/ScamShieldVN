@@ -1,5 +1,53 @@
 # Nhật ký nghiệm thu và bàn giao
 
+## 24/12/2026 · 07:31 ICT · Báo cáo UIT và đóng gói
+
+- Đã cập nhật trường hai lượt bằng Word COM, khôi phục updateFields=true sau khi lưu, xuất PDF và đối chiếu 102/102 mục theo trang in. 44 trang gồm 71 đề mục, 15 bảng, 16 hình có SEQ, trong đó 9 sơ đồ và 7 cặp ảnh AVD. Không còn trang trắng, mục lục tự liệt kê hoặc lỗi trường. Khung nguồn giữ nguyên SHA. Giữ nguyên phần đầu theo yêu cầu, kiểu TOC Heading kế thừa số chương nên Tổng quan bắt đầu ở II.
+- Đã cập nhật tài liệu nghiệm thu, giới hạn, hướng dẫn cài đặt, kịch bản và câu hỏi. FINAL_SUBMISSION được loại khỏi Git. Các file Word, PDF, APK, số liệu CSV và dữ liệu minh họa chỉ có ở bản nộp cục bộ. Đối chiếu trạng thái Git sau cùng trong THAY_DOI.md ở bộ nộp.
+
+## 24/12/2026 · 07:28 ICT · Hồ sơ nghiệm thu Nhóm 11
+
+- Đã tổng hợp JVM.csv theo lớp từ XML tách riêng bốn cấu hình, đối chiếu từng tổng 95/95. Đã kiểm tra lại tiếng Việt trong APK_MANIFEST.md, lưu bốn mã băm riêng với mốc lịch sử. Đã ghi TEST_REPORT.md cho bản nộp và chuẩn bị kịch bản, 30 câu hỏi cùng dữ liệu tổng hợp.
+- Word COM đã tạo mục lục và hai danh mục, xuất PDF thử. Phát hiện TOC Heading của khung kế thừa đánh số chương. Đang kiểm tra bố cục, thứ tự trang và các trường Word. Không thay đổi bản khung gốc.
+
+## 24/12/2026 · 07:21 ICT · Hoàn tất kiểm thử Android
+
+- Demo cài -r đúng SHA, 25/25 trong 39,648 s và quyền thông báo bị từ chối 1/1 trong 2,048 s. Kiểm tra email trống PASS. Photo Picker đã chọn đúng ảnh tổng hợp duy nhất trong phiên AVD và nhận gợi ý 100.000 đồng. Không thấy sự kiện am_anr hoặc am_crash hay dòng crash gắn với vn.scamshield khi kiểm tra cuối. Không suy rộng thành chứng nhận ổn định dài hạn.
+- Đã lưu ảnh kiểm thử, trả cỡ chữ và độ phân giải mặc định, kết thúc AVD chỉ đọc. Máy thật, TalkBack thực tế và Release ký BLOCKED. Không gọi dịch vụ production hoặc Gemini. Tiếp tục cập nhật Word và PDF từ khung UIT.
+
+## 24/12/2026 · 07:19 ICT · Kiểm tra giao diện
+
+- Đã xác định cửa sổ bị che do Cài đặt và Android Photo Picker ở tiền cảnh. Sau khi trở lại ứng dụng và cuộn trong khung nội dung, PASS mở Cài đặt từ màn QR và quay lại, cấp quyền trên AVD thiếu ống kính có thông báo thử lại, giao diện tối 840×1680 chữ 180%, giao diện sáng 1600×2100. Đã trả 1080×2400 và chữ 100%. Không thấy am_crash/am_anr của ứng dụng trong bộ đệm sự kiện.
+- Cloud Debug cài -r thành công, đối chiếu SHA khớp. NOT RUN luồng production. Bắt đầu kiểm thử Demo Android với Local Emulator Suite, ca từ chối thông báo riêng PASS 1/1.
+
+## 24/12/2026 · 07:17 ICT · Guest trên AVD
+
+- Thiết bị API 36 riêng chỉ đọc, Guest cài -r đúng SHA, mạng mặc định none trước/sau. PASS 19/19 trong 28,884 s. COLD 6072/6473/7598/4915/4745 ms, trung vị 6072 so với 2976 ban đầu. HOT 159, WARM 896, PSS 132105 kB. Quan sát trạng thái đang đọc 4377/3402 ms. Chưa thể quy chênh lệch cho thay đổi mã.
+- PASS trên UI với SMS 80, URL 30 có nhãn lưu ý, dữ liệu trống, URL sai, 5000/5001 ký tự, tài khoản Guest, lịch sử lọc và hủy xóa, phản xạ, từ chối camera, hủy OCR và đối chiếu lệch 10000 đồng. Intent dòng lệnh đầu không đọc được ảnh, lần có cấp quyền đúng URI đạt. Trình chọn ảnh hệ thống đã mở, chưa chọn ảnh qua UI tự động. Một số lượt dò nhãn bị ảnh hưởng bởi cửa sổ Cài đặt và bộ chọn ảnh, tiếp tục xác minh từng ca. Chưa chạy Demo Android.
+
+## 24/12/2026 · 07:07 ICT · Tiếp quản Nhóm 11 và APK
+
+- Kiểm tra lại be3adfa trên completion/final-20261224. Còn tài liệu trình diễn đang soạn. Không có tiến trình build treo. Sao lưu 4/4 SHA-256 khớp. Đã sao chép khung UIT Nhóm 11 ra FINAL_SUBMISSION, giữ nguyên file nguồn, đủ 9 sơ đồ.
+- Bộ build offline đã kết thúc thành công. XML tách theo cấu hình xác nhận 95/95 JVM, không skip ở mỗi Guest, Demo, Cloud Debug và Cloud Release. Lint 0 lỗi, 17 cảnh báo mỗi Debug, 3 Release. verify_apks.py đạt trên bốn APK 0.5 (4). Release chưa ký, metadata revision be3adfa. Đã tạo SHA256SUMS.txt cạnh APK.
+- Không có điện thoại được cấp quyền. Đang đo AVD cùng thông số bản gốc. Chưa có kết quả cuối kiểm thử Android, Word và GitHub.
+
+## 24/12/2026 · 01:49 ICT · Giao diện và OCR
+
+- Commit trước 105e0ae. LOW có tín hiệu dùng nhãn riêng và cảnh báo bằng chữ. Nút phân tích phản ánh trạng thái, kiểm tra độ dài, ngăn dán quá dài rồi phân tích nhầm nội dung cũ. Thêm thông tin riêng tư của lịch sử, mở cài đặt sau khi từ chối camera. OCR có hủy và thời hạn coroutine 60 giây, cho nhập tay nếu quá hạn. Không cam kết dừng tức thời I/O chặn hoặc tác vụ native.
+- Guest assembleDebug, assembleDebugAndroidTest, 95/95 JVM, lintDebug 0 lỗi và 17 cảnh báo phiên bản. Gồm kiểm thử nhãn và thời hạn bằng đồng hồ ảo. Rules 18/18 và mô phỏng backend 3/3 trên Auth + Firestore Emulator, không skip. Chưa chạy Android với APK mới, Demo và Cloud chờ build.
+
+## 24/12/2026 · 01:46 ICT · Luật và đường cơ sở
+
+- AVD API 36 chỉ đọc, 1080×2400, 420 dpi, 100%, không có mạng trước và sau. Guest gốc khớp SHA. am start -W cho COLD 3711, 3241, 2627, 2923, 2976 ms, trung vị 2976. HOT 109, WARM 759 ms. PSS 137329 kB. SharedImageTest thay ảnh 1/1, thời gian nhìn thấy đang đọc 5578/3728 ms, không ghi nhận am_crash hoặc am_anr của app trong bộ đệm sự kiện.
+- Sửa nhận dạng yêu cầu mã xác nhận, đường dẫn đăng nhập đi cùng thương hiệu ngoài miền chính thức và STK có nhãn. Thêm 6 test. Không đổi TSV hoặc ngưỡng. Guest bỏ khởi tạo dịch vụ trực tuyến thủ công, bỏ đăng nhập không sử dụng được, phân biệt trạng thái lịch sử. Gradle trong sandbox không kết nối được daemon. Chạy lại có phê duyệt, Guest JVM 92/92. Bộ 48 mẫu TP/FP/TN/FN 22/2/22/2, chưa có tập độc lập đúng nhãn.
+- 9 sơ đồ PNG và SVG đã tạo trong FINAL_SUBMISSION/So_do. Báo cáo đang soạn. Chưa nghiệm thu giao diện mới hoặc APK cuối.
+
+## 24/12/2026 · Sprint hoàn thiện · 01:40 ICT
+
+- Main và GitHub cùng 9a7909919585522b2ac0349c16f22c0104c928f6. PR #5 đã merge, lịch sử hai tác giả còn đủ. Nhánh mới completion/final-20261224. Cây sạch khi bắt đầu.
+- Sao lưu 31 tệp handoff vào D:\ScamShieldVN\BACKUP_9a79099_20261224, 4/4 SHA-256 khớp cả hai bộ. Không chạy clean. Loại FINAL_SUBMISSION/ khỏi Git để bảo vệ tài liệu nộp và APK.
+- ADB ban đầu không có máy thật. Khởi động AVD API 36 ở chế độ chỉ đọc, chưa tính kết quả. Bắt đầu đối chiếu nguồn, sơ đồ, đề xuất Word và báo cáo. Chưa chạy build mới, không gọi Gemini hoặc triển khai Firebase.
+
 ## 23/12/2026 18:48 ICT · khởi tạo
 
 - integration/final-scamshield-vn tại 51ca2bd. Cây làm việc sạch trước khi tạo AGENTS.md, HANDOVER.md, NEXT_SESSION_PROMPT.md, PROGRESS.md và REMAINING_TASKS.md. Trạng thái PR #5 và main chờ kiểm tra lại.

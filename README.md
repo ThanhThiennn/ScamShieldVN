@@ -1,10 +1,10 @@
-# ScamShield VN - NHÓM 7 NT118.R11
+# ScamShield VN - NHÓM 11 NT118.R11
 
-**Bàn giao PR #5** · [Hướng dẫn tiếp tục](HANDOVER.md) · [Nghiệm thu](PROGRESS.md) · [APK và SHA-256](APK_MANIFEST.md) · [Điện thoại thật](PHYSICAL_DEVICE_TEST_GUIDE.md) · [Đối chiếu đề xuất](REPORT_INPUT_INDEX.md). Ưu tiên các tài liệu này trước các mốc lịch sử dưới đây.
+**Bản nộp 24/12/2026** · [Hướng dẫn tiếp tục](HANDOVER.md) · [Nghiệm thu](PROGRESS.md) · [APK và SHA-256](APK_MANIFEST.md) · [Điện thoại thật](PHYSICAL_DEVICE_TEST_GUIDE.md) · [Đối chiếu đề xuất](REPORT_INPUT_INDEX.md). Ưu tiên các tài liệu này trước các mốc lịch sử dưới đây.
 
-**Bản tích hợp 0.5 · Nhóm 7** — [Đối chiếu yêu cầu và mã nguồn](docs/FULL_PROJECT_AUDIT.md) · [Demo 5 và 10 phút](docs/DEMO_GUIDE.md) · [Kết quả chạy](docs/TEST_REPORT.md).
+**Bản tích hợp 0.5 · Nhóm 11** — [Đối chiếu yêu cầu và mã nguồn](docs/FULL_PROJECT_AUDIT.md) · [Demo 5 và 10 phút](docs/DEMO_GUIDE.md) · [Kết quả chạy](docs/TEST_REPORT.md).
 
-Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thiên phụ trách OCR, lịch sử, cộng đồng, gia đình, Firebase và tích hợp. Nhánh `integration/final-scamshield-vn` kế thừa cả hai nhánh. Dùng [hướng dẫn thiết lập](docs/MANUAL_SETUP.md) cho phiên bản này.
+Sơn phát triển phân tích, Share, QR, luyện tập và client Gemini. Thiên phụ trách OCR, lịch sử, cộng đồng, gia đình, Firebase và tích hợp. Nhánh `completion/final-20261224` kế thừa PR #5 và lịch sử cả hai nhánh. Mã ứng dụng tại `be3adfa`. Xem [kiểm tra luật](docs/SPRINT_RULES.md) và [câu hỏi phản biện](docs/DEFENSE_QA.md). Dùng [hướng dẫn thiết lập](docs/MANUAL_SETUP.md) cho phiên bản này.
 
 Ứng dụng Android hỗ trợ kiểm tra tin nhắn, liên kết, mã QR và biên lai chuyển khoản. Bản Khách chạy trên thiết bị mà không cần đăng nhập Firebase.
 

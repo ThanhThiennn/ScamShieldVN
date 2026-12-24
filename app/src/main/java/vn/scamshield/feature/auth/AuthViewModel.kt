@@ -11,6 +11,7 @@ import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
 import vn.scamshield.core.navigation.Screen
+import vn.scamshield.BuildConfig
 import vn.scamshield.domain.Account
 import vn.scamshield.domain.AuthRepository
 import vn.scamshield.feature.family.LocalNotification
@@ -68,7 +69,8 @@ internal class ProfileModels : ViewModelStoreOwner {
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
     internal val profile = ProfileModels()
-    private val repo = runCatching { FirebaseAccounts(FirebaseAuth.getInstance(FirebaseApp.getInstance())) }.getOrNull()
+    private val repo = if (BuildConfig.GUEST_ONLY) null else
+        runCatching { FirebaseAccounts(FirebaseAuth.getInstance(FirebaseApp.getInstance())) }.getOrNull()
     val configured = repo != null
     var account by mutableStateOf(repo?.session?.value)
         private set

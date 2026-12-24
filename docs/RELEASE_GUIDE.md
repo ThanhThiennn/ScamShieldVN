@@ -1,6 +1,6 @@
 # Đóng gói Android
 
-**Dùng [manifest bàn giao PR #5](../APK_MANIFEST.md) cho bản mới.** Các SHA dưới đây thuộc bản cũ d296083. Giữ hướng dẫn ký và cách xác minh nhưng không dùng APK QA bật Gemini. Dừng thử nghiệm AI theo quyết định của chủ dự án.
+**Dùng [manifest Nhóm 11 tại be3adfa](../APK_MANIFEST.md) cho bản mới.** Release chưa ký. Lệnh testReleaseUnitTest cần `-Pandroid.onlyEnableUnitTestForTheTestedBuildType=false`. Các SHA dưới đây thuộc bản cũ d296083. Giữ hướng dẫn ký và cách xác minh nhưng không dùng APK QA bật Gemini. Dừng thử nghiệm AI theo quyết định của chủ dự án.
 
 ## Lịch sử Cloud Debug riêng để kiểm thử App Check
 

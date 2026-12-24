@@ -96,7 +96,8 @@ object UrlRules {
             val labels = host.split('.')
             val address = host.startsWith("[") || numericAddress.matches(host)
             val path = uri.path.orEmpty().lowercase(Locale.ROOT)
-            if (address && credentialPath.containsMatchIn(path))
+            val asksForCredentials = credentialPath.containsMatchIn(path)
+            if (address && asksForCredentials)
                 flag("IP_LOGIN", "Địa chỉ IP dẫn tới đường dẫn có dấu hiệu đăng nhập hoặc nhập mã", 25)
             if (host.under("vietbank-login.example"))
                 flag("BRAND_LINK", "Tên miền giả thương hiệu trong danh sách mẫu", 15)
@@ -106,7 +107,7 @@ object UrlRules {
             for ((brand, official) in brands) {
                 if (host.under(official)) continue
                 val misleading = host.startsWith("$official.") || host.contains(".$official.") ||
-                    (brand in words && brandWords.containsMatchIn(host))
+                    (brand in words && (brandWords.containsMatchIn(host) || asksForCredentials))
                 val typo = shapes.any { (label, folded) ->
                     close(folded, brand) || (folded == brand && label != brand)
                 }

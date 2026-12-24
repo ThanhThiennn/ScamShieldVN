@@ -31,9 +31,6 @@ fun BillScreen(onCompare: (Long, Long?) -> Unit, ocr: BillOcrViewModel = viewMod
     val state = ocr.state
     val data = (state as? OcrState.Ready)?.data
     val fields = ocr.fields
-    val review = remember(fields, data) {
-        BillParser.review(fields, LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")), data?.editor == true)
-    }
     fun compare(withoutAmount: Boolean) {
         if (transitioning) return
         val expected = BillAmounts.parse(ocr.expected)
@@ -57,7 +54,9 @@ fun BillScreen(onCompare: (Long, Long?) -> Unit, ocr: BillOcrViewModel = viewMod
         if (state is OcrState.Loading) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
             Text("Đang đọc ảnh…", Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            TextButton(ocr::cancelRead) { Text("Hủy đọc ảnh") }
         }
+        if (state is OcrState.TimedOut) Hint("Đọc ảnh quá lâu. Hãy chọn ảnh khác hoặc nhập thủ công số tiền trên ảnh.")
         if (state is OcrState.Error) Hint("Không đọc được ảnh. Hãy chọn ảnh tối đa 12 MiB có quyền đọc hoặc tự nhập. Lỗi đọc ảnh không cho biết giao dịch có thật hay không.")
         if (data != null) {
             Image(data.image.asImageBitmap(), "Biên lai đã chọn để đối chiếu", Modifier.fillMaxWidth().heightIn(max = 340.dp))
@@ -73,7 +72,10 @@ fun BillScreen(onCompare: (Long, Long?) -> Unit, ocr: BillOcrViewModel = viewMod
                 }
             }
         }
-        if (data != null || state is OcrState.Error) {
+        if (data != null || state is OcrState.Error || state is OcrState.TimedOut) {
+            val review = remember(fields, data) {
+                BillParser.review(fields, LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh")), data?.editor == true)
+            }
             BillField("Số tiền trên ảnh (VND)", ocr.confirmed, true) { ocr.confirmed = it; ocr.error = "" }
             val expected = BillAmounts.parse(ocr.expected)
             val actual = BillAmounts.parse(ocr.confirmed)

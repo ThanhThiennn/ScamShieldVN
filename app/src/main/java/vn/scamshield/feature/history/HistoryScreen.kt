@@ -115,7 +115,8 @@ fun HistoryScreen(state: HistoryState, guest: Boolean, open: (ScanResult) -> Uni
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text(if (guest) "Lịch sử khách" else "Lịch sử của bạn", style = MaterialTheme.typography.titleLarge)
-            Text("Chỉ lưu trên thiết bị này, không lưu nội dung gốc.",
+            Text(if (guest) "Lịch sử dùng chung trên bản cài này. Có lưu số tiền đối chiếu, không lưu ảnh hoặc nội dung gốc."
+                else "Chỉ lưu trên thiết bị này, gồm cả số tiền đối chiếu. Không lưu ảnh hoặc nội dung gốc.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         when {

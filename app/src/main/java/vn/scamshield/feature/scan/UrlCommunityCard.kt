@@ -20,14 +20,13 @@ internal fun UrlCommunityCard(
     checking: Boolean,
     onCheck: suspend () -> Result<Unit>?
 ) {
-    if (targets.isEmpty()) return
+    if (!enabled || targets.isEmpty()) return
     key(account?.uid, targets) {
         val scope = rememberCoroutineScope()
         var error by remember { mutableStateOf("") }
         ShieldCard {
             Text("Báo cáo cộng đồng", style = MaterialTheme.typography.titleMedium)
             when {
-                !enabled -> Text("Tra cứu cộng đồng chưa bật trên bản cài này.")
                 account?.verified != true -> Text("Đăng nhập và xác minh email để tra cứu báo cáo.")
                 else -> {
                     Text("Chỉ khi bạn chọn tra cứu, ứng dụng gửi mã băm của mục đầu tiên mỗi loại tìm thấy. Có báo cáo sẽ cộng 10 điểm, từ 3 lượt cộng 20 điểm, chỉ tính một lần.")
