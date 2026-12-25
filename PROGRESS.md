@@ -350,3 +350,13 @@ Hoàn thành phạm vi cục bộ trên feature/detection-security-20261225. B�
 Tệp liên quan gồm docs/PHYSICAL_QR_TEST_GUIDE.md, QR_SECURITY_DESIGN.md, URL_SECURITY_DESIGN.md, DATASET_CARD.md, REPORT_INPUT_INDEX.md, NEXT_SESSION_PROMPT.md, REMAINING_TASKS.md, CHATGPT_HANDOVER.md cục bộ. Đối chiếu 59/59 SHA, 11 tài liệu và liên kết nội bộ, git bundle verify, git diff --check, verify.py PASS. Bốn lần COLD mỗi cấu hình đo lại trên vn.scamshield.guest. BLOCKED_MANUAL điện thoại. Manifest v1 SHA-256 BFE141EF86EF6F4AD57889A8E71D617638B5EF707DBE41B822CBC635E150E815.
 Sau commit dự kiến còn docs/TEST_REPORT.md, gradle.properties gốc và CHATGPT_HANDOVER.md untracked có thêm phần bàn giao. Không push. Điểm yếu còn lại là bỏ sót SMS, G4 và URL không thể suy ra nội dung đích.
 Bước tiếp theo → Kiểm tra git status -sb, git log -5 --oneline, python benchmark/verify.py. Khi có điện thoại được cấp quyền, thực hiện P1–P6 theo docs/PHYSICAL_QR_TEST_GUIDE.md và ghi bằng chứng riêng. Không dùng holdout v1 điều chỉnh luật rồi báo cáo như tập mới.
+
+## SMS · 2026-12-25T06:38:06 · feature/detection-security-20261225 · 4c52809 trước commit
+Tái hiện nguyên văn trước sửa mã. test-fixtures/SMS_TEST_CASES.csv có 8 dòng đầu. Java Probe chạy trên classes.jar Guest hiện có, điểm 0/40/40/40/0/0/0/0. Chỉ OTP_REQUEST +40 ở 002–004, thiếu chủ thể. 001, 005, 006 bỏ sót. Đối chứng LOW. verify.py OK.
+
+Bản sao APK gốc khớp 182E9A5E…868B92C, base.jar, Probe.java và before.tsv ở app/build/outputs/sms-4c52809. Đang mở Pixel riêng do Medium bận. Tiếp theo chạy .\gradlew.bat --offline -PfirebaseMode=guest -PgeminiReady=false :app:assembleDebugAndroidTest và kiểm tra UI trước sửa luật. Chưa đo sau sửa. Giữ ba tệp ngoài phạm vi theo mốc trước.
+
+## SMS · 2026-12-25T07:02:47 · feature/detection-security-20261225 · 4c52809 trước commit
+Sau mất điện kiểm tra status, diff, SHA, 118 ID và tệp AVD. Đã hoàn tất trước sự cố, không chạy lại. test-fixtures/SMS_TEST_CASES.csv gồm 8 hồi quy và 110 development, tổng 59/59. SmsAuditUiTest.kt qua 8/8 đầu vào trên Pixel API 36 trong 1 test 123,258 giây. Điểm, mức, mô tả, ID, điểm từng luật và khuyến nghị khớp JVM.
+
+Dưới app/build/outputs/sms-4c52809 giữ before.tsv, original8.tsv, dev-before.csv, before-{ui.tsv,android.txt,test.apk}. Luật chưa sửa. Gốc bỏ sót quan hệ qua câu và không xét né xác minh, báo nhầm thông báo mã và trích dẫn. Tiếp theo sửa domain và chạy .\gradlew.bat --offline -PfirebaseMode=guest -PgeminiReady=false :app:testDebugUnitTest --tests '*domain*'. AVD đã dừng.
