@@ -1,5 +1,15 @@
 # Chỉ mục dữ liệu báo cáo ScamShield VN
 
+## Nguồn cho lần cập nhật sau 0.8
+
+Chờ nghiệm thu dịch vụ thật trước khi cập nhật Word, PDF và slide. Dùng HANDOFF_0_8/JVM.csv, Hinh_anh, THAY_DOI.md, [kiểm thử](docs/TEST_REPORT.md), [dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md), [thí nghiệm SMS](docs/SMS_EXPERIMENT.md) và [checklist](MANUAL_SETUP_CHECKLIST.md). Đánh dấu rõ dữ liệu tổng hợp, bộ phát triển 48 dòng, Android Emulator, Firebase Emulator và dịch vụ bị chặn. Không gán kết quả kiểm thử 0.7 cho 0.8.
+
+## Bổ sung 0.7
+
+Bảng JVM và Lint lấy từ XML bốn cấu hình. Số đo Cloud so sánh APK 0.6 và 0.7 trên AVD riêng. Xem docs/TEST_REPORT.md, docs/SECURITY_TEST_REPORT.md và APK_MANIFEST.md. Sơ đồ 16–22 trong docs/backend bổ sung Google, Facebook, liên kết, phiên, UID, Safe Browsing và FCM. Ảnh cloud_login, dark_buttons, guest_score, guest_gate, demo_score, demo_gate dùng bản 0.7. Ảnh cloud_score và cloud_gate thuộc bản 0.6. Ảnh có số thứ tự thuộc mốc cũ, không đại diện cho biểu mẫu đăng nhập hiện tại.
+
+> **Cập nhật 0.6 · 24/12/2026**. Đọc [nghiệm thu](docs/TEST_REPORT.md), [kiểm thử dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md), [thiết kế Room và Firestore](docs/DATABASE_DESIGN.md), [backend](docs/BACKEND_ARCHITECTURE.md), [từ điển](docs/DATA_DICTIONARY.md), [cache AI](docs/AI_CACHE_DESIGN.md) và [điều kiện Gemini](docs/GEMINI_QA.md). Nhánh feature/verified-services-20261224, mã ứng dụng c2b0586, kiểm thử 74d657d và 4efef5c. Gói FEATURE_HANDOFF dùng riêng. Chưa nghiệm thu Gemini thật. Không hạ cấp cơ sở dữ liệu v3, không triển khai dịch vụ hoặc ghi thử trên production. Nội dung về 0.5 dưới đây là lịch sử.
+
 Bản nộp 24/12/2026 dùng khung UIT Nhóm 11, mã ứng dụng `be3adfa`, [kết quả mới](docs/TEST_REPORT.md), [phân tích bộ luật](docs/SPRINT_RULES.md) và [bảng APK](APK_MANIFEST.md). Tệp Word, PDF, ảnh AVD và sơ đồ trong FINAL_SUBMISSION được giữ cục bộ. Phần dưới đây ghi nguồn đầu vào lịch sử của đợt PR #5. Số ca, số đo và tên tài liệu cũ cần đối chiếu theo mốc.
 
 ## Nguồn bàn giao ban đầu
@@ -36,3 +46,10 @@ Bản nộp 24/12/2026 dùng khung UIT Nhóm 11, mã ứng dụng `be3adfa`, [k�
 - Kết quả, hiệu năng, trạng thái merge. Xem PROGRESS.md, APK_MANIFEST.md và [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5). Dùng git log và git shortlog để kiểm tra công việc Sơn, Thiên theo [lịch sử tích hợp](docs/INTEGRATION_GUIDE.md). Tránh gán tác giả theo người nhấn merge.
 - Ảnh thật. Hai tệp build/qa/compact.png và build/qa/large.png trên máy QA từ lần kiểm tra giao diện trước là ảnh chụp Guest AVD, không nằm trong Git. Đối chiếu phiên bản trước khi sử dụng. test-fixtures/ là đầu vào tổng hợp. Ưu tiên tự chụp lại ảnh sạch khi [demo](docs/DEMO_GUIDE.md). Chưa có ảnh kiểm thử phần cứng.
 - Bổ sung thủ công tên lớp, giảng viên, họ tên, mã sinh viên, ngày nộp, quy định trích dẫn, ảnh hai thành viên tự cho phép và nhận xét thiết bị thật. Không tự đặt tên người, số liệu, kết quả kiểm thử hay điểm đánh giá.
+
+## Nâng cấp phát hiện · 25/12/2026
+
+- [Taxonomy](docs/SCAM_TAXONOMY.md), [nguồn đã đối chiếu](docs/DATASET_SOURCES.md), [mô tả tập](docs/DATASET_CARD.md), [manifest](benchmark/manifest.json).
+- [SMS](docs/RULE_ENGINE_DESIGN.md), [URL](docs/URL_SECURITY_DESIGN.md), [QR, sơ đồ, AVD và hiệu năng](docs/QR_SECURITY_DESIGN.md), [VietQR](docs/VIETQR_PARSER_DESIGN.md).
+- [Giao thức](docs/EVALUATION_PROTOCOL.md), [bảng](docs/EVALUATION_REPORT.md), [lỗi](docs/ERROR_ANALYSIS.md), [biểu đồ SVG](benchmark/results/f1.svg), [kết quả JSON](benchmark/results/summary.json), [lệnh tái chạy](benchmark/run.ps1).
+- [Hướng dẫn điện thoại và bằng chứng AVD riêng](docs/PHYSICAL_QR_TEST_GUIDE.md). Bộ Guest ở app/build/outputs/detection-guest-261dbb7. Đây là bằng chứng thử cục bộ, không dùng thay kết quả hiện trường.

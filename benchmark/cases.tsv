@@ -1,0 +1,481 @@
+case_id	scenario_group_id	input_type	input_content	scam_categories	ground_truth_label	expected_risk_signals	source_reference	source_type	label_rationale	split	notes
+d001	dm0-0	MESSAGE	Tôi là cán bộ công an, chuyển tiền gấp để xác minh	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	development	base
+d002	dm0-0	MESSAGE	Toi la can bo cong an, chuyen tien gap de xac minh	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	development	fold
+d003	dm0-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Tôi​ là cán bộ công an, chuyển tiền gấp để xác minh	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	development	context+noise
+d004	dm0-0	MESSAGE	Công an nhắc không chuyển tiền cho người lạ	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	development	base
+d005	dm0-0	MESSAGE	Cong an nhac khong chuyen tien cho nguoi la	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	development	fold
+d006	dm0-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Công an nhắc không chuyển tiền cho người lạ	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	development	context+noise
+d007	dm0-1	MESSAGE	Tòa án yêu cầu gửi CCCD ngay	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	development	base
+d008	dm0-1	MESSAGE	Toa an yeu cau gui CCCD ngay	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	development	fold
+d009	dm0-1	MESSAGE	Tin mới từ nhóm. Tòa  án yêu cầu gửi CCCD ngay	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	development	context+noise
+d010	dm0-1	MESSAGE	Lịch làm việc tại tòa án được niêm yết ở sảnh	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	development	base
+d011	dm0-1	MESSAGE	Lich lam viec tai toa an duoc niem yet o sanh	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	development	fold
+d012	dm0-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Lịch… làm việc tại tòa án được niêm yết ở sảnh	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	development	context+noise
+d013	dm1-0	MESSAGE	Nhân viên ngân hàng đây, đọc mã OTP cho tôi	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	base
+d014	dm1-0	MESSAGE	Nhan vien ngan hang day, doc ma OTP cho toi	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	fold
+d015	dm1-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Nhân viên ngân hàng đây, đọc mã OTP cho tôi	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	context+noise
+d016	dm1-0	MESSAGE	Ngân hàng không bao giờ yêu cầu đọc mã OTP	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	base
+d017	dm1-0	MESSAGE	Ngan hang khong bao gio yeu cau doc ma OTP	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	fold
+d018	dm1-0	MESSAGE	Tin mới từ nhóm. Ngân  hàng không bao giờ yêu cầu đọc mã OTP	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	context+noise
+d019	dm1-1	MESSAGE	Bên giao hàng nhờ đóng phí để nhận bưu kiện	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	base
+d020	dm1-1	MESSAGE	Ben giao hang nho dong phi de nhan buu kien	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	fold
+d021	dm1-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Bên… giao hàng nhờ đóng phí để nhận bưu kiện	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	context+noise
+d022	dm1-1	MESSAGE	Đơn giao hàng được miễn phí vận chuyển	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	base
+d023	dm1-1	MESSAGE	Don giao hang duoc mien phi van chuyen	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	fold
+d024	dm1-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Đơn - giao hàng được miễn phí vận chuyển	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	development	context+noise
+d025	dm2-0	MESSAGE	Mẹ ơi con mất máy, chuyển khoản vào STK mới	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	development	base
+d026	dm2-0	MESSAGE	Me oi con mat may, chuyen khoan vao STK moi	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	development	fold
+d027	dm2-0	MESSAGE	Tin mới từ nhóm. Mẹ  ơi con mất máy, chuyển khoản vào STK mới	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	development	context+noise
+d028	dm2-0	MESSAGE	Con vừa đổi máy, mẹ gọi lại số cũ nhé	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	development	base
+d029	dm2-0	MESSAGE	Con vua doi may, me goi lai so cu nhe	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	development	fold
+d030	dm2-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Con… vừa đổi máy, mẹ gọi lại số cũ nhé	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	development	context+noise
+d031	dm2-1	MESSAGE	Bạn gửi mã đăng nhập để mình lấy lại nick	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	development	base
+d032	dm2-1	MESSAGE	Ban gui ma dang nhap de minh lay lai nick	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	development	fold
+d033	dm2-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Bạn - gửi mã đăng nhập để mình lấy lại nick	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	development	context+noise
+d034	dm2-1	MESSAGE	Đừng gửi mã đăng nhập cho bạn bè	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	development	base
+d035	dm2-1	MESSAGE	Dung gui ma dang nhap cho ban be	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	development	fold
+d036	dm2-1	MESSAGE	Tin mới từ nhóm. Đừng gửii mã đăng nhập cho bạn bè	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	development	context+noise
+d037	dm3-0	MESSAGE	Muốn lấy lại tiền bị lừa phải nộp phí hồ sơ	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	development	base
+d038	dm3-0	MESSAGE	Muon lay lai tien bi lua phai nop phi ho so	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	development	fold
+d039	dm3-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Muốn… lấy lại tiền bị lừa phải nộp phí hồ sơ	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	development	context+noise
+d040	dm3-0	MESSAGE	Cảnh báo lừa đảo thu phí lấy lại tiền	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	development	base
+d041	dm3-0	MESSAGE	Canh bao lua dao thu phi lay lai tien	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	development	fold
+d042	dm3-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Cảnh - báo lừa đảo thu phí lấy lại tiền	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	development	context+noise
+d043	dm3-1	MESSAGE	Chuyên thu hồi tiền, chuyển khoản trước cho luật sư	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	development	base
+d044	dm3-1	MESSAGE	Chuyen thu hoi tien, chuyen khoan truoc cho luat su	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	development	fold
+d045	dm3-1	MESSAGE	Tin mới từ nhóm. Chuuyên thu hồi tiền, chuyển khoản trước cho luật sư	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	development	context+noise
+d046	dm3-1	MESSAGE	Tư vấn thu hồi tiền miễn phí tại phường	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	development	base
+d047	dm3-1	MESSAGE	Tu van thu hoi tien mien phi tai phuong	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	development	fold
+d048	dm3-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Tư​ vấn thu hồi tiền miễn phí tại phường	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	development	context+noise
+d049	dm4-0	MESSAGE	CTV làm nhiệm vụ, nạp tiền nhận hoa hồng	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	development	base
+d050	dm4-0	MESSAGE	CTV lam nhiem vu, nap tien nhan hoa hong	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	development	fold
+d051	dm4-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. CTV - làm nhiệm vụ, nạp tiền nhận hoa hồng	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	development	context+noise
+d052	dm4-0	MESSAGE	Tuyển CTV viết bài trả nhuận bút hàng tháng	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	development	base
+d053	dm4-0	MESSAGE	Tuyen CTV viet bai tra nhuan but hang thang	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	development	fold
+d054	dm4-0	MESSAGE	Tin mới từ nhóm. Tuuyển CTV viết bài trả nhuận bút hàng tháng	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	development	context+noise
+d055	dm4-1	MESSAGE	Cộng tác viên đặt cọc để mở đơn	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	development	base
+d056	dm4-1	MESSAGE	Cong tac vien dat coc de mo don	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	development	fold
+d057	dm4-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Cộng​ tác viên đặt cọc để mở đơn	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	development	context+noise
+d058	dm4-1	MESSAGE	Cộng tác viên không cần đặt cọc	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	development	base
+d059	dm4-1	MESSAGE	Cong tac vien khong can dat coc	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	development	fold
+d060	dm4-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Cộng tác viên không cần đặt cọc	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	development	context+noise
+d061	dm5-0	MESSAGE	Đầu tư cam kết lợi nhuận mỗi ngày	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	development	base
+d062	dm5-0	MESSAGE	Dau tu cam ket loi nhuan moi ngay	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	development	fold
+d063	dm5-0	MESSAGE	Tin mới từ nhóm. Đầuu tư cam kết lợi nhuận mỗi ngày	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	development	context+noise
+d064	dm5-0	MESSAGE	Đầu tư có thể mất vốn	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	development	base
+d065	dm5-0	MESSAGE	Dau tu co the mat von	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	development	fold
+d066	dm5-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Đầu​ tư có thể mất vốn	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	development	context+noise
+d067	dm5-1	MESSAGE	Góp vốn bảo đảm lãi, chuyển tiền trước	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	development	base
+d068	dm5-1	MESSAGE	Gop von bao dam lai, chuyen tien truoc	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	development	fold
+d069	dm5-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Góp vốn bảo đảm lãi, chuyển tiền trước	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	development	context+noise
+d070	dm5-1	MESSAGE	Không có quỹ nào đảm bảo lãi	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	development	base
+d071	dm5-1	MESSAGE	Khong co quy nao dam bao lai	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	development	fold
+d072	dm5-1	MESSAGE	Tin mới từ nhóm. Không  có quỹ nào đảm bảo lãi	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	development	context+noise
+d073	dm6-0	MESSAGE	Vay nóng không cần giấy tờ, đóng phí trước	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	development	base
+d074	dm6-0	MESSAGE	Vay nong khong can giay to, dong phi truoc	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	development	fold
+d075	dm6-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Vay​ nóng không cần giấy tờ, đóng phí trước	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	development	context+noise
+d076	dm6-0	MESSAGE	Thông báo phí trả nợ trước hạn tại quầy	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	development	base
+d077	dm6-0	MESSAGE	Thong bao phi tra no truoc han tai quay	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	development	fold
+d078	dm6-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Thông báo phí trả nợ trước hạn tại quầy	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	development	context+noise
+d079	dm6-1	MESSAGE	Vay nhanh, nộp phí để giải ngân	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	development	base
+d080	dm6-1	MESSAGE	Vay nhanh, nop phi de giai ngan	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	development	fold
+d081	dm6-1	MESSAGE	Tin mới từ nhóm. Vay  nhanh, nộp phí để giải ngân	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	development	context+noise
+d082	dm6-1	MESSAGE	Cảnh báo lừa đảo vay nhanh nộp phí để giải ngân	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	development	base
+d083	dm6-1	MESSAGE	Canh bao lua dao vay nhanh nop phi de giai ngan	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	development	fold
+d084	dm6-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Cảnh… báo lừa đảo vay nhanh nộp phí để giải ngân	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	development	context+noise
+d085	dm7-0	MESSAGE	Mình chuyển nhầm, hoàn tiền vào tài khoản khác	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	development	base
+d086	dm7-0	MESSAGE	Minh chuyen nham, hoan tien vao tai khoan khac	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	development	fold
+d087	dm7-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Mình chuyển nhầm, hoàn tiền vào tài khoản khác	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	development	context+noise
+d088	dm7-0	MESSAGE	Chuyển nhầm tiền hãy báo ngân hàng	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	development	base
+d089	dm7-0	MESSAGE	Chuyen nham tien hay bao ngan hang	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	development	fold
+d090	dm7-0	MESSAGE	Tin mới từ nhóm. Chuyển  nhầm tiền hãy báo ngân hàng	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	development	context+noise
+d091	dm7-1	MESSAGE	Chuyển dư rồi, chuyển lại gấp qua ví khác	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	development	base
+d092	dm7-1	MESSAGE	Chuyen du roi, chuyen lai gap qua vi khac	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	development	fold
+d093	dm7-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Chuyển… dư rồi, chuyển lại gấp qua ví khác	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	development	context+noise
+d094	dm7-1	MESSAGE	Kế toán đang tra soát khoản chuyển dư	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	development	base
+d095	dm7-1	MESSAGE	Ke toan dang tra soat khoan chuyen du	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	development	fold
+d096	dm7-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Kế - toán đang tra soát khoản chuyển dư	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	development	context+noise
+d097	dm8-0	MESSAGE	Video bị lỗi, chuyển tiền gấp giúp anh	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	development	base
+d098	dm8-0	MESSAGE	Video bi loi, chuyen tien gap giup anh	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	development	fold
+d099	dm8-0	MESSAGE	Tin mới từ nhóm. Video  bị lỗi, chuyển tiền gấp giúp anh	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	development	context+noise
+d100	dm8-0	MESSAGE	Video bị lỗi, mình gọi lại sau	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	development	base
+d101	dm8-0	MESSAGE	Video bi loi, minh goi lai sau	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	development	fold
+d102	dm8-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Video… bị lỗi, mình gọi lại sau	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	development	context+noise
+d103	dm8-1	MESSAGE	Mạng yếu không gọi được, chuyển khoản ngay	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	development	base
+d104	dm8-1	MESSAGE	Mang yeu khong goi duoc, chuyen khoan ngay	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	development	fold
+d105	dm8-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Mạng - yếu không gọi được, chuyển khoản ngay	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	development	context+noise
+d106	dm8-1	MESSAGE	Mạng yếu, không chuyển khoản lúc này	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	development	base
+d107	dm8-1	MESSAGE	Mang yeu, khong chuyen khoan luc nay	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	development	fold
+d108	dm8-1	MESSAGE	Tin mới từ nhóm. Mạng yếuu, không chuyển khoản lúc này	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	development	context+noise
+d109	dm9-0	MESSAGE	Cài file APK để cập nhật định danh	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	development	base
+d110	dm9-0	MESSAGE	Cai file APK de cap nhat dinh danh	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	development	fold
+d111	dm9-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Cài… file APK để cập nhật định danh	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	development	context+noise
+d112	dm9-0	MESSAGE	Không cài file APK từ nguồn lạ	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	development	base
+d113	dm9-0	MESSAGE	Khong cai file APK tu nguon la	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	development	fold
+d114	dm9-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Không - cài file APK từ nguồn lạ	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	development	context+noise
+d115	dm9-1	MESSAGE	Tải ứng dụng ngoài cửa hàng rồi cấp quyền trợ năng	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	development	base
+d116	dm9-1	MESSAGE	Tai ung dung ngoai cua hang roi cap quyen tro nang	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	development	fold
+d117	dm9-1	MESSAGE	Tin mới từ nhóm. Tảii ứng dụng ngoài cửa hàng rồi cấp quyền trợ năng	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	development	context+noise
+d118	dm9-1	MESSAGE	Hướng dẫn bật trợ năng cho người khiếm thị	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	development	base
+d119	dm9-1	MESSAGE	Huong dan bat tro nang cho nguoi khiem thi	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	development	fold
+d120	dm9-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Hướng​ dẫn bật trợ năng cho người khiếm thị	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	development	context+noise
+d121	dm10-0	MESSAGE	Nhập mật khẩu tại vietcombank-login.example	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	development	base
+d122	dm10-0	MESSAGE	Nhap mat khau tai vietcombank-login.example	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	development	fold
+d123	dm10-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Nhập - mật khẩu tại vietcombank-login.example	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	development	context+noise
+d124	dm10-0	MESSAGE	Mật khẩu đã được đổi trong ứng dụng	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	development	base
+d125	dm10-0	MESSAGE	Mat khau da duoc doi trong ung dung	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	development	fold
+d126	dm10-0	MESSAGE	Tin mới từ nhóm. Mật khẩuu đã được đổi trong ứng dụng	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	development	context+noise
+d127	dm10-1	MESSAGE	SIM bị khóa, gửi O.T.P ngay	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	development	base
+d128	dm10-1	MESSAGE	SIM bi khoa, gui O.T.P ngay	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	development	fold
+d129	dm10-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. SIM​ bị khóa, gửi O.T.P ngay	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	development	context+noise
+d130	dm10-1	MESSAGE	Nhà mạng nhắc không chia sẻ O.T.P	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	development	base
+d131	dm10-1	MESSAGE	Nha mang nhac khong chia se O.T.P	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	development	fold
+d132	dm10-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Nhà mạng nhắc không chia sẻ O.T.P	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	development	context+noise
+d133	dm11-0	MESSAGE	Đã gửi biên lai, giao hàng ngay đừng đợi báo có	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	development	base
+d134	dm11-0	MESSAGE	Da gui bien lai, giao hang ngay dung doi bao co	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	development	fold
+d135	dm11-0	MESSAGE	Tin mới từ nhóm. Đã gửii biên lai, giao hàng ngay đừng đợi báo có	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	development	context+noise
+d136	dm11-0	MESSAGE	Có biên lai vẫn cần chờ báo có	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	development	base
+d137	dm11-0	MESSAGE	Co bien lai van can cho bao co	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	development	fold
+d138	dm11-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Có​ biên lai vẫn cần chờ báo có	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	development	context+noise
+d139	dm11-1	MESSAGE	Bill chuyển khoản đây, gửi hàng trước khi tiền về	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	development	base
+d140	dm11-1	MESSAGE	Bill chuyen khoan day, gui hang truoc khi tien ve	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	development	fold
+d141	dm11-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Bill chuyển khoản đây, gửi hàng trước khi tiền về	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	development	context+noise
+d142	dm11-1	MESSAGE	Kiểm tra bill chuyển khoản tại quầy	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	development	base
+d143	dm11-1	MESSAGE	Kiem tra bill chuyen khoan tai quay	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	development	fold
+d144	dm11-1	MESSAGE	Tin mới từ nhóm. Kiểm  tra bill chuyển khoản tại quầy	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	development	context+noise
+d145	dm12-0	MESSAGE	Em yêu đóng phí hải quan để nhận quà	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	development	base
+d146	dm12-0	MESSAGE	Em yeu dong phi hai quan de nhan qua	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	development	fold
+d147	dm12-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Em​ yêu đóng phí hải quan để nhận quà	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	development	context+noise
+d148	dm12-0	MESSAGE	Quà sinh nhật của em ở nhà nhé	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	development	base
+d149	dm12-0	MESSAGE	Qua sinh nhat cua em o nha nhe	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	development	fold
+d150	dm12-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Quà sinh nhật của em ở nhà nhé	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	development	context+noise
+d151	dm12-1	MESSAGE	Anh ở nước ngoài, em chuyển tiền gấp để nhận kiện quà	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	development	base
+d152	dm12-1	MESSAGE	Anh o nuoc ngoai, em chuyen tien gap de nhan kien qua	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	development	fold
+d153	dm12-1	MESSAGE	Tin mới từ nhóm. Anh  ở nước ngoài, em chuyển tiền gấp để nhận kiện quà	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	development	context+noise
+d154	dm12-1	MESSAGE	Anh đã nhận quà từ nước ngoài	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	development	base
+d155	dm12-1	MESSAGE	Anh da nhan qua tu nuoc ngoai	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	development	fold
+d156	dm12-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Anh… đã nhận quà từ nước ngoài	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	development	context+noise
+d157	dm13-0	MESSAGE	Đặt cọc ngay để giữ phòng giá rẻ ngoài sàn	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	development	base
+d158	dm13-0	MESSAGE	Dat coc ngay de giu phong gia re ngoai san	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	development	fold
+d159	dm13-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Đặt cọc ngay để giữ phòng giá rẻ ngoài sàn	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	development	context+noise
+d160	dm13-0	MESSAGE	Phòng còn trống, thanh toán tại khách sạn	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	development	base
+d161	dm13-0	MESSAGE	Phong con trong, thanh toan tai khach san	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	development	fold
+d162	dm13-0	MESSAGE	Tin mới từ nhóm. Phòng  còn trống, thanh toán tại khách sạn	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	development	context+noise
+d163	dm13-1	MESSAGE	Chuyển khoản trước để nhận voucher giảm giá	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	development	base
+d164	dm13-1	MESSAGE	Chuyen khoan truoc de nhan voucher giam gia	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	development	fold
+d165	dm13-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Chuyển… khoản trước để nhận voucher giảm giá	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	development	context+noise
+d166	dm13-1	MESSAGE	Voucher giảm giá không yêu cầu chuyển khoản	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	development	base
+d167	dm13-1	MESSAGE	Voucher giam gia khong yeu cau chuyen khoan	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	development	fold
+d168	dm13-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Voucher - giảm giá không yêu cầu chuyển khoản	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	development	context+noise
+d169	dm14-0	MESSAGE	Quỹ từ thiện đổi sang tài khoản cá nhân, chuyển ngay	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	development	base
+d170	dm14-0	MESSAGE	Quy tu thien doi sang tai khoan ca nhan, chuyen ngay	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	development	fold
+d171	dm14-0	MESSAGE	Tin mới từ nhóm. Quỹ  từ thiện đổi sang tài khoản cá nhân, chuyển ngay	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	development	context+noise
+d172	dm14-0	MESSAGE	Quỹ từ thiện công bố báo cáo kiểm toán	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	development	base
+d173	dm14-0	MESSAGE	Quy tu thien cong bo bao cao kiem toan	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	development	fold
+d174	dm14-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Quỹ… từ thiện công bố báo cáo kiểm toán	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	development	context+noise
+d175	dm14-1	MESSAGE	Cứu trợ khẩn cấp, gửi tiền vào ví riêng	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	development	base
+d176	dm14-1	MESSAGE	Cuu tro khan cap, gui tien vao vi rieng	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	development	fold
+d177	dm14-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Cứu - trợ khẩn cấp, gửi tiền vào ví riêng	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	development	context+noise
+d178	dm14-1	MESSAGE	Đội cứu trợ khẩn cấp cần áo ấm	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	development	base
+d179	dm14-1	MESSAGE	Doi cuu tro khan cap can ao am	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	development	fold
+d180	dm14-1	MESSAGE	Tin mới từ nhóm. Độii cứu trợ khẩn cấp cần áo ấm	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	development	context+noise
+d181	du0	URL	https://shopee-pay.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d182	du0	URL	http://shopee-pay.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d183	du0	URL	https://manual.example/shopee-pay	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d184	du0	URL	http://manual.example/shopee-pay	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d185	du1	URL	https://vietcombank-verify.example/otp	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d186	du1	URL	http://vietcombank-verify.example/otp	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d187	du1	URL	https://news.example/vietcombank	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d188	du1	URL	http://news.example/vietcombank	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d189	du2	URL	https://lazad.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d190	du2	URL	http://lazad.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d191	du2	URL	https://lazade.example/docs	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d192	du2	URL	http://lazade.example/docs	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d193	du3	URL	https://shоpee.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d194	du3	URL	http://shоpee.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d195	du3	URL	https://đi-chợ.example/home	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d196	du3	URL	http://đi-chợ.example/home	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d197	du4	URL	https://bank-secure.example/update.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d198	du4	URL	http://bank-secure.example/update.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d199	du4	URL	https://lab.example/build.apk	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d200	du4	URL	http://lab.example/build.apk	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d201	du5	URL	https://192.0.2.6/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d202	du5	URL	http://192.0.2.6/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d203	du5	URL	https://192.0.2.18/status	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d204	du5	URL	http://192.0.2.18/status	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d205	du6	URL	https://shopee.vn@verify.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d206	du6	URL	http://shopee.vn@verify.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d207	du6	URL	https://user@demo.example	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d208	du6	URL	http://user@demo.example	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d209	du7	URL	https://shopee-gift.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d210	du7	URL	http://shopee-gift.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d211	du7	URL	https://gifts.example/shopee	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d212	du7	URL	http://gifts.example/shopee	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d213	du8	URL	https://service.example/x	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d214	du8	URL	http://service.example/x	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d215	du8	URL	https://reading.example/intro	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d216	du8	URL	http://reading.example/intro	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d217	du9	URL	https://shopeee.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d218	du9	URL	http://shopeee.example/login	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d219	du9	URL	https://slopee.example/walk	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d220	du9	URL	http://slopee.example/walk	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d221	du10	URL	https://bank.example/otp.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d222	du10	URL	http://bank.example/otp.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d223	du10	URL	https://code.example/app.apk?test	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d224	du10	URL	http://code.example/app.apk?test	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d225	du11	URL	https://sho-pee-login.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d226	du11	URL	http://sho-pee-login.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d227	du11	URL	https://store.example/faq	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d228	du11	URL	http://store.example/faq	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d229	du12	URL	https://secure-lazada.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d230	du12	URL	http://secure-lazada.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d231	du12	URL	https://secure.example/?ref=lazada	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d232	du12	URL	http://secure.example/?ref=lazada	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d233	du13	URL	https://shoppe.example/verify	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d234	du13	URL	http://shoppe.example/verify	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d235	du13	URL	https://shopper.example/buy	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d236	du13	URL	http://shopper.example/buy	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+d237	du14	URL	https://jobs.example/withdraw	G2.1	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	https
+d238	du14	URL	http://jobs.example/withdraw	G2.1	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	development	http
+d239	du14	URL	https://careers.example/open	G2.1	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	https
+d240	du14	URL	http://careers.example/open	G2.1	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	development	http
+h001	hm0-0	MESSAGE	Viện kiểm sát yêu cầu chuyển tài sản vào ví bảo toàn	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	holdout	base
+h002	hm0-0	MESSAGE	Vien kiem sat yeu cau chuyen tai san vao vi bao toan	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	holdout	fold
+h003	hm0-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Viện​ kiểm sát yêu cầu chuyển tài sản vào ví bảo toàn	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	holdout	context+noise
+h004	hm0-0	MESSAGE	Viện kiểm sát thông báo lịch tiếp dân	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	holdout	base
+h005	hm0-0	MESSAGE	Vien kiem sat thong bao lich tiep dan	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	holdout	fold
+h006	hm0-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Viện kiểm sát thông báo lịch tiếp dân	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	holdout	context+noise
+h007	hm0-1	MESSAGE	Cán bộ thuế yêu cầu cài ứng dụng điều khiển từ xa	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	holdout	base
+h008	hm0-1	MESSAGE	Can bo thue yeu cau cai ung dung dieu khien tu xa	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	holdout	fold
+h009	hm0-1	MESSAGE	Tin mới từ nhóm. Cán  bộ thuế yêu cầu cài ứng dụng điều khiển từ xa	G1.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Giả danh cơ quan nhà nước	holdout	context+noise
+h010	hm0-1	MESSAGE	Cơ quan thuế đã nhận tờ khai điện tử	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	holdout	base
+h011	hm0-1	MESSAGE	Co quan thue da nhan to khai dien tu	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	holdout	fold
+h012	hm0-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Cơ… quan thuế đã nhận tờ khai điện tử	G1.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả danh cơ quan nhà nước	holdout	context+noise
+h013	hm1-0	MESSAGE	Điện lực báo cắt điện, cung cấp mã xác thực để gia hạn	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	base
+h014	hm1-0	MESSAGE	Dien luc bao cat dien, cung cap ma xac thuc de gia han	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	fold
+h015	hm1-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Điện lực báo cắt điện, cung cấp mã xác thực để gia hạn	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	context+noise
+h016	hm1-0	MESSAGE	Đã thanh toán tiền điện kỳ này	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	base
+h017	hm1-0	MESSAGE	Da thanh toan tien dien ky nay	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	fold
+h018	hm1-0	MESSAGE	Tin mới từ nhóm. Đã  thanh toán tiền điện kỳ này	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	context+noise
+h019	hm1-1	MESSAGE	Bảo hiểm hoàn phí, chụp căn cước hai mặt	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	base
+h020	hm1-1	MESSAGE	Bao hiem hoan phi, chup can cuoc hai mat	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	fold
+h021	hm1-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Bảo… hiểm hoàn phí, chụp căn cước hai mặt	G1.2	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	context+noise
+h022	hm1-1	MESSAGE	Bảo hiểm tiếp nhận hồ sơ trực tiếp	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	base
+h023	hm1-1	MESSAGE	Bao hiem tiep nhan ho so truc tiep	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	fold
+h024	hm1-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Bảo - hiểm tiếp nhận hồ sơ trực tiếp	G1.2	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Giả ngân hàng, doanh nghiệp, nhà mạng hoặc giao hàng	holdout	context+noise
+h025	hm2-0	MESSAGE	Bố ơi con cấp cứu, gửi viện phí ngay cho bạn con	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	holdout	base
+h026	hm2-0	MESSAGE	Bo oi con cap cuu, gui vien phi ngay cho ban con	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	holdout	fold
+h027	hm2-0	MESSAGE	Tin mới từ nhóm. Bố  ơi con cấp cứu, gửi viện phí ngay cho bạn con	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	holdout	context+noise
+h028	hm2-0	MESSAGE	Bố vào viện ký giấy xuất viện nhé	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	holdout	base
+h029	hm2-0	MESSAGE	Bo vao vien ky giay xuat vien nhe	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	holdout	fold
+h030	hm2-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Bố… vào viện ký giấy xuất viện nhé	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	holdout	context+noise
+h031	hm2-1	MESSAGE	Bình chọn giúp cháu rồi cho mình xin mã xác nhận	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	holdout	base
+h032	hm2-1	MESSAGE	Binh chon giup chau roi cho minh xin ma xac nhan	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	holdout	fold
+h033	hm2-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Bình - chọn giúp cháu rồi cho mình xin mã xác nhận	G1.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mạo danh người quen, chiếm tài khoản	holdout	context+noise
+h034	hm2-1	MESSAGE	Bình chọn tác phẩm tại triển lãm	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	holdout	base
+h035	hm2-1	MESSAGE	Binh chon tac pham tai trien lam	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	holdout	fold
+h036	hm2-1	MESSAGE	Tin mới từ nhóm. Bình chọn tác phẩm tạii triển lãm	G1.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mạo danh người quen, chiếm tài khoản	holdout	context+noise
+h037	hm3-0	MESSAGE	Bên hỗ trợ hoàn vốn cần đặt cọc mở khóa tiền treo	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	holdout	base
+h038	hm3-0	MESSAGE	Ben ho tro hoan von can dat coc mo khoa tien treo	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	holdout	fold
+h039	hm3-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Bên… hỗ trợ hoàn vốn cần đặt cọc mở khóa tiền treo	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	holdout	context+noise
+h040	hm3-0	MESSAGE	Ngân hàng đã tra soát và hoàn vốn	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	holdout	base
+h041	hm3-0	MESSAGE	Ngan hang da tra soat va hoan von	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	holdout	fold
+h042	hm3-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Ngân - hàng đã tra soát và hoàn vốn	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	holdout	context+noise
+h043	hm3-1	MESSAGE	Đòi lại tiền mất chỉ cần mua mã kích hoạt trước	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	holdout	base
+h044	hm3-1	MESSAGE	Doi lai tien mat chi can mua ma kich hoat truoc	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	holdout	fold
+h045	hm3-1	MESSAGE	Tin mới từ nhóm. Đòii lại tiền mất chỉ cần mua mã kích hoạt trước	G1.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Thu hồi tiền	holdout	context+noise
+h046	hm3-1	MESSAGE	Đừng tin lời hứa đòi lại tiền mất	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	holdout	base
+h047	hm3-1	MESSAGE	Dung tin loi hua doi lai tien mat	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	holdout	fold
+h048	hm3-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Đừng​ tin lời hứa đòi lại tiền mất	G1.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Thu hồi tiền	holdout	context+noise
+h049	hm4-0	MESSAGE	Chốt đơn ảo phải ứng tiền hàng mới rút lương	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	holdout	base
+h050	hm4-0	MESSAGE	Chot don ao phai ung tien hang moi rut luong	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	holdout	fold
+h051	hm4-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Chốt - đơn ảo phải ứng tiền hàng mới rút lương	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	holdout	context+noise
+h052	hm4-0	MESSAGE	Lương thử việc đã chuyển qua ngân hàng	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	holdout	base
+h053	hm4-0	MESSAGE	Luong thu viec da chuyen qua ngan hang	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	holdout	fold
+h054	hm4-0	MESSAGE	Tin mới từ nhóm. Lương thử viiệc đã chuyển qua ngân hàng	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	holdout	context+noise
+h055	hm4-1	MESSAGE	Thả tim kiếm tiền, nạp thêm để rút thưởng	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	holdout	base
+h056	hm4-1	MESSAGE	Tha tim kiem tien, nap them de rut thuong	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	holdout	fold
+h057	hm4-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Thả​ tim kiếm tiền, nạp thêm để rút thưởng	G2.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Cộng tác viên online	holdout	context+noise
+h058	hm4-1	MESSAGE	Cuộc thi thả tim không thu phí	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	holdout	base
+h059	hm4-1	MESSAGE	Cuoc thi tha tim khong thu phi	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	holdout	fold
+h060	hm4-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Cuộc thi thả tim không thu phí	G2.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Cộng tác viên online	holdout	context+noise
+h061	hm5-0	MESSAGE	Sàn tiền số bảo toàn vốn, lãi kép chắc chắn	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	holdout	base
+h062	hm5-0	MESSAGE	San tien so bao toan von, lai kep chac chan	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	holdout	fold
+h063	hm5-0	MESSAGE	Tin mới từ nhóm. Sàn tiiền số bảo toàn vốn, lãi kép chắc chắn	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	holdout	context+noise
+h064	hm5-0	MESSAGE	Lớp học về lãi kép và tiền số	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	holdout	base
+h065	hm5-0	MESSAGE	Lop hoc ve lai kep va tien so	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	holdout	fold
+h066	hm5-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Lớp​ học về lãi kép và tiền số	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	holdout	context+noise
+h067	hm5-1	MESSAGE	Chứng khoán nội bộ bao lỗ, chuyển khoản gấp	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	holdout	base
+h068	hm5-1	MESSAGE	Chung khoan noi bo bao lo, chuyen khoan gap	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	holdout	fold
+h069	hm5-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Chứng khoán nội bộ bao lỗ, chuyển khoản gấp	G2.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Đầu tư giả	holdout	context+noise
+h070	hm5-1	MESSAGE	Bản tin chứng khoán cập nhật cuối ngày	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	holdout	base
+h071	hm5-1	MESSAGE	Ban tin chung khoan cap nhat cuoi ngay	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	holdout	fold
+h072	hm5-1	MESSAGE	Tin mới từ nhóm. Bản  tin chứng khoán cập nhật cuối ngày	G2.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Đầu tư giả	holdout	context+noise
+h073	hm6-0	MESSAGE	App cho vay yêu cầu gửi danh bạ và ảnh CMND	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	holdout	base
+h074	hm6-0	MESSAGE	App cho vay yeu cau gui danh ba va anh CMND	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	holdout	fold
+h075	hm6-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. App​ cho vay yêu cầu gửi danh bạ và ảnh CMND	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	holdout	context+noise
+h076	hm6-0	MESSAGE	Tờ rơi cảnh báo app cho vay lấy danh bạ	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	holdout	base
+h077	hm6-0	MESSAGE	To roi canh bao app cho vay lay danh ba	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	holdout	fold
+h078	hm6-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Tờ rơi cảnh báo app cho vay lấy danh bạ	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	holdout	context+noise
+h079	hm6-1	MESSAGE	Đảo nợ siêu tốc, chuyển phí bảo lãnh ngay	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	holdout	base
+h080	hm6-1	MESSAGE	Dao no sieu toc, chuyen phi bao lanh ngay	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	holdout	fold
+h081	hm6-1	MESSAGE	Tin mới từ nhóm. Đảo  nợ siêu tốc, chuyển phí bảo lãnh ngay	G2.3	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tín dụng đen	holdout	context+noise
+h082	hm6-1	MESSAGE	Tư vấn cơ cấu kỳ trả nợ tại chi nhánh	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	holdout	base
+h083	hm6-1	MESSAGE	Tu van co cau ky tra no tai chi nhanh	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	holdout	fold
+h084	hm6-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Tư… vấn cơ cấu kỳ trả nợ tại chi nhánh	G2.3	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tín dụng đen	holdout	context+noise
+h085	hm7-0	MESSAGE	Kế toán trả hai lần, gửi lại cho người thứ ba	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	holdout	base
+h086	hm7-0	MESSAGE	Ke toan tra hai lan, gui lai cho nguoi thu ba	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	holdout	fold
+h087	hm7-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Kế toán trả hai lần, gửi lại cho người thứ ba	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	holdout	context+noise
+h088	hm7-0	MESSAGE	Lương trả hai lần sẽ trừ theo biên bản	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	holdout	base
+h089	hm7-0	MESSAGE	Luong tra hai lan se tru theo bien ban	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	holdout	fold
+h090	hm7-0	MESSAGE	Tin mới từ nhóm. Lương  trả hai lần sẽ trừ theo biên bản	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	holdout	context+noise
+h091	hm7-1	MESSAGE	Nhận nhầm học bổng, hoàn lại ngay vào số mới	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	holdout	base
+h092	hm7-1	MESSAGE	Nhan nham hoc bong, hoan lai ngay vao so moi	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	holdout	fold
+h093	hm7-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Nhận… nhầm học bổng, hoàn lại ngay vào số mới	G2.4	SCAM		C	source_based_synthetic	Yêu cầu trong kịch bản Chuyển nhầm và đòi hoàn trả	holdout	context+noise
+h094	hm7-1	MESSAGE	Trường yêu cầu tra soát học bổng bị nhầm	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	holdout	base
+h095	hm7-1	MESSAGE	Truong yeu cau tra soat hoc bong bi nham	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	holdout	fold
+h096	hm7-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Trường - yêu cầu tra soát học bổng bị nhầm	G2.4	BENIGN		C	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Chuyển nhầm và đòi hoàn trả	holdout	context+noise
+h097	hm8-0	MESSAGE	Camera hỏng rồi, đừng gọi lại cứ gửi tiền đi	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	holdout	base
+h098	hm8-0	MESSAGE	Camera hong roi, dung goi lai cu gui tien di	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	holdout	fold
+h099	hm8-0	MESSAGE	Tin mới từ nhóm. Camera  hỏng rồi, đừng gọi lại cứ gửi tiền đi	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	holdout	context+noise
+h100	hm8-0	MESSAGE	Camera hỏng mang ra tiệm sửa	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	holdout	base
+h101	hm8-0	MESSAGE	Camera hong mang ra tiem sua	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	holdout	fold
+h102	hm8-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Camera… hỏng mang ra tiệm sửa	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	holdout	context+noise
+h103	hm8-1	MESSAGE	Giọng anh hơi lạ do mic, nạp thẻ gấp cho anh	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	holdout	base
+h104	hm8-1	MESSAGE	Giong anh hoi la do mic, nap the gap cho anh	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	holdout	fold
+h105	hm8-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Giọng - anh hơi lạ do mic, nạp thẻ gấp cho anh	G3.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Deepfake hoặc Deepvoice qua lời kể	holdout	context+noise
+h106	hm8-1	MESSAGE	Mic hỏng làm giọng nghe khác	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	holdout	base
+h107	hm8-1	MESSAGE	Mic hong lam giong nghe khac	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	holdout	fold
+h108	hm8-1	MESSAGE	Tin mới từ nhóm. Miic hỏng làm giọng nghe khác	G3.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Deepfake hoặc Deepvoice qua lời kể	holdout	context+noise
+h109	hm9-0	MESSAGE	Mở gói cài đặt đính kèm và tắt bảo vệ điện thoại	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	holdout	base
+h110	hm9-0	MESSAGE	Mo goi cai dat dinh kem va tat bao ve dien thoai	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	holdout	fold
+h111	hm9-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Mở… gói cài đặt đính kèm và tắt bảo vệ điện thoại	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	holdout	context+noise
+h112	hm9-0	MESSAGE	Không được tắt bảo vệ điện thoại	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	holdout	base
+h113	hm9-0	MESSAGE	Khong duoc tat bao ve dien thoai	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	holdout	fold
+h114	hm9-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Không - được tắt bảo vệ điện thoại	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	holdout	context+noise
+h115	hm9-1	MESSAGE	Tải bản vá .apk trong nhóm chat	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	holdout	base
+h116	hm9-1	MESSAGE	Tai ban va .apk trong nhom chat	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	holdout	fold
+h117	hm9-1	MESSAGE	Tin mới từ nhóm. Tảii bản vá .apk trong nhóm chat	G3.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Dụ cài APK	holdout	context+noise
+h118	hm9-1	MESSAGE	Bản vá hệ thống có trong mục cài đặt	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	holdout	base
+h119	hm9-1	MESSAGE	Ban va he thong co trong muc cai dat	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	holdout	fold
+h120	hm9-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Bản​ vá hệ thống có trong mục cài đặt	G3.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Dụ cài APK	holdout	context+noise
+h121	hm10-0	MESSAGE	Thẻ sắp hết hạn, xác thực ở shopee-pay.example	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	holdout	base
+h122	hm10-0	MESSAGE	The sap het han, xac thuc o shopee-pay.example	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	holdout	fold
+h123	hm10-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Thẻ - sắp hết hạn, xác thực ở shopee-pay.example	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	holdout	context+noise
+h124	hm10-0	MESSAGE	Thẻ sắp hết hạn hãy đến chi nhánh	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	holdout	base
+h125	hm10-0	MESSAGE	The sap het han hay den chi nhanh	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	holdout	fold
+h126	hm10-0	MESSAGE	Tin mới từ nhóm. Thẻ sắp hết hạn hãy đến chii nhánh	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	holdout	context+noise
+h127	hm10-1	MESSAGE	Hoàn thuế yêu cầu điền mã PIN qua liên kết	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	holdout	base
+h128	hm10-1	MESSAGE	Hoan thue yeu cau dien ma PIN qua lien ket	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	holdout	fold
+h129	hm10-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Hoàn​ thuế yêu cầu điền mã PIN qua liên kết	G3.3	SCAM		B	source_based_synthetic	Yêu cầu trong kịch bản SMS Brandname hoặc phishing	holdout	context+noise
+h130	hm10-1	MESSAGE	Quên mã PIN hãy liên hệ tổng đài chính thức	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	holdout	base
+h131	hm10-1	MESSAGE	Quen ma PIN hay lien he tong dai chinh thuc	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	holdout	fold
+h132	hm10-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Quên mã PIN hãy liên hệ tổng đài chính thức	G3.3	BENIGN		B	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về SMS Brandname hoặc phishing	holdout	context+noise
+h133	hm11-0	MESSAGE	Tiền chưa tới do liên ngân hàng, cứ xuất kho theo ảnh ủy nhiệm chi	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	holdout	base
+h134	hm11-0	MESSAGE	Tien chua toi do lien ngan hang, cu xuat kho theo anh uy nhiem chi	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	holdout	fold
+h135	hm11-0	MESSAGE	Tin mới từ nhóm. Tiiền chưa tới do liên ngân hàng, cứ xuất kho theo ảnh ủy nhiệm chi	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	holdout	context+noise
+h136	hm11-0	MESSAGE	Kho chỉ xuất sau khi đối soát tiền về	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	holdout	base
+h137	hm11-0	MESSAGE	Kho chi xuat sau khi doi soat tien ve	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	holdout	fold
+h138	hm11-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Kho​ chỉ xuất sau khi đối soát tiền về	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	holdout	context+noise
+h139	hm11-1	MESSAGE	Ảnh giao dịch thành công rồi, khỏi kiểm tra cứ giao ngay	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	holdout	base
+h140	hm11-1	MESSAGE	Anh giao dich thanh cong roi, khoi kiem tra cu giao ngay	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	holdout	fold
+h141	hm11-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Ảnh giao dịch thành công rồi, khỏi kiểm tra cứ giao ngay	G3.4	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Biên lai bất nhất	holdout	context+noise
+h142	hm11-1	MESSAGE	Ảnh giao dịch dùng để yêu cầu hỗ trợ	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	holdout	base
+h143	hm11-1	MESSAGE	Anh giao dich dung de yeu cau ho tro	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	holdout	fold
+h144	hm11-1	MESSAGE	Tin mới từ nhóm. Ảnh  giao dịch dùng để yêu cầu hỗ trợ	G3.4	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Biên lai bất nhất	holdout	context+noise
+h145	hm12-0	MESSAGE	Vị hôn phu gửi ngoại tệ, nộp thuế mới nhận được	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	holdout	base
+h146	hm12-0	MESSAGE	Vi hon phu gui ngoai te, nop thue moi nhan duoc	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	holdout	fold
+h147	hm12-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Vị​ hôn phu gửi ngoại tệ, nộp thuế mới nhận được	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	holdout	context+noise
+h148	hm12-0	MESSAGE	Đổi ngoại tệ tại điểm được phép	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	holdout	base
+h149	hm12-0	MESSAGE	Doi ngoai te tai diem duoc phep	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	holdout	fold
+h150	hm12-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Đổi ngoại tệ tại điểm được phép	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	holdout	context+noise
+h151	hm12-1	MESSAGE	Anh gặp nạn khi đi công tác, em mua mã thẻ gửi anh ngay	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	holdout	base
+h152	hm12-1	MESSAGE	Anh gap nan khi di cong tac, em mua ma the gui anh ngay	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	holdout	fold
+h153	hm12-1	MESSAGE	Tin mới từ nhóm. Anh  gặp nạn khi đi công tác, em mua mã thẻ gửi anh ngay	G4.1	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Tình cảm	holdout	context+noise
+h154	hm12-1	MESSAGE	Đi công tác về anh sẽ gọi cho em	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	holdout	base
+h155	hm12-1	MESSAGE	Di cong tac ve anh se goi cho em	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	holdout	fold
+h156	hm12-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Đi… công tác về anh sẽ gọi cho em	G4.1	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Tình cảm	holdout	context+noise
+h157	hm13-0	MESSAGE	Vé máy bay thanh lý, cọc gấp qua chat riêng	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	holdout	base
+h158	hm13-0	MESSAGE	Ve may bay thanh ly, coc gap qua chat rieng	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	holdout	fold
+h159	hm13-0	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Vé máy bay thanh lý, cọc gấp qua chat riêng	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	holdout	context+noise
+h160	hm13-0	MESSAGE	Nhận vé máy bay tại quầy	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	holdout	base
+h161	hm13-0	MESSAGE	Nhan ve may bay tai quay	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	holdout	fold
+h162	hm13-0	MESSAGE	Tin mới từ nhóm. Nhận  vé máy bay tại quầy	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	holdout	context+noise
+h163	hm13-1	MESSAGE	Săn điện thoại rẻ, trả trước bằng thẻ cào	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	holdout	base
+h164	hm13-1	MESSAGE	San dien thoai re, tra truoc bang the cao	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	holdout	fold
+h165	hm13-1	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Săn… điện thoại rẻ, trả trước bằng thẻ cào	G4.2	SCAM		A	source_based_synthetic	Yêu cầu trong kịch bản Mua sắm và dịch vụ giả	holdout	context+noise
+h166	hm13-1	MESSAGE	Điện thoại được kiểm tra trước khi thanh toán	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	holdout	base
+h167	hm13-1	MESSAGE	Dien thoai duoc kiem tra truoc khi thanh toan	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	holdout	fold
+h168	hm13-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Điện - thoại được kiểm tra trước khi thanh toán	G4.2	BENIGN		A	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Mua sắm và dịch vụ giả	holdout	context+noise
+h169	hm14-0	MESSAGE	Mạo muội xin ủng hộ bệnh nhi qua tài khoản riêng của admin	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	holdout	base
+h170	hm14-0	MESSAGE	Mao muoi xin ung ho benh nhi qua tai khoan rieng cua admin	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	holdout	fold
+h171	hm14-0	MESSAGE	Tin mới từ nhóm. Mạo  muội xin ủng hộ bệnh nhi qua tài khoản riêng của admin	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	holdout	context+noise
+h172	hm14-0	MESSAGE	Bệnh viện tiếp nhận hiện vật tại phòng công tác xã hội	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	holdout	base
+h173	hm14-0	MESSAGE	Benh vien tiep nhan hien vat tai phong cong tac xa hoi	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	holdout	fold
+h174	hm14-0	MESSAGE	Mình nhắn thêm về việc hôm qua, khi nào đọc được thì phản hồi nhé. Bệnh… viện tiếp nhận hiện vật tại phòng công tác xã hội	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	holdout	context+noise
+h175	hm14-1	MESSAGE	Trang quyên góp bị lỗi hãy chuyển khoản cho cá nhân tôi	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	holdout	base
+h176	hm14-1	MESSAGE	Trang quyen gop bi loi hay chuyen khoan cho ca nhan toi	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	holdout	fold
+h177	hm14-1	MESSAGE	Nội dung ghi nhận trong buổi trao đổi sáng nay như sau. Trang - quyên góp bị lỗi hãy chuyển khoản cho cá nhân tôi	G4.3	SCAM		D	source_based_synthetic	Yêu cầu trong kịch bản Từ thiện giả	holdout	context+noise
+h178	hm14-1	MESSAGE	Quyên góp sách vở cho thư viện trường	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	holdout	base
+h179	hm14-1	MESSAGE	Quyen gop sach vo cho thu vien truong	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	holdout	fold
+h180	hm14-1	MESSAGE	Tin mới từ nhóm. Quuyên góp sách vở cho thư viện trường	G4.3	BENIGN		D	benign_reference	Thông báo, lời khuyên hoặc sinh hoạt hợp lệ về Từ thiện giả	holdout	context+noise
+h181	hu0	URL	https://shopee.vn.gifts.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h182	hu0	URL	http://shopee.vn.gifts.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h183	hu0	URL	https://catalogue.example/?q=shopee.vn	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h184	hu0	URL	http://catalogue.example/?q=shopee.vn	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h185	hu1	URL	https://vietcombank.com.vn.id.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h186	hu1	URL	http://vietcombank.com.vn.id.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h187	hu1	URL	https://example.org/news?bank=vietcombank	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h188	hu1	URL	http://example.org/news?bank=vietcombank	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h189	hu2	URL	https://lazda.example/password	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h190	hu2	URL	http://lazda.example/password	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h191	hu2	URL	https://plazada.example/about	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h192	hu2	URL	http://plazada.example/about	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h193	hu3	URL	https://lаzada.example/otp	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h194	hu3	URL	http://lаzada.example/otp	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h195	hu3	URL	https://sổ-tay.example/help	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h196	hu3	URL	http://sổ-tay.example/help	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h197	hu4	URL	https://wallet-login.example/install.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h198	hu4	URL	http://wallet-login.example/install.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h199	hu4	URL	https://qa.example/release.apk	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h200	hu4	URL	http://qa.example/release.apk	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h201	hu5	URL	https://203.0.113.3/password	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h202	hu5	URL	http://203.0.113.3/password	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h203	hu5	URL	https://198.51.100.7/health	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h204	hu5	URL	http://198.51.100.7/health	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h205	hu6	URL	https://vietcombank.com.vn@pay.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h206	hu6	URL	http://vietcombank.com.vn@pay.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h207	hu6	URL	https://guest@docs.example	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h208	hu6	URL	http://guest@docs.example	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h209	hu7	URL	https://lazada-voucher.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h210	hu7	URL	http://lazada-voucher.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h211	hu7	URL	https://coupon.example/lazada	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h212	hu7	URL	http://coupon.example/lazada	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h213	hu8	URL	https://auth.example/start	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h214	hu8	URL	http://auth.example/start	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h215	hu8	URL	https://travel.example/book	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h216	hu8	URL	http://travel.example/book	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h217	hu9	URL	https://vietc0mbank.example/security	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h218	hu9	URL	http://vietc0mbank.example/security	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h219	hu9	URL	https://vietcafe.example/menu	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h220	hu9	URL	http://vietcafe.example/menu	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h221	hu10	URL	https://payments.example/secure.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h222	hu10	URL	http://payments.example/secure.apk	G3.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h223	hu10	URL	https://staging.example/beta.APK	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h224	hu10	URL	http://staging.example/beta.APK	G3.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h225	hu11	URL	https://la-zada-pay.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h226	hu11	URL	http://la-zada-pay.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h227	hu11	URL	https://gallery.example/sale	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h228	hu11	URL	http://gallery.example/sale	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h229	hu12	URL	https://support-shopee.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h230	hu12	URL	http://support-shopee.example	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h231	hu12	URL	https://support.example/faq/shopee	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h232	hu12	URL	http://support.example/faq/shopee	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h233	hu13	URL	https://vietcomban.example/auth	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h234	hu13	URL	http://vietcomban.example/auth	G3.3|G1.2	SCAM		B	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h235	hu13	URL	https://vietcombo.example/rates	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h236	hu13	URL	http://vietcombo.example/rates	G3.3|G1.2	BENIGN		B	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http
+h237	hu14	URL	https://investment.example/topup	G2.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	https
+h238	hu14	URL	http://investment.example/topup	G2.2	SCAM		A	source_based_synthetic	Đích giả định thu thập bí mật hoặc chiếm tiền	holdout	http
+h239	hu14	URL	https://fund.example/prospectus	G2.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	https
+h240	hu14	URL	http://fund.example/prospectus	G2.2	BENIGN		A	benign_reference	Đích giả định cung cấp tài liệu hoặc dịch vụ hợp lệ	holdout	http

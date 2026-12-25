@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1330" viewBox="0 0 1800 1330" role="img" xml:lang="vi">
+<title>Phân vùng dữ liệu</title>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="30" y="25" width="1740" height="98" fill="#102A43" rx="16" stroke="#102A43" stroke-width="4"/>
+<text x="900.0" y="89.17" font-family="Segoe UI, Arial, sans-serif" font-size="45" font-weight="700" text-anchor="middle" fill="#FFFFFF">Firebase UID và giới hạn của từng kho</text>
+<rect x="320" y="180" width="1160" height="170" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="900.0" y="252.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#214D76">Firebase Authentication</text>
+<text x="900.0" y="306.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#214D76">UID · phương thức · trạng thái xác minh</text>
+<polyline points="470.0,350.0 470.0,470.0" fill="none" stroke="#40596E" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="470.0,470.0 459.3,449.0 480.7,449.0" fill="#40596E" stroke="#40596E" stroke-width="4"/>
+<polyline points="1330.0,350.0 1330.0,470.0" fill="none" stroke="#40596E" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1330.0,470.0 1319.3,449.0 1340.7,449.0" fill="#40596E" stroke="#40596E" stroke-width="4"/>
+<rect x="40" y="475" width="830" height="324" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="455.0" y="574.20" font-family="Segoe UI, Arial, sans-serif" font-size="43" font-weight="700" text-anchor="middle" fill="#075F59">Room v3 · SQLite</text>
+<text x="455.0" y="638.45" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">scans theo owner và id</text>
+<text x="455.0" y="687.98" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">ai_cache theo scope và cacheKey</text>
+<text x="455.0" y="737.51" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">Không tự đẩy lịch sử lên cloud</text>
+<rect x="930" y="475" width="830" height="324" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="1345.0" y="574.20" font-family="Segoe UI, Arial, sans-serif" font-size="43" font-weight="700" text-anchor="middle" fill="#214D76">Cloud Firestore · Rules</text>
+<text x="1345.0" y="638.45" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">reportLimits theo UID người gửi</text>
+<text x="1345.0" y="687.98" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">links theo cặp thành viên</text>
+<text x="1345.0" y="737.51" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="400" text-anchor="middle" fill="#102A43">inbox theo UID người nhận</text>
+<polyline points="470.0,800.0 470.0,908.0" fill="none" stroke="#40596E" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="470.0,908.0 459.3,887.0 480.7,887.0" fill="#40596E" stroke="#40596E" stroke-width="4"/>
+<polyline points="1330.0,800.0 1330.0,908.0" fill="none" stroke="#40596E" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1330.0,908.0 1319.3,887.0 1340.7,887.0" fill="#40596E" stroke="#40596E" stroke-width="4"/>
+<rect x="40" y="910" width="830" height="202" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="455.0" y="998.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#214D76">Khách có phạm vi riêng.</text>
+<text x="455.0" y="1052.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#214D76">Đổi UID thì thay ViewModel.</text>
+<rect x="930" y="910" width="830" height="202" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="1345.0" y="998.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#075F59">Admin SDK quản lý pushOwners</text>
+<text x="1345.0" y="1052.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#075F59">và đăng ký từng thiết bị.</text>
+<rect x="40" y="1160" width="1720" height="120" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="1234.15" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#894500">Không phân quyền bằng email, tên hiển thị hay trường role do client ghi.</text>
+</svg>

@@ -3,13 +3,19 @@ package vn.scamshield.feature.qr
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import android.os.Build
 import android.os.PersistableBundle
 import android.widget.Toast
-import vn.scamshield.domain.UrlRules
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import vn.scamshield.domain.NavigationDecision
+import vn.scamshield.domain.PaymentPreview
+import vn.scamshield.domain.VietQrParser
+import vn.scamshield.feature.scan.HostPreview
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,16 +35,29 @@ import com.google.mlkit.vision.barcode.*
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import vn.scamshield.core.components.*
-import vn.scamshield.domain.ScanType
+
 
 @Composable
-fun QrScreen(onRead: (String, Boolean) -> Unit) {
+fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Unit) {
     val context = LocalContext.current
     fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     var permission by remember { mutableStateOf(allowed()) }
     var error by remember { mutableStateOf("") }
-    var content by remember { mutableStateOf("") }
-    var url by remember { mutableStateOf(false) }
+    val vm: QrPhotoViewModel = viewModel()
+    val state by vm.state.collectAsStateWithLifecycle()
+    val content = state.codes.singleOrNull().orEmpty()
+    val result = remember(content) { preview(content) }
+    var picking by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
+        picking = false
+        if (it != null) vm.read(it)
+    }
+    LaunchedEffect(shared) {
+        if (shared != null) {
+            vm.read(shared)
+            consumed()
+        }
+    }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         permission = it
         if (!it) error = "Cần quyền camera. Nếu đã từ chối nhiều lần, hãy cấp quyền trong Cài đặt ứng dụng."
@@ -49,12 +68,70 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
         onPauseOrDispose { }
     }
     Page {
+        OutlinedButton({
+            picking = true
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }) { Text("Chọn ảnh QR") }
         when {
+            picking -> Hint("Chọn một ảnh hoặc quay lại.")
+            state.loading -> {
+                Hint("Đang đọc ảnh QR…")
+                TextButton(vm::reset) { Text("Hủy") }
+            }
+            state.error != null -> {
+                Hint(state.error.orEmpty())
+                TextButton(vm::reset) { Text("Thử lại") }
+            }
+            state.codes.size > 1 -> {
+                Hint("Có nhiều mã QR. Chọn một mã để xem trước.")
+                state.codes.forEachIndexed { index, code ->
+                    OutlinedButton({ vm.accept(listOf(code)) }) {
+                        val info = remember(code) { preview(code) }
+                        val title = info.web?.ascii ?: when (info.kind) {
+                            QrKind.TEXT -> code.take(100).filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }
+                            QrKind.PAYMENT -> "Thanh toán"
+                            else -> info.kind.name
+                        }
+                        Text("Mã " + (index + 1) + " · " + title)
+                    }
+                }
+                TextButton(vm::reset) { Text("Quét lại") }
+            }
             content.isNotEmpty() -> {
                 ShieldCard {
                     Text("Nội dung QR", style = MaterialTheme.typography.titleMedium)
-                    if (url) Text("Máy chủ đích: " + remember(content) { UrlRules.parse(content).host })
-                    Text(content)
+                    when (result.kind) {
+                        QrKind.URL -> {
+                            val info = requireNotNull(result.web)
+                            HostPreview(info)
+                            Text(info.canonical.toASCIIString())
+                            info.signals.forEach { Text(it.id + " · " + it.description) }
+                        }
+                        QrKind.TEXT -> Text(content.filterNot { it.category == CharCategory.FORMAT })
+                        QrKind.PAYMENT -> when (val payment = remember(content) { VietQrParser.parse(content) }) {
+                            is PaymentPreview.VietQr -> {
+                                Text("Mã thanh toán VietQR — hãy đối chiếu tên chủ tài khoản trong ứng dụng ngân hàng trước khi chuyển tiền.")
+                                val amount = payment.amountVnd?.let {
+                                    java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag("vi-VN")).format(it) + " VND"
+                                }
+                                Text("Số tiền: " + (amount ?: "Chưa xác định"))
+                                Hint("CRC khớp chỉ giúp kiểm tra lỗi dữ liệu. Chưa xác minh người nhận, biên lai hay giao dịch.")
+                            }
+                            PaymentPreview.BadChecksum -> Hint("CRC không khớp. Hãy yêu cầu mã mới.")
+                            PaymentPreview.Invalid -> Hint("Cấu trúc thanh toán không hợp lệ hoặc thiếu dữ liệu.")
+                            PaymentPreview.Unsupported -> Hint("Mã thanh toán ngoài phạm vi VietQR được hỗ trợ.")
+                        }
+                        QrKind.WIFI -> Hint("Cấu hình Wi-Fi. Không tự kết nối.")
+                        QrKind.SMS -> Hint("Yêu cầu gửi SMS. Không gửi tin nhắn.")
+                        QrKind.TEL -> Hint("Số điện thoại. Không gọi điện.")
+                        QrKind.MALFORMED -> Hint("Địa chỉ hoặc nội dung QR không hợp lệ.")
+                        QrKind.UNSUPPORTED -> Hint("Định dạng không được hỗ trợ.")
+                    }
+                }
+                if (result.decision == NavigationDecision.BLOCK) {
+                    OutlinedButton(onClick = {}, enabled = false) { Text("Không cho phép mở") }
+                } else Hint("Sau khi phân tích, hãy kiểm tra lại tên miền trước khi quyết định mở.")
+                if (result.kind == QrKind.URL || result.kind == QrKind.TEXT) {
                     OutlinedButton(onClick = {
                         val clip = ClipData.newPlainText("QR", content)
                         if (Build.VERSION.SDK_INT >= 33) {
@@ -65,10 +142,10 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
                         context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
                         if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, "Đã sao chép", Toast.LENGTH_SHORT).show()
                     }) { Text("Sao chép nội dung") }
+                    val url = result.kind == QrKind.URL
+                    PrimaryButton(if (url) "Kiểm tra URL" else "Kiểm tra tin nhắn") { onRead(content, url) }
                 }
-                if (url) Hint("Ứng dụng không tự mở trang web. Hãy kiểm tra địa chỉ trước khi dùng.")
-                PrimaryButton(if (url) "Kiểm tra URL" else "Kiểm tra tin nhắn") { onRead(content, url) }
-                TextButton({ content = "" }) { Text("Quét lại") }
+                TextButton(vm::reset) { Text("Quét lại") }
             }
             !permission -> {
                 Hint(error.ifEmpty { "Cấp quyền camera để đọc QR trên thiết bị." })
@@ -91,13 +168,8 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
                 PrimaryButton("Thử lại") { error = "" }
             }
             else -> {
-                Hint("Đưa một mã QR vào khung. Ứng dụng không tự mở liên kết.")
-                CameraReader({ code ->
-                    decodeQr(code).onSuccess {
-                        url = it.type == ScanType.URL
-                        content = it.text
-                    }.onFailure { error = it.message ?: "Không đọc được mã QR." }
-                }, { error = "Không đọc được camera. Kiểm tra thiết bị rồi thử lại." })
+                Hint("Đưa trọn mã QR vào khung và giữ yên. Nếu khó đọc, tăng ánh sáng hoặc đổi góc để tránh chói. Ứng dụng không tự mở liên kết.")
+                CameraReader(vm::accept, { error = "Không đọc được camera. Kiểm tra thiết bị rồi thử lại." })
             }
         }
     }
@@ -105,7 +177,7 @@ fun QrScreen(onRead: (String, Boolean) -> Unit) {
 
 @androidx.annotation.OptIn(androidx.camera.core.ExperimentalGetImage::class)
 @Composable
-private fun CameraReader(found: (Barcode) -> Unit, failed: () -> Unit) {
+private fun CameraReader(found: (List<String>) -> Unit, failed: () -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val view = remember(context) { PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
@@ -129,7 +201,7 @@ private fun CameraReader(found: (Barcode) -> Unit, failed: () -> Unit) {
                         frame.close()
                         if (active && !done) {
                             if (!task.isSuccessful) { done = true; failed() }
-                            else task.result.firstOrNull()?.let { done = true; found(it) }
+                            else if (task.result.isNotEmpty()) { done = true; found(task.result.mapNotNull { it.rawValue }) }
                         }
                     }
             } catch (_: Exception) { frame.close(); done = true; failed() }

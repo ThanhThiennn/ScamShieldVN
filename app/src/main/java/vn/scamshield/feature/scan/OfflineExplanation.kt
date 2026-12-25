@@ -11,9 +11,9 @@ internal fun riskLabel(result: ScanResult): String = when (result.level) {
     Level.UNKNOWN -> "Chưa đủ dữ liệu"
 }
 
-private data class OfflineGuidance(val reason: String, val action: String)
+internal data class OfflineGuidance(val reason: String, val action: String)
 
-private val guidanceBySignal = mapOf(
+internal val guidanceBySignal = mapOf(
     "IDENTITY" to OfflineGuidance("Giấy tờ tùy thân có thể bị dùng để mạo danh bạn.",
         "Không gửi ảnh giấy tờ qua cuộc trò chuyện chưa xác minh."),
     "AUTHORITY" to OfflineGuidance("Danh xưng cơ quan có thể tạo cảm giác tin cậy.",
@@ -37,6 +37,18 @@ private val guidanceBySignal = mapOf(
     "ADVANCE_PAYMENT" to OfflineGuidance(
         "Yêu cầu trả phí hoặc đặt cọc trước có thể là cách lấy tiền mà không cung cấp quyền lợi đã hứa.",
         "Tạm dừng chuyển tiền và kiểm tra điều kiện trực tiếp với đơn vị liên quan."
+    ),
+    "TRANSFER_REQUEST" to OfflineGuidance(
+        "Yêu cầu chuyển tiền có dấu hiệu gây áp lực hoặc đổi nơi nhận.",
+        "Gọi lại số đã biết hoặc nhờ ngân hàng tra soát."
+    ),
+    "RECEIPT_PRESSURE" to OfflineGuidance(
+        "Ảnh giao dịch có thể khác với số tiền thực nhận.",
+        "Kiểm tra biến động số dư trong ứng dụng ngân hàng trước khi giao hàng."
+    ),
+    "SIDELOAD" to OfflineGuidance(
+        "Cài đặt từ tệp ngoài kho có thể dẫn đến cấp quyền ngoài ý muốn.",
+        "Không cài theo tin nhắn. Tra cứu nhà phát hành chính thức."
     ),
     "REMOTE_ACCESS" to OfflineGuidance(
         "Chia sẻ màn hình hoặc cấp quyền điều khiển từ xa có thể để lộ dữ liệu trên thiết bị.",

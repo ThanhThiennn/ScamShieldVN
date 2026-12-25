@@ -21,6 +21,7 @@ class FirestoreFamily(private val uid: String, private val db: FirebaseFirestore
         }
         awaitClose { listener.remove() }
     }.conflate().map { snapshot ->
+        Cloud.requireUser(uid)
         FamilyFeed(snapshot.documents.map(decode), snapshot.metadata.isFromCache)
     }.flowOn(Dispatchers.Default)
 

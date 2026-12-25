@@ -29,7 +29,8 @@ class RoomHistory(private val dao: ScanDao, private val owner: String) : History
     }
 
     override fun observeRecent() = dao.recent(owner).results()
-    override fun observeHistory() = dao.observe(owner).results()
+    override fun observeHistory(query: HistoryQuery) =
+        dao.observe(owner, query.type, query.qr, query.level, query.page * HISTORY_PAGE).results()
 
     private fun Flow<List<ScanRow>>.results(): Flow<Result<List<ScanResult>>> = distinctUntilChanged()
         .map { rows -> Result.success(rows.map { it.decode() }) }

@@ -1,5 +1,15 @@
 # ScamShield VN - NHÓM 11 NT118.R11
 
+## 0.8 · Bản kiểm thử nội bộ · versionCode 7
+
+Bắt đầu bằng [hướng dẫn cấu hình và nghiệm thu](MANUAL_SETUP_CHECKLIST.md). [Báo cáo thử](docs/TEST_REPORT.md), [dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md) và [đóng gói](APK_MANIFEST.md) ghi phạm vi từng môi trường. Bản cài và ảnh AVD nằm trong HANDOFF_0_8 ở máy bàn giao. Cloud Release chưa ký. Tài liệu có nhãn 0.7 trở về trước chỉ dùng đối chiếu lịch sử.
+
+## 0.7 · Bản kiểm thử nội bộ
+
+Kế thừa af65c96, mã phiên bản 6. Đọc [kết quả](docs/TEST_REPORT.md), [thiết lập xã hội](docs/SOCIAL_AUTH_SETUP.md), [thiết kế xác thực](docs/AUTHENTICATION_DESIGN.md) và [backend kiểm tra URL](docs/SAFE_BROWSING.md). Cloud có mã Google và Meta nhưng chưa có cấu hình đăng nhập thật. Không triển khai Rules hoặc Functions. Không dùng bản Release chưa ký để cài đặt. Các mốc 0.6 trở về trước ở dưới là lịch sử.
+
+> **Cập nhật 0.6 · 24/12/2026**. Đọc [nghiệm thu](docs/TEST_REPORT.md), [kiểm thử dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md), [thiết kế Room và Firestore](docs/DATABASE_DESIGN.md), [backend](docs/BACKEND_ARCHITECTURE.md), [từ điển](docs/DATA_DICTIONARY.md), [cache AI](docs/AI_CACHE_DESIGN.md) và [điều kiện Gemini](docs/GEMINI_QA.md). Nhánh feature/verified-services-20261224, mã ứng dụng c2b0586, kiểm thử 74d657d và 4efef5c. Gói FEATURE_HANDOFF dùng riêng. Chưa nghiệm thu Gemini thật. Không hạ cấp cơ sở dữ liệu v3, không triển khai dịch vụ hoặc ghi thử trên production. Nội dung về 0.5 dưới đây là lịch sử.
+
 **Bản nộp 24/12/2026** · [Hướng dẫn tiếp tục](HANDOVER.md) · [Nghiệm thu](PROGRESS.md) · [APK và SHA-256](APK_MANIFEST.md) · [Điện thoại thật](PHYSICAL_DEVICE_TEST_GUIDE.md) · [Đối chiếu đề xuất](REPORT_INPUT_INDEX.md). Ưu tiên các tài liệu này trước các mốc lịch sử dưới đây.
 
 **Bản tích hợp 0.5 · Nhóm 11** — [Đối chiếu yêu cầu và mã nguồn](docs/FULL_PROJECT_AUDIT.md) · [Demo 5 và 10 phút](docs/DEMO_GUIDE.md) · [Kết quả chạy](docs/TEST_REPORT.md).

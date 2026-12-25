@@ -112,6 +112,25 @@ private fun ProfileApp(
         }
     }
     val incomingImage by rememberUpdatedState(if (auth.target == null) shared as? SharedContent.Image else null)
+    val routeState by rememberUpdatedState(remember(shared) { mutableStateOf<Screen?>(null) })
+    if (incomingImage != null && routeState.value == null) {
+        fun choose(route: Screen) {
+            routeState.value = route
+            if (nav.currentDestination?.route != route.name) nav.navigate(route.name) {
+                popUpTo(Screen.Home.name)
+                launchSingleTop = true
+            }
+        }
+        AlertDialog(onDismissRequest = onSharedHandled,
+            title = { Text("Bạn muốn làm gì với ảnh này?") },
+            text = {
+                Column {
+                    TextButton({ choose(Screen.Bill) }) { Text("Đối chiếu biên lai") }
+                    TextButton({ choose(Screen.Qr) }) { Text("Quét mã QR") }
+                }
+            },
+            confirmButton = { TextButton(onSharedHandled) { Text("Hủy") } })
+    }
     LaunchedEffect(shared, auth.target) {
         if (auth.target != null) return@LaunchedEffect
         when (val item = shared) {
@@ -125,15 +144,7 @@ private fun ProfileApp(
                 } else vm.warning = "Nội dung chia sẻ không hợp lệ."
                 onSharedHandled()
             }
-            is SharedContent.Image -> {
-                if (nav.currentDestination?.route != Screen.Bill.name) {
-                    nav.navigate(Screen.Bill.name) {
-                        popUpTo(Screen.Home.name)
-                        launchSingleTop = true
-                    }
-                }
-                // The Bill route consumes the image once its OCR ViewModel is ready.
-            }
+            is SharedContent.Image -> Unit
             null -> Unit
         }
     }
@@ -170,7 +181,7 @@ private fun ProfileApp(
                 composable(Screen.Url.name) { InputScreen(vm, true) { go(Screen.Result) } }
                 composable(Screen.Result.name) {
                     val result = vm.selected
-                    ResultScreen(result, go) {
+                    ResultScreen(result, go, account?.takeIf { it.verified }?.uid) {
                         if (result != null) key(result.id) {
                             vm.qrDestination(result.id)?.let { uri ->
                                 QrWebAction(uri) { open -> vm.openQrLink(result.id, uri, open) }
@@ -184,14 +195,14 @@ private fun ProfileApp(
                                 } else null
                             }
                             if (family != null && vm.familyAlertConfirmationId == result.id) {
-                                FamilyAlertConfirmation { vm.confirmFamilyAlert(result.id) }
+                                FamilyAlertConfirmation(vm.familyAlertRetry) { vm.confirmFamilyAlert(result.id) }
                             }
                         }
                     }
                 }
                 composable(Screen.History.name) {
                     val history by vm.history.collectAsStateWithLifecycle()
-                    HistoryScreen(history, auth.account == null, open, vm::remove, vm::reload)
+                    HistoryScreen(history, auth.account == null, open, vm::remove, vm::reload, vm::selectPage)
                 }
                 composable(Screen.Community.name) {
                     if (account?.verified == true && BuildConfig.FIRESTORE_ENABLED) CommunityScreen(account.uid)
@@ -202,7 +213,7 @@ private fun ProfileApp(
                     }
                 }
                 composable(Screen.Qr.name) {
-                    QrScreen { text, isUrl ->
+                    QrScreen(incomingImage?.uri.takeIf { routeState.value == Screen.Qr }, onSharedHandled) { text, isUrl ->
                         if (vm.prepareDraft(text, isUrl, fromQr = true)) {
                             go(if (isUrl) Screen.Url else Screen.Message)
                         } else vm.warning = "Nội dung QR không hợp lệ."
@@ -211,7 +222,7 @@ private fun ProfileApp(
                 composable(Screen.Practice.name) { PracticeScreen() }
                 composable(Screen.Bill.name) { entry ->
                     val ocr: BillOcrViewModel = viewModel(viewModelStoreOwner = entry)
-                    val image = incomingImage
+                    val image = incomingImage.takeIf { routeState.value == Screen.Bill }
                     LaunchedEffect(image) {
                         if (image != null) {
                             ocr.expected = ""

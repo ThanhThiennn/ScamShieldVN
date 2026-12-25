@@ -2,7 +2,15 @@
   "name": "scamshield-family-push",
   "private": true,
   "main": "index.js",
-  "engines": { "node": "22" },
-  "scripts": { "test": "node --test" },
-  "dependencies": { "firebase-admin": "^13.6.0", "firebase-functions": "^7.0.0" }
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.6.0",
+    "firebase-functions": "^7.0.0",
+    "tldts": "7.6.10"
+  }
 }

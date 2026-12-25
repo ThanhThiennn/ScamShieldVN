@@ -1,8 +1,28 @@
 # Trình diễn ScamShield VN trong 5 hoặc 10 phút
 
+## Trình diễn 0.8 ngoại tuyến
+
+Dùng Guest Debug trong HANDOFF_0_8. Mở Tin nhắn, dùng mẫu và phân tích. Giải thích mức CAO ở 80 điểm từ tín hiệu tại máy. Kiểm tra Lịch sử và Luyện phản xạ. Ở Quét QR có thể minh họa từ chối quyền. OCR chỉ đọc chữ. Không dùng ảnh thật của người khác. Nếu máy chiếu gặp sự cố, dùng ảnh AVD trong Hinh_anh và nói rõ đó là ảnh đã chụp.
+
+Demo Debug dùng Firebase Emulator và giải thích mô phỏng. Cloud Debug chưa có cấu hình OAuth hoàn chỉnh. Dùng [checklist](../MANUAL_SETUP_CHECKLIST.md) để xác định phần có thể trình diễn thật. Phần dưới đây là kịch bản 0.7.
+
+## Kịch bản 0.7 trong 90 giây
+
+1. Guest → Tin nhắn → Dùng mẫu → Phân tích. Nêu lý do 80 điểm và cách xác minh qua kênh chính thức. Không nhấn liên kết mẫu.
+2. Cloud trên AVD riêng, tắt mạng → Khách → Đăng nhập. Chỉ hai nút chưa cấu hình, giải thích điều kiện OAuth. Đổi chủ đề tối và cỡ chữ 130% hoặc dùng ảnh cloud_login và dark_buttons. Tiếp tục không cần tài khoản.
+3. Dùng sơ đồ 18 và 20 để minh họa xác thực lại và giữ UID. Không mô phỏng đăng nhập thành công trước lớp. Khi không có Emulator, dùng sơ đồ 21 và 22 thay cho việc gửi thông báo thật.
+4. Nếu Demo đã nối Emulator, chạy lại SMS mẫu, chỉ rõ nhãn mô phỏng. Không yêu cầu Gemini thật.
+
+
 > “Một người mua gửi ảnh đã chuyển khoản và giục giao hàng. Một người khác yêu cầu đọc mã OTP ngay để nhận quà. Trước khi hành động, chúng ta có thể kiểm tra được gì ngay trên điện thoại?”
 
 **Sơn** phụ trách tin nhắn, URL, QR, chia sẻ, giải thích và luyện tập. **Thiên** phụ trách đối chiếu bill, lịch sử, Firebase, cộng đồng và người thân. Khi trình diễn hai máy, Thiên điều khiển máy A và Sơn điều khiển máy B ở đoạn liên kết. Mọi ví dụ dưới đây là dữ liệu tổng hợp.
+
+## Điểm bổ sung ở bản 0.6
+
+Trên Demo, mở Tin nhắn → Dùng mẫu → Phân tích. Sau khi thấy 80 điểm, cuộn đến phần giải thích tại máy rồi chọn **Xem giải thích mô phỏng**. Chỉ rõ nhãn mô phỏng. Điểm vẫn là 80. Không trình diễn bằng Cloud Debug nội bộ.
+
+Nếu được hỏi về backend, mở DATABASE_TEST_REPORT.md và sơ đồ 13, 14. Hai tài khoản tổng hợp đã đọc một kế hoạch chung, mỗi tài khoản lưu đúng vùng của mình rồi đọc lại ngoại tuyến. Đây là phép thử instrumentation riêng. Bấm nút mô phỏng trên UI không ghi vào cache sản phẩm. Khi không có emulator, dùng Guest để kiểm tra nội dung và mở ảnh demo_gate.png làm minh chứng có chú thích.
 
 ## Chọn môi trường trước khi chiếu
 

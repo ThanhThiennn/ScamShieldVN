@@ -1,42 +1,21 @@
-# ScamShield VN 0.5 · Nhóm 11 · 24/12/2026
+# ScamShield VN 0.8 · versionCode 7 · nội bộ
 
-Mã nguồn ứng dụng tại `be3adfa9b2ed8752b7f2a8cf9ec8e8f2f80a72aa` trên nhánh `completion/final-20261224`. Các commit tài liệu tiếp theo không thay đổi APK. Cả bốn bản dùng versionCode 4, minSdk 26 và targetSdk 37. Gemini và gửi FCM nền đều tắt.
+Android minSdk 26, targetSdk 37. Cloud Release unsigned chưa thể cài. Ba APK Debug sử dụng chữ ký phát triển. Kiểm tra lại SHA bằng SHA256SUMS.txt và kiểm tra chứng thư theo MANUAL_SETUP_CHECKLIST.md. SHA-256 tệp APK khác SHA-256 chứng thư ký.
 
-| Tệp | Package | Ký | Byte | SHA-256 |
-|---|---|---|---:|---|
-| `ScamShieldVN-guest-debug.apk` | vn.scamshield.guest | Debug | 92786648 | `EA6ADD351BB071A3C72C60F92986283697760F92DEF3215F9D2926DB71084D34` |
-| `ScamShieldVN-demo-debug.apk` | vn.scamshield.demo | Debug | 92743654 | `FDAFA7C6F9F664E5BA28B1CC397386656579C693274161F6842734DC8E4505FF` |
-| `ScamShieldVN-cloud-debug.apk` | vn.scamshield | Debug | 92745662 | `9F0A4ABE32383543DC240815DC7907E9D6CF74799E1379251318049E2F3A23A0` |
-| `ScamShieldVN-cloud-release-unsigned.apk` | vn.scamshield | Chưa ký | 84125686 | `BC9B9B59826E90E4FAF9ABB3DC20E193087267DB549485116FEE681B06F8AE96` |
+| Tệp | Package | Byte | SHA-256 |
+|---|---|---:|---|
+| ScamShieldVN-guest-debug.apk | vn.scamshield.guest | 92808706 | 4EB9E53AC70D39B8F50D5AB71A38C8799264EA024D49EE9D6AF94EA0D9D421D9 |
+| ScamShieldVN-demo-debug.apk | vn.scamshield.demo | 92809198 | 1AEE78D623AA3BC5D57F44BAE4E8C7A265EDFFD0E1D7179D7C3BB53412A4FA28 |
+| ScamShieldVN-cloud-debug.apk | vn.scamshield | 94554575 | BCD15AD0FA33464AC711BF80CA14DC8A18220F62B65D612372530B2EF50C3B73 |
+| ScamShieldVN-cloud-release-unsigned.apk | vn.scamshield | 85598711 | E8662001B9416419F9C26F404A9A12A416A8908FD3FB548AB45B5D02A8C22FE8 |
 
-Kết quả kiểm tra bằng aapt, apksigner và tools/qa/verify_apks.py xác nhận package, phiên bản, quyền, cờ debuggable, tính toàn vẹn ZIP, cấu hình Firebase và provider theo loại bản dựng. Ba bản Debug cài được trên AVD API 36 và có SHA-256 sau cài khớp bảng trên. Release chưa ký, không cài trực tiếp. Chưa có khóa phát hành chính thức. Sau khi ký bằng khóa của nhóm phải tính lại SHA-256, kiểm tra chứng thư và nghiệm thu trên máy riêng.
+Guest chạy offline. Demo dùng Emulator qua 10.0.2.2. Cloud có thể truy cập dịch vụ thật, không dùng để ghi mẫu vào production. Không có chứng thư phát hành được cấp phép. APK cũ không tự nhận cấu hình OAuth sau khi sửa Console.
 
-Guest dùng ngoại tuyến. Demo chỉ dành cho Auth và Firestore Emulator. Cloud có kết nối thật, không dùng để tạo phiếu mẫu. Khi nhận bộ nộp, so từng tệp bằng Get-FileHash với SHA256SUMS.txt đi kèm. Không chạy lại công cụ ghi checksum vào bản nhận trước khi đối chiếu. Không cài đè bản khác chữ ký hoặc gỡ ứng dụng để xử lý xung đột.
+## Đối chiếu kích thước
 
----
-
-## Lưu trữ lịch sử PR #5 · Không dùng mã băm dưới đây cho bộ nộp Nhóm 11
-
-### APK ScamShield VN 0.5 · versionCode 4
-
-## Nguồn và nơi nhận
-
-Mã ứng dụng được kiểm thử ở fcaba0a, bao gồm aa93efa. Các commit tiếp theo trong PR #5 chỉ dành cho công cụ kiểm thử và tài liệu. Đối chiếu bằng git diff fcaba0a HEAD -- app/src/main app/build.gradle.kts gradle và kiểm tra riêng thay đổi test ở app/src/androidTest. Ma trận bên dưới là bằng chứng **trước merge**. APK kiểm thử ở app/build/outputs/final-qa/ trên máy build. Không đưa APK và cấu hình riêng vào Git.
-
-Bộ bàn giao cuối cùng ở D:\ScamShieldVN\ScamShieldVN\app\build\outputs\handoff\. Dùng **APK_MANIFEST.md và SHA256SUMS.txt trong cùng thư mục với APK** để xác định SHA main thực tế và kiểm tra file. Khi nhận mã qua GitHub, tra [PR #5](https://github.com/ThanhThiennn/ScamShieldVN/pull/5) để xác nhận merge và mã nguồn. Bản dựng lại có thể khác byte do công cụ và chữ ký. Không suy từ tên tệp ra nguồn hay trạng thái ký.
-
-## Có chữ ký Debug, chỉ dùng kiểm thử
-
-| Tệp | Package | SHA-256 tham chiếu fcaba0a |
-|---|---|---|
-| ScamShieldVN-guest-debug.apk | vn.scamshield.guest | DB4CD42EFC1821A2721334F38F52487CD535C54CE9B2B2C0DAF394EC5F5DD2A8 |
-| ScamShieldVN-demo-debug.apk | vn.scamshield.demo | E05CFB883B4886C3C3FD0202740086DCD27C7ABE7B0957284C98B5F6D7DB8124 |
-| ScamShieldVN-cloud-debug.apk | vn.scamshield | 4215D0BB41FF4B6646881FE2836492E4A7E2693E07B63F21694A879880B2D9C6 |
-
-## Release chưa ký, không cài trực tiếp
-
-ScamShieldVN-cloud-release-unsigned.apk, vn.scamshield, SHA-256 tham chiếu fcaba0a `5087E339E3913F27B26B09CD55CD37FB03F1F02F5D72AD1DA6944F536987F76A`. Không có cấu hình ký release hoặc keystore được cấu hình trong kho. Xem [quy trình ký](docs/DEVICE_AND_INTEGRITY.md). Sau ký phải xác minh lại chứng thư và checksum. Không dùng debug key, không cài đè khi chữ ký không tương thích.
-
-## Kiểm tra trước khi cài
-
-Android API 26 trở lên, target 37. Dùng python tools/qa/verify_apks.py THU_MUC trên Windows cho đúng bốn tệp 0.5, công cụ ghi lại SHA256SUMS.txt sau khi xác minh. Để đối chiếu tệp nhận được, dùng Get-FileHash trước và giữ bản checksum gốc ở nơi tin cậy. Guest không có dự án cloud, Demo chỉ dùng Emulator và Cloud dùng đúng scamshieldvn-mmb. Cả bốn tắt Gemini và FCM nền. Không triển khai thêm tài nguyên. Xem [kiểm thử thực tế](PROGRESS.md).
+| Tệp | 0.7 (byte) | 0.8 (byte) | Chênh lệch |
+|---|---:|---:|---:|
+| ScamShieldVN-guest-debug.apk | 92808706 | 92808706 | +0 |
+| ScamShieldVN-demo-debug.apk | 92809190 | 92809198 | +8 |
+| ScamShieldVN-cloud-debug.apk | 94538187 | 94554575 | +16388 |
+| ScamShieldVN-cloud-release-unsigned.apk | 85582439 | 85598711 | +16272 |

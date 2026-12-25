@@ -19,6 +19,7 @@ import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.channels.Channel
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
@@ -77,6 +78,228 @@ class LocalFirebaseTest {
             scan.viewModelScope.coroutineContext.job.cancelAndJoin()
             family.viewModelScope.coroutineContext.job.cancelAndJoin()
             room.close()
+        }
+    }
+
+    @Test fun syntheticWebRiskOnFunctionsEmulator() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        assumeTrue(androidx.test.platform.app.InstrumentationRegistry.getArguments()
+            .getString("localFunctions") == "synthetic")
+        runBlocking {
+            // The Functions SDK also initializes Firebase Installations, which needs a real API key.
+            // Exercise the callable HTTP protocol strictly against the local demo instead.
+            suspend fun fixture(value: String, status: Int): String = withContext(Dispatchers.IO) {
+                val host = BuildConfig.DEMO_HOST
+                check(host == "10.0.2.2" || host == "127.0.0.1")
+                val endpoint = URL("http://$host:5001/demo-scamshield-vn/asia-southeast1/webRiskFixture")
+                val connection = endpoint.openConnection() as java.net.HttpURLConnection
+                try {
+                    connection.instanceFollowRedirects = false
+                    connection.connectTimeout = 5_000
+                    connection.readTimeout = 20_000
+                    connection.requestMethod = "POST"
+                    connection.doOutput = true
+                    connection.setRequestProperty("Content-Type", "application/json")
+                    auth.currentUser?.let { user ->
+                        val proof = requireNotNull(user.getIdToken(false).await().token)
+                        connection.setRequestProperty("Authorization", "Bearer $proof")
+                    }
+                    val body = JSONObject().put("data", JSONObject().put("sample", value))
+                    connection.outputStream.use { it.write(body.toString().toByteArray()) }
+                    assertEquals(status, connection.responseCode)
+                    val stream = if (status == 200) connection.inputStream else connection.errorStream
+                    val response = JSONObject(stream.bufferedReader().use { it.readText() })
+                    if (status != 200) return@withContext response.getJSONObject("error").getString("status")
+                    val result = response.getJSONObject("result")
+                    check(result.getBoolean("mock"))
+                    result.getString("verdict")
+                } finally {
+                    connection.disconnect()
+                }
+            }
+            try {
+                auth.signOut()
+                assertEquals("PERMISSION_DENIED", fixture("flag", 403))
+                register()
+                assertEquals("MATCH", fixture("flag", 200))
+                assertEquals("NO_MATCH", fixture("unlisted", 200))
+                assertEquals("INVALID_ARGUMENT", fixture("url", 400))
+            } finally { auth.signOut() }
+        }
+    }
+
+    @Test fun accountRepositoryReauthAndSwitch() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        val repo = FirebaseAccounts(auth)
+        runBlocking {
+            try {
+                val address = "qa-" + UUID.randomUUID() + "@example.test"
+                val secret = UUID.randomUUID().toString()
+                val a = repo.register(address, secret).getOrThrow()
+                assertFalse(a.verified)
+                assertTrue("password" in a.methods)
+                repo.logout().getOrThrow()
+                assertNull(repo.session.value)
+                assertTrue(repo.login(address, secret.reversed()).isFailure)
+                val again = repo.login(address, secret).getOrThrow()
+                assertEquals(a.uid, again.uid)
+                assertEquals(a.createdAt, again.createdAt)
+                val proof = com.google.firebase.auth.EmailAuthProvider.getCredential(address, secret)
+                repo.reauthenticate(a.uid, proof)
+                repo.logout().getOrThrow()
+                val b = register()
+                assertTrue(runCatching { repo.reauthenticate(a.uid, proof) }.isFailure)
+                assertEquals(b, repo.refreshAccount().getOrThrow().uid)
+                assertTrue(repo.session.value!!.verified)
+            } finally {
+                auth.signOut()
+                repo.close()
+            }
+        }
+    }
+
+    @Test fun reviewedPlanRoundTrip() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        assumeTrue(androidx.test.platform.app.InstrumentationRegistry.getArguments()
+            .getString("publishedPlan") == "synthetic")
+        runBlocking {
+            val cache = AndroidPlanCache(ApplicationProvider.getApplicationContext())
+            val scan = RuleEngine().analyzeText("Gửi mã OTP ngay").getOrThrow()
+            try {
+                repeat(2) {
+                    val uid = register()
+                    val repo = ExplanationRepository({ auth.currentUser?.uid == it },
+                        android.os.SystemClock::elapsedRealtime, cache, "demo") { _, _ ->
+                        error("No model in Demo")
+                    }
+                    val start = android.os.SystemClock.elapsedRealtimeNanos()
+                    val shared = repo.explain(scan, uid) { true }
+                    val afterShared = android.os.SystemClock.elapsedRealtimeNanos()
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.SHARED,
+                        (shared as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    val beforeRoom = android.os.SystemClock.elapsedRealtimeNanos()
+                    val offline = repo.explain(scan, uid) { false }
+                    val afterRoom = android.os.SystemClock.elapsedRealtimeNanos()
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.ROOM,
+                        (offline as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    // A distinct synthetic payload is absent from the emulator. Never call a network model.
+                    val other = RuleEngine().analyzeText("Gửi cho tôi: mã OTP").getOrThrow()
+                    var calls = 0
+                    val mock = ExplanationRepository({ auth.currentUser?.uid == it },
+                        android.os.SystemClock::elapsedRealtime, cache, "demo") { _, input ->
+                        calls++
+                        input.demoJson()
+                    }
+                    val beforeMiss = android.os.SystemClock.elapsedRealtimeNanos()
+                    val fresh = mock.explain(other, uid) { true }
+                    val afterMiss = android.os.SystemClock.elapsedRealtimeNanos()
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.FRESH,
+                        (fresh as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    assertEquals(vn.scamshield.feature.scan.ExplanationSource.ROOM,
+                        (mock.explain(other, uid) { false } as vn.scamshield.feature.scan.GeminiOutcome.Explained).source)
+                    assertEquals(1, calls)
+                    android.util.Log.i("ShieldCacheQA", "sharedUs=${(afterShared - start) / 1000} " +
+                        "roomUs=${(afterRoom - beforeRoom) / 1000} mockMissUs=${(afterMiss - beforeMiss) / 1000}")
+                    auth.signOut()
+                    assertTrue(repo.explain(scan, uid) { false } is vn.scamshield.feature.scan.GeminiOutcome.Failed)
+                }
+            } finally { auth.signOut() }
+        }
+    }
+
+    @Test fun repositoryCannotReuseThePreviousSession() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        runBlocking {
+            try {
+                val owner = register()
+                val reports = FirestoreCommunity(owner)
+                val family = FirestoreFamily(owner)
+                val viewer = register()
+                assertTrue(reports.reports(null).isFailure)
+                assertTrue(family.invite(viewer).isFailure)
+                assertTrue(runCatching { family.links().first() }.isFailure)
+                auth.signOut()
+                assertTrue(reports.reports(null).isFailure)
+                assertTrue(family.markRead("notARealAlert").isFailure)
+                assertTrue(runCatching { family.alerts().first() }.isFailure)
+            } finally { auth.signOut() }
+        }
+    }
+
+    @Test fun highQueueRetryHasOneDelivery() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        runBlocking {
+            val room = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), HistoryDatabase::class.java).build()
+            try {
+                withTimeout(60_000) {
+                    val a = register()
+                    val b = register()
+                    val sender = FirestoreFamily(a)
+                    val receiver = FirestoreFamily(b)
+                    receiver.invite(a).getOrThrow()
+                    login(a)
+                    sender.respond(sender.links().first { !it.offline }.rows.single(), true).getOrThrow()
+                    val scan = ScanViewModel(RoomHistory(room.scans(), "user:$a"))
+                    val family = FamilyViewModel(a, sender)
+                    val started = CompletableDeferred<Unit>()
+                    val release = CompletableDeferred<Unit>()
+                    val outcomes = Channel<String?>(Channel.UNLIMITED)
+                    val collector = launch(start = CoroutineStart.UNDISPATCHED) {
+                        scan.highRiskEvents.collect {
+                            started.complete(Unit)
+                            release.await()
+                            outcomes.send(family.highRisk())
+                        }
+                    }
+                    try {
+                        withContext(Dispatchers.Main) {
+                            assertTrue(scan.prepareDraft("Bạn trúng thưởng! Gửi OTP ngay", false))
+                            assertTrue(scan.analyze(false))
+                            started.await()
+                            assertTrue(scan.analyze(false))
+                            assertTrue(scan.analyze(false))
+                            val id = checkNotNull(scan.selected).id
+                            assertTrue(scan.familyAlertRetry)
+                            assertEquals(id, scan.familyAlertConfirmationId)
+                            release.complete(Unit)
+                            assertTrue(outcomes.receive().orEmpty().contains("1/1"))
+                            assertTrue(outcomes.receive().orEmpty().contains("0/1"))
+                            scan.confirmFamilyAlert(id)
+                            scan.confirmFamilyAlert(id)
+                            assertNull(scan.familyAlertConfirmationId)
+                            assertFalse(scan.familyAlertRetry)
+                            assertTrue(outcomes.receive().orEmpty().contains("0/1"))
+                        }
+                        login(b)
+                        assertEquals(a, receiver.alerts().first { !it.offline }.rows.single().sender)
+                    } finally {
+                        collector.cancelAndJoin()
+                        scan.viewModelScope.coroutineContext.job.cancelAndJoin()
+                        family.viewModelScope.coroutineContext.job.cancelAndJoin()
+                    }
+                }
+            } finally {
+                auth.signOut()
+                room.close()
+            }
+        }
+    }
+
+    @Test fun bankLookupRejectsPartialKeys() {
+        assumeTrue(BuildConfig.LOCAL_FIREBASE && BuildConfig.APPLICATION_ID == "vn.scamshield.demo")
+        runBlocking {
+            try {
+                val repo = FirestoreCommunity(register())
+                val account = "00123456"
+                repo.submitReport(ReportInput(Target.BANK_ACCOUNT, account, ReportReason.JOBS.name)).getOrThrow()
+                fun targets(s: String) = UrlReportTarget.extract(ScanInput(ScanType.MESSAGE, "STK $s"))
+                for (bad in listOf("$account-789", "$account.789", "${account}ABC", "$account/0900000000")) {
+                    assertTrue(targets(bad).isEmpty())
+                }
+                assertEquals(1, repo.lookupTargets(targets("0012 3456")).getOrThrow())
+            } finally {
+                auth.signOut()
+            }
         }
     }
 

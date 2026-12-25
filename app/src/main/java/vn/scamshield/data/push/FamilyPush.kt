@@ -34,7 +34,7 @@ object FamilyPush {
 
     private fun verified(uid: String): Boolean {
         val user = FirebaseAuth.getInstance().currentUser
-        return user != null && user.uid == uid && user.isEmailVerified
+        return user != null && user.uid == uid && user.isEmailVerified && !user.email.isNullOrBlank()
     }
 
     private suspend fun request(action: String, device: String, extra: Map<String, String> = emptyMap()) {
@@ -91,6 +91,10 @@ object FamilyPush {
         if (!BuildConfig.PUSH_ENABLED) return
         val device = binding(uid) ?: return
         prefs.edit { clear() }
+        context.getSharedPreferences("push-receipts", Context.MODE_PRIVATE).edit {
+            remove("ids-$device")
+            remove("ids")
+        }
         state.value = Registration.OFF
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.activeNotifications.filter { it.notification.channelId == "family_alerts" }

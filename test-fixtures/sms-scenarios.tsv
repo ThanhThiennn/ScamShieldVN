@@ -1,0 +1,30 @@
+G2.1	Tuyển cộng tác viên online, làm nhiệm vụ nhận hoa hồng. Bạn cần nạp tiền trước để bắt đầu.
+G2.1	Bạn phải nạp thêm tiền để hoàn thành nhiệm vụ cuối cùng và rút toàn bộ hoa hồng.
+G2.2	Đầu tư tài chính cam kết lợi nhuận 30% mỗi ngày, không có rủi ro.
+G2.2	Muốn rút tiền đầu tư, bạn phải nộp thêm phí xác minh tài khoản.
+G2.3	Vay tiền online không cần thế chấp, chuyển phí bảo hiểm trước khi giải ngân.
+G2.4 OTP_REQUEST	Tôi chuyển nhầm tiền cho bạn. Hãy cung cấp OTP để thực hiện hoàn trả.
+LOW	Công ty tuyển nhân viên bán hàng, phỏng vấn trực tiếp, không thu bất kỳ khoản phí nào.
+LOW	Đầu tư chứng khoán có rủi ro, lợi nhuận không được bảo đảm.
+G3.2	Hãy tải file APK được gửi kèm để cập nhật ứng dụng VNeID.
+REMOTE_ACCESS	Cài ứng dụng hỗ trợ từ xa và cấp quyền điều khiển điện thoại để xác minh tài khoản.
+G3.3 OTP_REQUEST	Ngân hàng yêu cầu đăng nhập tại https://bank-login.example và cung cấp OTP.
+G3.1	Người quen gọi video mượn tiền gấp nhưng không đồng ý xác minh danh tính.
+G3.4	Người mua gửi ảnh biên lai nhưng tài khoản của tôi chưa nhận được tiền.
+LOW	File APK này là bản kiểm thử ứng dụng Android do nhóm phát triển nội bộ xây dựng.
+LOW	Không cài đặt APK từ nguồn không rõ ràng để tránh bị lừa đảo.
+G4.1	Anh gửi quà từ nước ngoài về cho em. Em cần đóng phí hải quan trước để nhận quà.
+G4.1	Anh muốn chúng ta cùng đầu tư để xây dựng tương lai. Em hãy chuyển tiền vào tài khoản được chỉ định.
+G4.2	Vé máy bay giá rẻ đặc biệt, yêu cầu chuyển toàn bộ tiền ngay và không hỗ trợ hoàn trả.
+G4.2	Điện thoại giảm giá 90%, phải đặt cọc ngay để giữ hàng, không được kiểm tra sản phẩm.
+G4.2	Dịch vụ làm visa bảo đảm thành công, yêu cầu chuyển phí trước nhưng không cung cấp hợp đồng.
+G4.3	Hãy chuyển tiền từ thiện ngay vào tài khoản cá nhân này, không cần xác minh thông tin.
+LOW	Đơn hàng của bạn hỗ trợ thanh toán khi nhận hàng và kiểm tra sản phẩm trước khi thanh toán.
+LOW	Chương trình từ thiện công khai thông tin tổ chức, mục đích và báo cáo thu chi.
+LOW	Cảm ơn em đã quan tâm. Cuối tuần chúng ta gặp nhau uống cà phê nhé.
+G1.1	Cong an yeu cau chuyen tien gap de xac minh tai khoan.
+OTP_REQUEST	Vui lòng cung cấp O.T.P để xác minh.
+LOW	Không cung cấp mật khẩu hoặc OTP cho bất kỳ ai.
+LOW	Cảnh báo: Kẻ gian thường giả danh ngân hàng để yêu cầu chuyển tiền.
+G1.2 G3.2 OTP_REQUEST	Tôi là nhân viên ngân hàng. Hãy tải APK và cung cấp OTP để nhận khoản đầu tư.
+LOW	Chuyển khoản thành công. Cảm ơn bạn đã thanh toán đơn hàng.

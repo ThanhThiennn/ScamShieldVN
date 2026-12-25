@@ -14,7 +14,9 @@ import vn.scamshield.domain.*
 data class HistoryState(
     val rows: List<ScanResult> = emptyList(),
     val loading: Boolean = true,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    val query: HistoryQuery = HistoryQuery(),
+    val more: Boolean = false
 )
 
 class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
@@ -41,7 +43,21 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000, 0), HistoryState())
 
-    val history = observe(repository::observeHistory)
+    private val query = MutableStateFlow(HistoryQuery())
+    fun selectPage(value: HistoryQuery) { query.value = value }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val history = combine(query, retry) { q, _ -> q }.transformLatest { q ->
+        emit(HistoryState(query = q))
+        repository.observeHistory(q).collect { result ->
+            val rows = result.getOrDefault(emptyList())
+            if (result.isSuccess && rows.isEmpty() && q.page > 0) {
+                query.compareAndSet(q, q.copy(page = 0))
+            } else {
+                emit(HistoryState(rows.take(HISTORY_PAGE), false, result.isFailure, q, rows.size > HISTORY_PAGE))
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000, 0), HistoryState())
     val recent = observe(repository::observeRecent)
 
     fun reload() { retry.value++ }
@@ -72,6 +88,8 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
     private var communityLookup by mutableStateOf<Any?>(null)
     internal val checkingCommunity get() = communityLookup != null
     internal var familyAlertConfirmationId by mutableStateOf<String?>(null)
+        private set
+    internal var familyAlertRetry by mutableStateOf(false)
         private set
     private var analyzedQrDestination by mutableStateOf<URI?>(null)
 
@@ -116,7 +134,7 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
             UrlRules.qrDestination(draft.first.text) else null
         showResult(scan, targets, destination)
         save(scan)
-        if (FamilyPolicy.shouldNotify(scan.level, scan.type)) highRisk.tryEmit(Unit)
+        if (FamilyPolicy.shouldNotify(scan.level, scan.type)) requestAlert(scan.id)
         return true
     }
 
@@ -145,16 +163,27 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
             selected = next
             save(next)
             if (previous.level != Level.HIGH && FamilyPolicy.shouldNotify(next.level, next.type)) {
-                if (votes >= COMMUNITY_STRONG_VOTE_THRESHOLD) highRisk.tryEmit(Unit)
+                if (votes >= COMMUNITY_STRONG_VOTE_THRESHOLD) requestAlert(next.id)
                 else familyAlertConfirmationId = next.id
             }
         }
     }
 
+    private fun requestAlert(resultId: String) {
+        // Never replay a backlog. Only the current result can offer a manual retry.
+        if (highRisk.subscriptionCount.value > 0 && highRisk.tryEmit(Unit)) {
+            familyAlertConfirmationId = null
+            familyAlertRetry = false
+        } else {
+            familyAlertConfirmationId = resultId
+            familyAlertRetry = true
+        }
+    }
+
     internal fun confirmFamilyAlert(resultId: String) {
         if (selected?.id != resultId || familyAlertConfirmationId != resultId) return
-        if (highRisk.tryEmit(Unit)) familyAlertConfirmationId = null
-        else warning = "Đang gửi cảnh báo khác. Vui lòng thử lại."
+        requestAlert(resultId)
+        if (familyAlertRetry) warning = "Chưa gửi được cảnh báo này. Vui lòng thử lại sau."
     }
 
     fun checkBill(expected: Long, actual: Long?) {
@@ -183,6 +212,7 @@ class ScanViewModel(private val repository: HistoryRepository) : ViewModel() {
         checkedVotes = null
         communityLookup = null
         familyAlertConfirmationId = null
+        familyAlertRetry = false
         analyzedQrDestination = qrDestination
         selected = scan
     }

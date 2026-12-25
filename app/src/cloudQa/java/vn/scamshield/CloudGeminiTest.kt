@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Explicit live QA only. Run on an isolated, signed-out installation after verifying
+ * Explicit live QA only. Run on an isolated, verified QA installation after verifying
  * Spark, AI Logic enforcement and debug registration. No token or generated text in reports.
  */
 @RunWith(AndroidJUnit4::class)
@@ -29,7 +29,7 @@ class CloudGeminiTest {
         check(BuildConfig.DEBUG && BuildConfig.GEMINI_ENABLED && !BuildConfig.LOCAL_FIREBASE)
         check(BuildConfig.APPLICATION_ID == "vn.scamshield" && !BuildConfig.PUSH_ENABLED)
         check(FirebaseApp.getInstance().options.projectId == "scamshieldvn-mmb")
-        check(FirebaseAuth.getInstance().currentUser == null)
+        check(FirebaseAuth.getInstance().currentUser?.isEmailVerified == true)
 
         val attested = runBlocking {
             runCatching {
@@ -45,6 +45,10 @@ class CloudGeminiTest {
             click("Phân tích")
             awaitVisible("80 / 100")
             awaitVisible("Giải thích trên thiết bị")
+            awaitVisible("Gemini · Thử nghiệm nội bộ")
+            val root = runner.uiAutomation.rootInActiveWindow
+            val box = descendants(root).first { it.isCheckable && it.isVisibleToUser }
+            if (!box.isChecked) check(box.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             click("Giải thích bằng Gemini")
             awaitVisible("Tóm tắt", "Dấu hiệu", "Lý do", "Khuyến nghị", timeout = 32_000)
             awaitVisible("80 / 100", backwards = true)
@@ -78,8 +82,7 @@ class CloudGeminiTest {
                     "Dịch vụ Gemini", "Gemini đã chặn", "Tối đa hai lần", "Thử lại Gemini"
                 ).firstOrNull { prefix -> text.any { it.startsWith(prefix) } }
                 check(failure == null) { "Gemini fallback: $failure" }
-                if (labels.all { label -> text.any { label in it.lineSequence().map(String::trim) } } &&
-                    text.none { it == "Giải thích trên thiết bị" }) return root
+                if (labels.all { label -> text.any { label in it.lineSequence().map(String::trim) } }) return root
             } else nodes.firstOrNull { node ->
                 val text = node.text?.toString().orEmpty()
                 node.isVisibleToUser && text == labels.first()

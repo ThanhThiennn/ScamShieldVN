@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1650" viewBox="0 0 1800 1650" role="img" xml:lang="vi">
+<title>Mời, chấp thuận và gỡ liên kết</title>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="32" y="20" width="1736" height="90" fill="#102A43" rx="16" stroke="#102A43" stroke-width="4"/>
+<text x="900.0" y="79.49" font-family="Segoe UI, Arial, sans-serif" font-size="43" font-weight="700" text-anchor="middle" fill="#FFFFFF">Mời, chấp thuận và gỡ liên kết</text>
+<rect x="27" y="135" width="396" height="102" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="225.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#214D76">Người mời A</text>
+<polyline points="225.0,237.0 225.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="476" y="135" width="396" height="102" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="674.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#075F59">Repository</text>
+<polyline points="674.0,237.0 674.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="928" y="135" width="396" height="102" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="1126.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#214D76">Firestore</text>
+<polyline points="1126.0,237.0 1126.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="1377" y="135" width="396" height="102" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="1575.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#075F59">Người nhận B</text>
+<polyline points="1575.0,237.0 1575.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="225.0,355.0 674.0,355.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="674.0,355.0 653.0,365.7 653.0,344.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="229" y="251" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="449.5" y="316.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Mời B</text>
+<polyline points="674.0,485.0 1126.0,485.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1126.0,485.0 1105.0,495.7 1105.0,474.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="678" y="381" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="425.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Tạo A~B</text>
+<text x="900.0" y="467.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">pending</text>
+<polyline points="1126.0,615.0 1575.0,615.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1575.0,615.0 1554.0,625.7 1554.0,604.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="1130" y="511" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="1350.5" y="576.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Lời mời mới</text>
+<polyline points="1575.0,745.0 1126.0,745.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="1147.0,734.3 1126.0,745.0 1147.0,755.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="1130" y="641" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="1350.5" y="706.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Chấp thuận</text>
+<rect x="85" y="792" width="1630" height="92" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="850.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#894500">Rules kiểm tra đúng B và chỉ đổi state từ pending sang active</text>
+<polyline points="1126.0,1005.0 674.0,1005.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="695.0,994.3 674.0,1005.0 695.0,1015.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="678" y="901" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="966.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Liên kết active</text>
+<polyline points="674.0,1135.0 225.0,1135.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="246.0,1124.3 225.0,1135.0 246.0,1145.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="229" y="1031" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="449.5" y="1075.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Có thể gửi</text>
+<text x="449.5" y="1117.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">cảnh báo</text>
+<polyline points="1575.0,1265.0 1126.0,1265.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="1147.0,1254.3 1126.0,1265.0 1147.0,1275.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="1130" y="1161" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="1350.5" y="1226.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Gỡ liên kết</text>
+<polyline points="674.0,1395.0 1126.0,1395.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1126.0,1395.0 1105.0,1405.7 1105.0,1384.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="678" y="1291" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="1356.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Gửi sau hủy</text>
+<polyline points="1126.0,1525.0 674.0,1525.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="695.0,1514.3 674.0,1525.0 695.0,1535.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="678" y="1421" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="1486.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Từ chối ghi</text>
+</svg>

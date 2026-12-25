@@ -6,7 +6,8 @@ service cloud.firestore {
       allow read, write: if false;
     }
     function verified() {
-      return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string;
+      return request.auth != null && request.auth.token.email_verified == true && request.auth.token.email is string
+        && request.auth.token.email.matches('[^\\s@]+@[^\\s@]+');
     }
     function uid() { return request.auth.uid; }
     function validTarget(id) {
@@ -33,6 +34,33 @@ service cloud.firestore {
     function counter() {
       return request.resource.data.keys().hasOnly(['count']) && request.resource.data.count is int
         && request.resource.data.count == (resource == null ? 1 : resource.data.count + 1);
+    }
+    // Curated cache: a direct, verified read only. Revalidate the plan on Android as well.
+    match /ai_explanation_cache/{key} {
+      function reviewed(d) {
+        let parts = d.canonical.split('[|]');
+        let ids = parts[7].split(',');
+        let p = d.plan;
+        return d.keys().hasOnly(['cacheKey','canonical','createdAt','expiresAt','plan'])
+          && d.canonical is string && d.canonical.size() <= 512
+          && parts.size() == 8 && parts[0] == '1' && parts[1] == '1' && parts[2] in ['3','4']
+          && parts[3] == 'gemini-3.5-flash-lite' && parts[4] == 'vi-VN'
+          && parts[5] in ['URL','MESSAGE'] && parts[6] in ['LOW','SUSPICIOUS','HIGH']
+          && ids.size() <= 16 && ids.size() == ids.toSet().size()
+          && ids.hasOnly(['IDENTITY','AUTHORITY','NEW_ACCOUNT','COMMUNITY','OTP_REQUEST','PRESSURE',
+            'REWARD','ADVANCE_PAYMENT','REMOTE_ACCESS','BRAND_LINK','LOOKALIKE','URL_SIGNAL',
+            'IP_LOGIN','SHORT_LINK','APK','MISLEADING_USER'])
+          && d.cacheKey == key && hashing.sha256(d.canonical).toHexString().lower() == key
+          && d.createdAt is timestamp && d.expiresAt is timestamp
+          && d.createdAt <= request.time && d.expiresAt > request.time
+          && d.expiresAt <= d.createdAt + duration.value(7, 'd')
+          && p is map && p.keys().hasOnly(['primary','secondary','action'])
+          && p.primary in ids && p.action in ids && p.action in [p.primary,p.secondary]
+          && ((ids.size() == 1 && p.secondary == 'NONE')
+              || (ids.size() > 1 && p.secondary in ids && p.secondary != p.primary));
+      }
+      allow get: if verified() && key.matches('[0-9a-f]{64}') && reviewed(resource.data);
+      allow list, write: if false;
     }
     // Admin SDK only. Device tokens and delivery claims must never reach client SDKs.
     match /pushRegistrations/{owner} {
@@ -113,7 +141,7 @@ service cloud.firestore {
     match /inbox/{recipient}/limits/{sender} {
       allow create, update: if verified() && sender == uid()
         && request.resource.data.keys().hasOnly(['event','at'])
-        && request.resource.data.at == request.time && request.resource.data.event.matches('[a-zA-Z0-9]{20}')
+        && request.resource.data.at == request.time && request.resource.data.event is string && request.resource.data.event.matches('[a-zA-Z0-9]{20}')
         && (resource == null || request.time >= resource.data.at + duration.value(60, 's'))
         && validEvent(request.resource.data.event);
       function validEvent(event) {

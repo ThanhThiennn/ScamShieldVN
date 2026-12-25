@@ -1,3 +1,133 @@
+# Kiểm thử ScamShield VN 0.8 · versionCode 7
+
+Phạm vi từ 3600785 trên feature/verified-services-20261224. Chỉ kết quả được đánh dấu PRODUCTION PASS mới là bằng chứng thật. Không có mục nào trong đợt này đạt mức đó. Tệp JVM.csv trong bộ bàn giao gồm tên bộ thử, số ca, lỗi, bỏ qua và thời gian từ XML. Tổng theo cột không phải số bài độc lập giữa các biến thể.
+
+| Cấu hình | Build offline | JVM | Lint lỗi / cảnh báo | Chữ ký |
+|---|---|---|---|---|
+| Guest Debug | PASS | 124/124 | 0 / 17 | Debug PASS |
+| Demo Debug | PASS | 124/124 | 0 / 17 | Debug PASS |
+| Cloud Debug | PASS | 124/124 | 0 / 17 | Debug PASS |
+| Cloud Release | PASS | 124/124 | 0 / 3 | Unsigned đúng chủ đích |
+
+Lượt đầu build và chạy JVM cả bốn cấu hình. Sau thay đổi riêng manifest Cloud, chạy lại Gradle Cloud Debug và Release. APK được đóng gói lại, kiểm tra mới, hai tác vụ JVM UP-TO-DATE do đầu vào test không đổi. Không đếm gấp đôi. Lint còn gợi ý phiên bản công cụ và thư viện, không nâng toolchain. Công cụ tools/qa/verify_apks.py kiểm tra package, version, SDK, chữ ký, cờ, quyền, mã provider và tệp cấu hình. Phiên bản trung gian Cloud bị từ chối bởi kiểm tra quyền quảng cáo. Bốn APK cuối PASS. So sánh SHA-256 tệp và thông tin chứng thư riêng.
+
+## Đo trên AVD API 36
+
+AVD riêng, 1080 × 2400, 420 dpi, font 100%, mạng tắt. Cài APK bằng adb install -r, so sánh SHA với tệp cài, mở một lần trước khi ghi số đo. am start -W -S, TotalTime, kiểm tra LaunchState COLD. PSS lấy từ dumpsys meminfo sau mỗi chuỗi. Đơn vị ms, kB và byte. Không trộn lần đo lịch sử với phép đối chiếu mới.
+
+| Bản | Năm lượt | Trung vị | PSS | Kích thước APK |
+|---|---|---:|---:|---:|
+| Guest 0.8 | 5498, 4865, 4177, 3759, 3039 | 4177 | 138096 | 92808706 |
+| Cloud 0.7 đo lại | 2987, 3549, 3048, 3434, 2915 | 3048 | 142446 | 94538187 |
+| Cloud 0.8 | 3185, 3233, 3198, 3055, 3235 | 3198 | 142932 | 94554575 |
+
+Mốc Cloud 0.7 đã bàn giao là 3184 ms, 143025 kB. Lượt mới thay đổi 150 ms, 486 kB và 16388 byte so với bản cũ đo trong cùng phiên. Độ phân tán của các lượt mở có giao nhau. Chưa đảo thứ tự cài và chỉ lấy một mẫu PSS, chưa đủ để xác định nguyên nhân hoặc kết luận có rò rỉ. WARM/HOT và trace luồng chính NOT RUN trong đợt này. Hai ca Guest OCR có resultMs 4969 và 4067, thời gian quan sát trạng thái tải 4967 và 3421. Không coi thời gian UI là latency thuần của mô hình.
+
+Tệp native trong APK Cloud chiếm 61.481.604 byte theo tổng kích thước nén các tệp .so ở cả hai phiên bản. DEX Debug tăng 8.299 byte. Không loại ABI vì chưa xác định thiết bị đích. Chưa bật R8 và resource shrinking do chưa có kiểm thử Release đã ký, callback OAuth và các đường SDK động. Không tuyên bố lợi ích kích thước khi chưa đo bản tối ưu.
+
+## Chất lượng phát hiện
+
+Bộ hồi quy 48 dòng, 24 mẫu rủi ro. TP 22, FP 2, TN 22, FN 2. Precision 22/24, recall 22/24 và F1 91,7%. U10 báo nhầm ở 35 vì tín hiệu APK. U11 báo nhầm ở 45 vì tên miền gần thương hiệu. U18 ở 0, riêng đường dẫn confirm chưa chứng minh hành vi. U20 ở 15 vì rút gọn che đích. Không mở trang đích, thêm ngoại lệ theo mã mẫu hay đổi ngưỡng 35/70. Các kiểm thử mới xét đường dẫn tiếng Việt có và không dấu, phần trăm, tên miền chính thức và từ dài hơn. Không suy rộng sang dữ liệu người dùng. SMS_EXPERIMENT.md trình bày nhãn gộp và giới hạn đánh giá độc lập.
+
+## Kết quả Android và máy chủ
+
+| Hạng mục | Kết quả | Phạm vi thực hiện |
+|---|---|---|
+| Android Guest | EMULATOR PASS 21/21 | API 36, 32,447 giây. Share, ảnh, QR, OCR, Room, migration và phân vùng chủ sở hữu |
+| Android Demo | EMULATOR PASS 31/31 | 48,646 giây, không bỏ qua. Thêm một lượt riêng từ chối quyền thông báo 1/1. SHA bản cài đúng với APK đã đóng gói |
+| Firestore Rules | EMULATOR PASS 27/27 | Phiên, ownership, giới hạn, kiểu, cache, người thân và cộng đồng |
+| Functions | EMULATOR PASS 3/3 | Node 22.24.0, chặn thiếu xác thực, nhận sự kiện, bỏ qua cảnh báo đã đọc |
+| FCM | MOCK PASS 7/7 | Firestore Emulator, bộ gửi thay thế, kiểm tra lại quyền khi thử lại |
+| Safe Browsing v5 | MOCK PASS 11/11 | Lượt đầu 9/11. Đã sửa phạm vi biến hạn chờ và kiểm tra lại. Ca Demo dùng phản hồi tổng hợp từ Functions cục bộ |
+| SQLite | PASS | So sánh schema, 2 chủ × 1000 dòng, truy vấn phân trang và hết hạn. Xem DATABASE_TEST_REPORT.md |
+| SMS nghiên cứu | PASS 5/5 kiểm thử Python | Đánh giá lại theo nhóm. Chưa đủ bằng chứng dùng cho nhận diện lừa đảo. LiteRT trên Android NOT RUN |
+
+### Giao diện trên API 36
+
+- EMULATOR PASS Guest ngoại tuyến. Mẫu SMS 80, URL 30, lịch sử, lời nhắc camera QR, chọn biên lai, giới hạn truy cập cộng đồng và người thân, luyện phản xạ. Demo hiển thị rõ mô phỏng, tại máy, không gọi API. Ảnh demo_gate.png trong Hinh_anh.
+- EMULATOR PASS Cloud Debug ngoại tuyến. Google và Facebook hiển thị chưa khả dụng. Kiểm tra chế độ sáng và chế độ tối chữ 130%, vào Guest, nhãn hiện và ẩn mật khẩu, báo lỗi email trống, điều hướng quên mật khẩu và đăng ký. Lượt tự động đầu chọn nhầm tiêu đề, sau khi chọn đúng nút đã xác minh lại và chụp login_error.png, reset.png và signup.png. Không gửi thư thật. Kiểm tra nhãn qua UI Automator chưa thay thế đánh giá giọng đọc, thứ tự focus và thao tác TalkBack trực tiếp.
+- Bộ đệm sự kiện trên AVD thử nghiệm không ghi nhận am_crash hoặc am_anr của vn.scamshield trong các lần kiểm tra. Chỉ kết luận theo cửa sổ quan sát. Không thu thập nhật ký chứa thông tin đăng nhập.
+
+### Phạm vi chưa đạt
+
+BLOCKED_MANUAL với Google, Facebook, liên kết thật, điện thoại, TalkBack, khóa nhóm, App Check Release, Safe Browsing thật, FCM nền, IAM, Rules và cache production. Cloud Functions production BLOCKED_BUDGET. Gemini thật NOT RUN theo phân công. Không đổi cấu hình, prompt, model hoặc cờ Gemini. Chưa kiểm tra lại trạng thái thanh toán trực tuyến. Không triển khai hay bật dịch vụ trả phí. Chi tiết và điều kiện thử lại trong MANUAL_SETUP_CHECKLIST.md.
+
+---
+
+# Nghiệm thu nội bộ 0.7 · 24/12/2026
+
+Mã ứng dụng 347fe97 và 3811b8b. Backend bổ sung 090dc88. Cùng bộ JVM cho bốn cấu hình, không cộng số ca giữa các cấu hình. XML cho thấy không có ca bị bỏ qua. Các cảnh báo Lint chỉ thuộc AndroidGradlePluginVersion, GradleDependency và NewerVersionAvailable. Không nâng toolchain.
+
+| Cấu hình | Build | JVM | Lint lỗi / cảnh báo | Cài đặt, chữ ký |
+|---|---|---|---|---|
+| Guest Debug | PASS | 118/118 | 0 / 17 | PASS AVD, Debug |
+| Demo Debug | PASS | 118/118 | 0 / 17 | PASS AVD, Debug |
+| Cloud Debug | PASS | 118/118 | 0 / 17 | PASS AVD, Debug |
+| Cloud Release | PASS | 118/118 | 0 / 3 | Unsigned, BLOCKED cài đặt |
+
+## Hồi quy 0.7
+
+- Guest PASS 21/21 trong 41,425 giây, gồm Room, QR, OCR, chia sẻ và các mẫu luật. Mẫu SMS 80 điểm, giải thích cục bộ. Không có thao tác Gemini.
+- Demo PASS 30/30 trong 66,225 giây gồm 21 ca chung và 9 ca LocalFirebaseTest. Từ chối thông báo PASS 1/1 riêng. Lượt đầu FAIL 29/30 vì Firebase Functions SDK đòi khóa hợp lệ. Chỉ đổi lớp kiểm thử sang giao thức HTTP callable của Firebase trên địa chỉ Emulator cố định, cấm chuyển hướng. Không dùng khóa production. Hàm demo trả 403 với yêu cầu không xác thực, 200 với hai mẫu và 400 khi sai mã. Màn hình mô phỏng SMS 80 điểm PASS.
+- Cloud Debug PASS ngoại tuyến cho truy cập biểu mẫu, trạng thái chưa cấu hình, tiếp tục làm khách, giao diện tối và chữ 130%. Google, Facebook, liên kết thật, thử hủy trên trình chọn, tài khoản bị vô hiệu hóa và thu hồi phiên thật BLOCKED. Chỉ kiểm tra logic bằng đối tượng thay thế. TalkBack đầy đủ NOT RUN.
+- Firestore Rules 25/25, handler 6/6, Functions Emulator 2/2, Safe Browsing dùng mạng giả lập 7/7 PASS. Python 3/3 PASS. Xem SECURITY_TEST_REPORT.md, DATABASE_TEST_REPORT.md và SMS_EXPERIMENT.md.
+- Gemini thật NOT RUN theo phân công. Hồi quy bằng mock và cache. Gửi FCM thật, đánh giá phần cứng, ký phát hành và kiểm tra API Safe Browsing thật BLOCKED. Không thấy thiết bị vật lý có quyền ADB. Không quan sát sự kiện am_crash hoặc am_anr của ứng dụng trong bộ đệm AVD ở các mốc kiểm tra. Đây không phải cam kết không có lỗi ở mọi tình huống.
+
+## Đo AVD
+
+Android API 36, 1080 × 2400, 420 dpi, chữ 100%, ngoại tuyến. Kiểm tra SHA của bản cài. Sau một lần chạy trước, đo TotalTime của am start -W -S, chỉ lấy LaunchState COLD. Cloud đo 0.6 rồi đến 0.7, không đảo thứ tự, không mở hộp thoại nhà cung cấp. Lấy một mẫu PSS bằng dumpsys meminfo sau mỗi loạt.
+
+| APK | 5 lần COLD (ms) | Trung vị (ms) | PSS (kB) | Byte |
+|---|---|---:|---:|---:|
+| Cloud 0.6 | 3104, 3056, 4395, 2974, 3081 | 3081 | 139578 | 92778430 |
+| Cloud 0.7 | 3074, 3287, 3184, 3046, 3472 | 3184 | 143025 | 94538187 |
+| Guest 0.7 | 5614, 5271, 3795, 3949, 3593 | 3949 | 138623 | 92808706 |
+
+Cloud tăng 1.759.757 byte và trung vị quan sát tăng 103 ms. Chưa thể kết luận phần nào gây ra chênh lệch. Hai lượt Guest OCR có resultMs 7870 và 4727, observedLoadingMs 7861 và 4087. Chưa đo riêng chi phí giải mã hoặc suy luận, chưa có bằng chứng cải thiện. Kiểm tra mã cho thấy không thêm khởi tạo SDK đăng nhập vào luồng Guest, Facebook được khởi tạo theo thao tác. Chưa ghi trace main thread. Truy vấn Room và lược đồ giữ nguyên.
+
+Bộ 48 mẫu ở ngưỡng 35 có TP 22, FP 2, TN 22, FN 2. Precision, recall và F1 đều 91,7%. U10 (35) và U11 (45) báo nhầm do tệp APK và tín hiệu thương hiệu. U18 (0) và U20 (15) bỏ sót vì đường dẫn xác nhận thiếu bối cảnh và URL rút gọn che đích. Không chỉnh ngưỡng 35/70 theo bộ hồi quy.
+
+---
+
+# Nghiệm thu nội bộ ScamShield VN 0.6 · 24/12/2026
+
+Cơ sở 6f4d620, thay đổi ứng dụng đến c2b0586. Chỉ các kiểm tra đã quan sát mới có nhãn PASS. Bộ dữ liệu minh họa tổng hợp. Xem DATABASE_TEST_REPORT.md và SECURITY_TEST_REPORT.md để kiểm tra giới hạn từng phép thử.
+
+| Hạng mục | Trạng thái | Kết quả |
+|---|---|---|
+| Gradle offline | PASS | Guest, Demo, Cloud Debug và Cloud Release. 111/111 JVM mỗi cấu hình, không cộng thành 444 ca khác nhau. XML tổng hợp trong JVM.csv của gói bàn giao. |
+| Lint | PASS | 0 lỗi. 4 cảnh báo mỗi Debug và 3 ở Release. Không đổi thư viện chỉ để hết cảnh báo. |
+| Đóng gói | PASS | APK 0.6 code 5, ba Debug cài đúng SHA-256. Release xác nhận chưa ký. Không có lớp probe Cloud trong APK chính. |
+| Guest | PASS | Instrumentation 21/21. Mẫu 80 điểm, giải thích cục bộ và không có Gemini trên giao diện. |
+| Demo | PASS | 28/28 và 1/1 ca chạy lại khi từ chối quyền. Mô phỏng AI được gắn nhãn. |
+| Cloud Debug ngoại tuyến | PASS | Ca giao diện chấm 80 và yêu cầu xác minh. Không nhập tài khoản. |
+| Firestore, FCM giả lập, Functions | PASS | 24/24 Rules, 5/5 handler, 2 kiểm tra Functions cục bộ. |
+| Gemini thật | BLOCKED | Chưa xác nhận điều kiện và phiên thử. Chỉ công nhận nguồn FRESH, loại ROOM và SHARED. Probe đã biên dịch, chưa chạy. |
+| Hai tài khoản Cloud thật, FCM nền | NOT RUN | Chỉ dùng Auth, Firestore và Functions Emulator để kiểm thử dịch vụ. Không có máy chủ FCM được duyệt. |
+| Thiết bị vật lý, Release ký chính thức | BLOCKED | Thiếu phần cứng ADB được cấp quyền và khóa phát hành. |
+| Safe Browsing và LiteRT trong APK | NOT RUN | Chưa tích hợp. Thiếu máy chủ giữ khóa phù hợp và bộ nhãn riêng cho gian lận. |
+| TalkBack, chữ lớn, tối, camera vật lý | NOT RUN | Ảnh minh họa đánh số trong bộ cũ là chứng cứ 0.5. Không gọi đây là kết quả hồi quy trên 0.6. |
+
+## Hiệu năng
+
+AVD API 36, 1080 × 2400, 420 dpi, chữ 100%, không có mạng mặc định, Guest Debug. Cài lại giữ dữ liệu, kiểm tra SHA từng lượt rồi đọc LaunchState và TotalTime của am start -W -S. Hai bản 0.5 cài xen kẽ. Bản 0.6 đo sau bằng cùng thủ tục. Một lượt mở ấm, nóng, chia sẻ hai ảnh và một mẫu PSS mỗi bản.
+
+| APK | COLD 5 lần (ms) | Trung vị | WARM | HOT | Chờ giao diện OCR lần đầu / thay ảnh (ms) | PSS (kB) |
+|---|---|---:|---:|---:|---|---:|
+| 9a79099 | 5747, 5542, 4558, 6301, 4732 | 5542 | 2549 | 3152 | 18497 / 11726 | 135090 |
+| 6f4d620 | 4797, 4839, 4569, 5031, 4657 | 4797 | 1939 | 657 | 17560 / 12003 | 135830 |
+| 0.6 | 4693, 4788, 4848, 5254, 4967 | 4848 | 1955 | 348 | 17895 / 11679 | 136752 |
+
+Không tái hiện mức tăng cũ 2976 → 6072 ms. Chênh 51 ms không đủ chứng minh thay đổi hiệu năng. Guest không cần Firebase và không tải Gemini. Room chỉ đọc một bản ghi gần nhất cho trang chủ. Không quy độ trễ cho các thành phần này khi chưa có trace. Cần đo trên máy thật, cố định trạng thái biên dịch, tách thời gian giải mã ảnh, ML Kit và hiển thị. Ca chia sẻ và thay ảnh đạt ở từng bản. Không thấy am_anr hoặc am_crash của vn.scamshield trong các lần kiểm tra bộ đệm sự kiện. Có sự cố SystemUI khi khởi động AVD trước đợt thử, không gán cho ứng dụng.
+
+## Bộ luật
+
+Không thay ngưỡng 35 và 70. Đã bổ sung tình huống đăng nhập, QR và miền quốc tế. Trên 48 ca hồi quy phát triển, TP 22, FP 2, TN 22, FN 2. Precision, recall và F1 đều 91,7%. Không suy rộng ra tỷ lệ phát hiện thực tế hoặc xác suất. U10 báo nhầm vì tệp APK nội bộ giả định đạt 35. U11 báo nhầm vì tên gần thương hiệu đạt 45. U18 bỏ sót vì /confirm và tên miền trung tính đạt 0. U20 bỏ sót vì chỉ có dấu hiệu rút gọn đạt 15. Không mở trang đích để kiểm chứng. Xem SMS_EXPERIMENT.md để so sánh nghiên cứu riêng với nhãn gộp khác mục tiêu.
+
+---
+
+## Mốc trước · không cộng vào số liệu 0.6
+
 # Nghiệm thu ScamShield VN 0.5 · Nhóm 11 · 24/12/2026
 
 Mã ứng dụng `be3adfa9b2ed8752b7f2a8cf9ec8e8f2f80a72aa`, mốc đối chứng `9a79099`. Windows, JDK 25, Java đích 17, Gradle Wrapper 9.6.0 offline, AGP 9.4.1, minSdk 26, compileSdk và targetSdk 37. Dữ liệu tổng hợp. Không chạy Gemini, không thay đổi dịch vụ thật.

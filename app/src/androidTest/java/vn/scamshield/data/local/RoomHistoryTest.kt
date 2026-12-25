@@ -17,7 +17,7 @@ class RoomHistoryTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val file = "room-test-${java.util.UUID.randomUUID()}.db"
     private fun open() = Room.databaseBuilder(context, HistoryDatabase::class.java, file)
-        .addMigrations(HistoryDatabase.MIGRATION_1_2).build()
+        .addMigrations(HistoryDatabase.MIGRATION_1_2, HistoryDatabase.MIGRATION_2_3).build()
     private var db = open()
     private fun repo(owner: String) = RoomHistory(db.scans(), owner)
     private suspend fun RoomHistory.read() = observeHistory().first().getOrThrow()
@@ -73,6 +73,38 @@ class RoomHistoryTest {
         db = open()
         assertEquals(results.reversed(), repo("guest").read())
         assertTrue(repo("user:a").read().isEmpty())
+    }
+
+    @Test fun paginatesBeforeDecodingAndFiltersAcrossPages() = runBlocking {
+        repeat(56) { repo("guest").saveScan(scan.copy(id = "s$it", createdAt = it.toLong(), fromQr = it == 0)).getOrThrow() }
+        assertEquals(51, repo("guest").read().size)
+        val next = repo("guest").observeHistory(HistoryQuery(page = 1)).first().getOrThrow()
+        assertEquals((5 downTo 0).map { "s$it" }, next.map { it.id })
+        assertEquals("s0", repo("guest").observeHistory(HistoryQuery(qr = true)).first().getOrThrow().single().id)
+        assertTrue(repo("other").read().isEmpty())
+    }
+
+    @Test fun migratesV2AndBoundsCacheWithoutTouchingScans() = runBlocking {
+        val bill = scan.copy(id = "old", type = ScanType.BILL, score = null, level = Level.UNKNOWN,
+            bill = BillResult(BillStatus.MATCH, 100, 100))
+        repo("guest").saveScan(bill).getOrThrow()
+        db.close()
+        // Recreate the exported v2 layout in this test's isolated database.
+        SQLiteDatabase.openDatabase(context.getDatabasePath(file).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("DROP TABLE ai_cache")
+            it.version = 2
+        }
+        db = open()
+        assertEquals(bill, repo("guest").read().single())
+        val cache = db.aiCache()
+        repeat(101) { cache.store(AiCacheRow("a", "$it", "canonical", "{}", 1, 3000L + it), 10) }
+        assertNull(cache.find("a", "0", 10))
+        assertNull(cache.find("b", "1", 10))
+        assertNotNull(cache.find("a", "1", 10))
+        assertNull(cache.find("a", "1", 3001))
+        cache.prune(4000)
+        assertNull(cache.find("a", "1", 10))
+        assertEquals(bill, repo("guest").read().single())
     }
 
     @Test fun upgradesV1WithoutLosingScan() = runBlocking {

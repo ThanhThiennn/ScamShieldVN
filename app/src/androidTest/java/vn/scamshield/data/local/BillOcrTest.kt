@@ -104,6 +104,25 @@ class BillOcrTest {
         }
     }
 
+    @Test fun negativeReceiptDoesNotSuggestUnsignedSuffix() = runBlocking {
+        val image = Bitmap.createBitmap(1100, 420, Bitmap.Config.ARGB_8888)
+        try {
+            val canvas = Canvas(image)
+            canvas.drawColor(Color.WHITE)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 58f }
+            canvas.drawText("Amount: -1 234 567 VND", 48f, 140f, paint)
+            canvas.drawText("Amount: 123 000 VND", 48f, 300f, paint)
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).use { recognizer ->
+                val text = recognizer.process(InputImage.fromBitmap(image, 0)).await().text
+                org.junit.Assert.assertTrue("OCR must retain the minus sign",
+                    Regex("""[-−–—]\s*1\s*234\s*567""").containsMatchIn(text))
+                assertEquals(listOf(123_000L), BillAmounts.suggestions(text))
+            }
+        } finally {
+            image.recycle()
+        }
+    }
+
     @Test fun readsAmountFromSyntheticReceipt() = runBlocking {
         val image = Bitmap.createBitmap(960, 420, Bitmap.Config.ARGB_8888)
         try {

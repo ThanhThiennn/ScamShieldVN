@@ -1,7 +1,9 @@
 param(
     [ValidatePattern('^emulator-\d+$')][string]$Serial = "emulator-5554",
     [string]$SdkPath = "$env:LOCALAPPDATA/Android/Sdk",
-    [string]$ArtifactDirectory
+    [string]$ArtifactDirectory,
+    [switch]$LocalFunctions,
+    [switch]$PublishedPlan
 )
 $ErrorActionPreference = "Stop"
 if ($env:FIRESTORE_EMULATOR_HOST -ne '127.0.0.1:8080' -or
@@ -34,7 +36,9 @@ foreach ($file in @($app, $tests)) {
 }
 
 function Invoke-DemoSuite([string[]]$Filter, [int]$Minimum) {
-    $result = & $adb -s $Serial shell am instrument -w @Filter "$package.test/androidx.test.runner.AndroidJUnitRunner"
+    $cacheArgs = if ($PublishedPlan) { @('-e','publishedPlan','synthetic') } else { @() }
+    if ($LocalFunctions) { $cacheArgs = @($cacheArgs) + @('-e','localFunctions','synthetic') }
+    $result = & $adb -s $Serial shell am instrument -w @cacheArgs @Filter "$package.test/androidx.test.runner.AndroidJUnitRunner"
     $code = $LASTEXITCODE
     $result | Where-Object { $_ -match '^(Time: [0-9.,]+|OK \(\d+ tests?\)|FAILURES!!!|Tests run: [\d, :a-zA-Z]+)$' }
     if ($code -or ($result -match 'FAILURES|INSTRUMENTATION_FAILED') -or
@@ -51,7 +55,9 @@ if ([int](& $adb -s $Serial shell getprop ro.build.version.sdk) -ge 33) {
         Invoke-DemoSuite -Filter @('-e','class','vn.scamshield.LocalFirebaseTest#localNotificationHonorsSessionAndPermission') -Minimum 1
         & $adb -s $Serial shell pm grant $package $permission
         if ($LASTEXITCODE) { throw "Cannot grant notification permission" }
-        Invoke-DemoSuite -Filter @() -Minimum 25
+        # On API 33+ with both fixtures selected the whole 0.8 suite must be present.
+        $expected = if ($PublishedPlan -and $LocalFunctions) { 31 } else { 25 }
+        Invoke-DemoSuite -Filter @() -Minimum $expected
     } finally {
         $action = if ($prior) { 'grant' } else { 'revoke' }
         & $adb -s $Serial shell pm $action $package $permission

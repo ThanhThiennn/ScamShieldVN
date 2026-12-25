@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="430" viewBox="0 0 740 430">
+<rect width="740" height="430" fill="white"/><g font-family="Arial" font-size="16" fill="#16283a">
+<text x="20" y="30" font-weight="bold">F1 · Kịch bản tổng hợp · Ngưỡng 35 và 70</text>
+<text x="20" y="65">development · 35 · old</text>
+<rect x="225" y="50" width="259.7952" height="16" fill="#537090"/>
+<text x="660" y="65">0.619</text>
+<text x="20" y="94">development · 35 · new</text>
+<rect x="225" y="79" width="390.5244" height="16" fill="#087960"/>
+<text x="660" y="94">0.930</text>
+<text x="20" y="123">development · 70 · old</text>
+<rect x="225" y="108" width="20.4876" height="16" fill="#537090"/>
+<text x="660" y="123">0.049</text>
+<text x="20" y="152">development · 70 · new</text>
+<rect x="225" y="137" width="40.000800000000005" height="16" fill="#087960"/>
+<text x="660" y="152">0.095</text>
+<text x="20" y="181">holdout · 35 · old</text>
+<rect x="225" y="166" width="221.05440000000002" height="16" fill="#537090"/>
+<text x="660" y="181">0.526</text>
+<text x="20" y="210">holdout · 35 · new</text>
+<rect x="225" y="195" width="232.77240000000003" height="16" fill="#087960"/>
+<text x="660" y="210">0.554</text>
+<text x="20" y="239">holdout · 70 · old</text>
+<rect x="225" y="224" width="0.0" height="16" fill="#537090"/>
+<text x="660" y="239">0.000</text>
+<text x="20" y="268">holdout · 70 · new</text>
+<rect x="225" y="253" width="0.0" height="16" fill="#087960"/>
+<text x="660" y="268">0.000</text>
+<text x="20" y="297">regression · 35 · old</text>
+<rect x="225" y="282" width="385.0014" height="16" fill="#537090"/>
+<text x="660" y="297">0.917</text>
+<text x="20" y="326">regression · 35 · new</text>
+<rect x="225" y="311" width="401.7384" height="16" fill="#087960"/>
+<text x="660" y="326">0.957</text>
+<text x="20" y="355">regression · 70 · old</text>
+<rect x="225" y="340" width="33.6" height="16" fill="#537090"/>
+<text x="660" y="355">0.080</text>
+<text x="20" y="384">regression · 70 · new</text>
+<rect x="225" y="369" width="64.61699999999999" height="16" fill="#087960"/>
+<text x="660" y="384">0.154</text>
+</g></svg>

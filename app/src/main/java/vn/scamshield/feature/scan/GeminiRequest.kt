@@ -26,11 +26,14 @@ internal enum class GeminiFailure(val notice: String) {
     EMPTY_RESPONSE("Gemini chưa trả về lời giải thích."),
     SERVER("Dịch vụ Gemini chưa thể trả lời. Bạn có thể thử lại sau hoặc đọc giải thích trên thiết bị."),
     BLOCKED("Gemini đã chặn yêu cầu hoặc phản hồi. Đang dùng giải thích trên thiết bị."),
+    MODEL("Mô hình chưa khả dụng. Bạn vẫn có thể đọc giải thích trên thiết bị."),
     UNAVAILABLE("Chưa gọi được Gemini. Bạn vẫn có thể đọc giải thích trên thiết bị.")
 }
 
+internal enum class ExplanationSource { FRESH, ROOM, SHARED }
+
 internal sealed interface GeminiOutcome {
-    data class Explained(val text: String) : GeminiOutcome
+    data class Explained(val text: String, val source: ExplanationSource = ExplanationSource.FRESH) : GeminiOutcome
     data class Failed(val reason: GeminiFailure) : GeminiOutcome
 }
 
@@ -53,18 +56,18 @@ private fun transientServerError(error: Throwable): Boolean {
 
 /** One deadline covers the provider, backoff and validation. */
 private suspend fun fetchExplanation(
-    prompt: String,
+    payload: ExplanationPayload,
     online: () -> Boolean,
     reserve: () -> Boolean,
-    generate: suspend (String) -> String?
+    generate: suspend (ExplanationPayload) -> String?
 ): GeminiOutcome {
     for (attempt in 0..2) {
         if (!online()) return GeminiOutcome.Failed(GeminiFailure.OFFLINE)
         if (!reserve()) return GeminiOutcome.Failed(GeminiFailure.LIMIT)
         try {
-            val text = generate(prompt).orEmpty().trim()
+            val text = generate(payload).orEmpty().trim()
             if (text.isEmpty()) return GeminiOutcome.Failed(GeminiFailure.EMPTY_RESPONSE)
-            return validatedExplanation(text)?.let { GeminiOutcome.Explained(it) }
+            return payload.render(text)?.let { GeminiOutcome.Explained(it) }
                 ?: GeminiOutcome.Failed(GeminiFailure.INVALID)
         } catch (cancel: CancellationException) {
             throw cancel
@@ -84,13 +87,13 @@ internal suspend fun requestGemini(
     internetAvailable: () -> Boolean,
     timeoutMs: Long = 25_000,
     reserve: () -> Boolean = { true },
-    generate: suspend (String) -> String?
+    generate: suspend (ExplanationPayload) -> String?
 ): GeminiOutcome {
-    if (result.type == vn.scamshield.domain.ScanType.BILL || result.score == null || result.score !in 0..100)
+    val payload = ExplanationPayload.from(result) ?:
         return GeminiOutcome.Failed(GeminiFailure.INVALID)
     return try {
         withTimeoutOrNull(timeoutMs) {
-            fetchExplanation(explanationPrompt(result), internetAvailable, reserve, generate)
+            fetchExplanation(payload, internetAvailable, reserve, generate)
         } ?: GeminiOutcome.Failed(GeminiFailure.TIMEOUT)
     } catch (error: CancellationException) {
         throw error
@@ -111,6 +114,7 @@ private fun classifyFailure(error: Exception, internetAvailable: () -> Boolean):
         causes.any { it is FirebaseNetworkException || it is IOException } -> GeminiFailure.OFFLINE
         causes.any { it is ContentBlockedException || it is PromptBlockedException } -> GeminiFailure.BLOCKED
         causes.any { it is ResponseStoppedException } -> GeminiFailure.INVALID
+        serverMessages(error).any { Regex("""(?i)\b(404|not[_ ]found|unsupported model|model (?:unavailable|retired))\b""").containsMatchIn(it) } -> GeminiFailure.MODEL
         causes.any { it is ServerException } -> GeminiFailure.SERVER
         else -> GeminiFailure.UNAVAILABLE
     }

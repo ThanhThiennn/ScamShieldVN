@@ -1,0 +1,9 @@
+# Sổ nguồn v1 · truy cập 25/12/2026 (ICT)
+
+- A · [Bộ Công an cảnh báo 24 thủ đoạn lừa đảo trên không gian mạng](https://tiengchuong.chinhphu.vn/bo-cong-an-canh-bao-24-thu-doan-lua-dao-tren-khong-gian-mang-113230711094917091.htm) · 11/07/2023. Khung mạo danh, tài chính, dịch vụ, thao túng, ứng dụng lấy cắp thông tin. APK là cách cụ thể hoá trong kịch bản.
+- B · [Cảnh báo thủ đoạn giả mạo Vietcombank phát hành các ấn phẩm hòng thu thập thông tin cá nhân nhằm lừa đảo](https://www.vietcombank.com.vn/vi-VN/Trang-thong-tin-dien-tu/Articles/2026/03/31/20260330_CBRR-gia-mao-chuong-trinh-lai-suat-cua-VCB) · 31/03/2026. QR dẫn tới trang giả, hỏi thông tin ngân hàng. Cũng dùng để đối chiếu vietcombank.com.vn.
+- C · [Cảnh giác thủ đoạn lừa đảo và quy trình xử lý an toàn khi chuyển nhầm tiền qua tài khoản](https://www.mps.gov.vn/bai-viet/canh-giac-thu-doan-lua-dao-va-quy-trinh-xu-ly-an-toan-khi-chuyen-nham-tien-qua-tai-khoan-1770361075) · 06/02/2026. Đối chiếu việc yêu cầu hoàn qua kênh khác với tra soát tại ngân hàng.
+- D · [Khởi tố đối tượng mạo danh tài khoản từ thiện để lừa đảo chiếm đoạt tài sản của hàng trăm người](https://www.bocongan.gov.vn/bai-viet/khoi-to-doi-tuong-mao-danh-tai-khoan-tu-thien-de-lua-dao-chiem-doat-tai-san-cua-hang-tram-nguoi-d22-t39028) · 14/05/2024. Mạo danh tài khoản quyên góp.
+- Thương hiệu v1 cập nhật 25/12/2026 gồm B, [Shopee Việt Nam | Mua Sắm Online](https://shopee.vn/) và [Lazada Việt Nam | Mua Sắm Online, Giá Tốt Nhất Mỗi Ngày](https://www.lazada.vn/). Hai trang chủ không ghi ngày xuất bản. Đối chiếu shopee.vn và lazada.vn theo chính địa chỉ trang. Danh sách giới hạn, không xác nhận quyền sở hữu mọi subdomain.
+
+Các nguồn mô tả thủ đoạn. Tình huống, từ ngữ, địa chỉ .example và nhãn do nhóm tạo. Không lấy nội dung tin nhắn, danh tính nạn nhân hay tài khoản từ các bài. Không phân giải các URL mẫu.

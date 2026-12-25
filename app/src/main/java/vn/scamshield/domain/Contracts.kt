@@ -25,10 +25,15 @@ interface Analyzer {
 }
 interface BillChecker { fun checkBill(input: BillInput): Result<BillResult> }
 // Repository scopes all operations to the active owner. Never persist ScanInput.
+const val HISTORY_PAGE = 50
+data class HistoryQuery(val type: ScanType? = null, val qr: Boolean? = null,
+                        val level: Level? = null, val page: Int = 0) {
+    init { require(page in 0..Int.MAX_VALUE / HISTORY_PAGE) }
+}
 interface HistoryRepository {
     suspend fun saveScan(result: ScanResult): Result<Unit>
     fun observeRecent(): Flow<Result<List<ScanResult>>>
-    fun observeHistory(): Flow<Result<List<ScanResult>>>
+    fun observeHistory(query: HistoryQuery = HistoryQuery()): Flow<Result<List<ScanResult>>>
     suspend fun deleteScan(id: String): Result<Unit>
     suspend fun clearHistory(): Result<Unit>
 }
@@ -38,7 +43,11 @@ interface CommunityRepository {
     suspend fun submitReport(input: ReportInput): Result<Unit>
     suspend fun lookup(type: Target, value: String): Result<Int>
 }
-data class Account(val uid: String, val email: String, val verified: Boolean)
+data class Account(
+    val uid: String, val email: String, val verified: Boolean,
+    val displayName: String? = null, val methods: Set<String> = emptySet(),
+    val createdAt: Long? = null, val lastLoginAt: Long? = null
+)
 interface AuthRepository {
     val session: Flow<Account?>
     suspend fun register(email: String, password: String): Result<Account>

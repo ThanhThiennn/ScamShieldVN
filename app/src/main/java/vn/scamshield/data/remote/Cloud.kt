@@ -35,7 +35,7 @@ object Cloud {
 
     fun requireUser(uid: String) {
         val user = FirebaseAuth.getInstance().currentUser
-        check(user?.uid == uid && user.isEmailVerified)
+        check(user?.uid == uid && user.isEmailVerified && !user.email.isNullOrBlank())
     }
 }
 

@@ -1,0 +1,14 @@
+{
+  "version": "1.0",
+  "baseline": "bb8dff3",
+  "encoding": "UTF-8 LF",
+  "sha256": {
+    "benchmark/cases.tsv": "31cb70352a3a9f0376e9643ba7ad6afd06a74916c273a230c5b84f36f8cb1dd1",
+    "app/src/test/resources/evaluation/rule-engine-v1.tsv": "835f79659dc6641ea5a1d2a7d289ec75a90fd8459c72b5c8f42a3d5b17078486",
+    "docs/EVALUATION_PROTOCOL.md": "51f53ebd40c077ab79e184249184d1298e9c31bdfd58d37959de3a3c45b500af",
+    "docs/SCAM_TAXONOMY.md": "e29e80d587013471635c00ddb8493608440fc5ad5593abc69e586d5f309ec573",
+    "docs/DATASET_SOURCES.md": "2e1ac05712f81fd2f6e26c4ae556b33d5e10b1399107521d18d13ca70110992a",
+    "app/src/test/java/vn/scamshield/baseline/RuleEngine.kt": "783dcfcac50602f37e27195f1e0366792a80a4086617d406eaf9a8af65d8e113",
+    "app/src/test/java/vn/scamshield/baseline/UrlRules.kt": "0a1f0101b31b57ada8d7133b7638185c05c68f26a11692007f0b9631a0db20c2"
+  }
+}

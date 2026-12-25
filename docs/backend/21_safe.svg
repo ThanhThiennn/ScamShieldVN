@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1650" viewBox="0 0 1800 1650" role="img" xml:lang="vi">
+<title>Safe Browsing v5 · kiểm thử cục bộ</title>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="32" y="20" width="1736" height="90" fill="#102A43" rx="16" stroke="#102A43" stroke-width="4"/>
+<text x="900.0" y="79.49" font-family="Segoe UI, Arial, sans-serif" font-size="43" font-weight="700" text-anchor="middle" fill="#FFFFFF">Safe Browsing v5 · kiểm thử cục bộ</text>
+<rect x="27" y="135" width="396" height="102" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="225.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#214D76">AndroidTest</text>
+<polyline points="225.0,237.0 225.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="476" y="135" width="396" height="102" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="674.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#075F59">Emulator</text>
+<polyline points="674.0,237.0 674.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="928" y="135" width="396" height="102" fill="#EAF2FA" rx="22" stroke="#214D76" stroke-width="4"/>
+<text x="1126.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#214D76">Bộ tra cứu</text>
+<polyline points="1126.0,237.0 1126.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<rect x="1377" y="135" width="396" height="102" fill="#E7F6F3" rx="22" stroke="#0F766E" stroke-width="4"/>
+<text x="1575.0" y="198.81" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#075F59">Dịch vụ giả</text>
+<polyline points="1575.0,237.0 1575.0,1618.0" fill="none" stroke="#738DA2" stroke-width="3" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="225.0,355.0 674.0,355.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="674.0,355.0 653.0,365.7 653.0,344.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="229" y="251" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="449.5" y="316.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Tên mẫu thử</text>
+<rect x="85" y="402" width="1630" height="92" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="460.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#894500">Kiểm tra UID, email xác minh và giới hạn hai mẫu tổng hợp</text>
+<polyline points="674.0,615.0 1126.0,615.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1126.0,615.0 1105.0,625.7 1105.0,604.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="678" y="511" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="576.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">URL mẫu</text>
+<rect x="85" y="662" width="1630" height="92" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="720.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#894500">Chuẩn hóa, tạo biểu thức theo miền và đường dẫn rồi tính SHA-256</text>
+<polyline points="1126.0,875.0 1575.0,875.0" fill="none" stroke="#102A43" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="1575.0,875.0 1554.0,885.7 1554.0,864.3" fill="#102A43" stroke="#102A43" stroke-width="4"/>
+<rect x="1130" y="771" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="1350.5" y="836.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#102A43">Tiền tố 4 byte</text>
+<polyline points="1575.0,1005.0 1126.0,1005.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="1147.0,994.3 1126.0,1005.0 1147.0,1015.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="1130" y="901" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="1350.5" y="966.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Hash và hạn lưu</text>
+<rect x="85" y="1052" width="1630" height="92" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="1110.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#894500">Đối chiếu đủ 32 byte. Lưu cả kết quả rỗng theo cacheDuration.</text>
+<polyline points="1126.0,1265.0 674.0,1265.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="695.0,1254.3 674.0,1265.0 695.0,1275.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="678" y="1161" width="444" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="900.0" y="1226.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="400" text-anchor="middle" fill="#0F766E">Trạng thái</text>
+<polyline points="674.0,1395.0 225.0,1395.0" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round" stroke-dasharray="13 11"/>
+<polyline points="246.0,1384.3 225.0,1395.0 246.0,1405.7" fill="none" stroke="#0F766E" stroke-width="4" stroke-linejoin="round"/>
+<rect x="229" y="1291" width="441" height="97" fill="#FFFFFF" rx="1" stroke="none" stroke-width="3"/>
+<text x="449.5" y="1355.80" font-family="Segoe UI, Arial, sans-serif" font-size="35" font-weight="400" text-anchor="middle" fill="#0F766E">Kết quả có nhãn mô phỏng</text>
+<rect x="85" y="1442" width="1630" height="92" fill="#FFF3D9" rx="22" stroke="#894500" stroke-width="4"/>
+<text x="900.0" y="1500.47" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" text-anchor="middle" fill="#894500">Không gọi dịch vụ thật, không truy cập trang đích hoặc sửa điểm.</text>
+</svg>

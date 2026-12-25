@@ -1,5 +1,17 @@
 # Bàn giao ScamShield VN
 
+## Mốc tiếp quản 0.8
+
+Nhánh feature/verified-services-20261224, gốc 3600785. Giữ gradle.properties của chủ dự án ngoài các commit đợt này. Không sao chép cấu hình cục bộ, nhật ký xác thực hay keystore. Xem HANDOFF_0_8/THAY_DOI.md trên máy bàn giao để tra SHA. Bộ 0.7 được đối chiếu với bản sao ngoài repository.
+
+Đọc [các bước thủ công](MANUAL_SETUP_CHECKLIST.md) trước khi thử Cloud. Kiểm tra [kết quả theo môi trường](docs/TEST_REPORT.md) và [giới hạn](REMAINING_TASKS.md). Không dùng hướng dẫn thử với dữ liệu tổng hợp trên dự án thật. Chưa cập nhật báo cáo UIT, slide hoặc triển khai dịch vụ thật. Các mốc dưới đây thuộc lịch sử.
+
+## Mốc tiếp quản 0.7
+
+Tiếp tục feature/verified-services-20261224, giữ bộ FEATURE_HANDOFF 0.6 riêng. HANDOFF_0_7 chứa bản thử nghiệm tiếp theo. Đọc PROGRESS.md, REMAINING_TASKS.md và docs/TEST_REPORT.md mới nhất. Thiết lập chính thức theo docs/SOCIAL_AUTH_SETUP.md trước khi thử Google hoặc Facebook. Gemini thật do chủ dự án phụ trách. Không deploy Functions hoặc Rules. Xem phần dưới như quy trình và bằng chứng của các mốc trước.
+
+> **Cập nhật 0.6 · 24/12/2026**. Đọc [nghiệm thu](docs/TEST_REPORT.md), [kiểm thử dữ liệu](docs/DATABASE_TEST_REPORT.md), [bảo mật](docs/SECURITY_TEST_REPORT.md), [thiết kế Room và Firestore](docs/DATABASE_DESIGN.md), [backend](docs/BACKEND_ARCHITECTURE.md), [từ điển](docs/DATA_DICTIONARY.md), [cache AI](docs/AI_CACHE_DESIGN.md) và [điều kiện Gemini](docs/GEMINI_QA.md). Nhánh feature/verified-services-20261224, mã ứng dụng c2b0586, kiểm thử 74d657d và 4efef5c. Gói FEATURE_HANDOFF dùng riêng. Chưa nghiệm thu Gemini thật. Không hạ cấp cơ sở dữ liệu v3, không triển khai dịch vụ hoặc ghi thử trên production. Nội dung về 0.5 dưới đây là lịch sử.
+
 **Cập nhật 24/12/2026.** Dùng mã ứng dụng `be3adfa` trên `completion/final-20261224`, [bảng SHA mới](APK_MANIFEST.md), [ca đã chạy](docs/TEST_REPORT.md) và [việc chưa kiểm chứng](REMAINING_TASKS.md). Bộ nộp Nhóm 11 ở FINAL_SUBMISSION ngoài Git. Bản handoff và các số liệu dưới đây thuộc đợt PR #5, giữ để đối chiếu.
 
 ## Mốc tích hợp PR #5

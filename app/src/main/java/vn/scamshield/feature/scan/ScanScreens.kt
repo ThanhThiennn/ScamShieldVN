@@ -32,7 +32,7 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
     val value = if (isUrl) vm.url else vm.message
     var analyzing by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
-    var tooLong by remember { mutableStateOf(false) }
+    var tooLong by remember(value.text) { mutableStateOf(false) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var clipboardError by remember { mutableStateOf(false) }
@@ -52,15 +52,26 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             label = { Text(if (isUrl) "URL" else "Nội dung") },
             isError = error || tooLong,
             supportingText = {
-                val host = remember(isUrl, value.text) {
-                    if (isUrl && value.text.length in 1..4096) runCatching { UrlRules.parse(value.text).host }.getOrNull() else null
+                val address = value.text
+                val analysis by key(isUrl, address) {
+                    produceState<UrlAnalysis?>(null) {
+                        if (isUrl && address.length in 1..4096) {
+                            kotlinx.coroutines.delay(160)
+                            this.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                UrlRules.inspect(address)
+                            }
+                        }
+                    }
                 }
-                Text(when {
+                val host = analysis as? UrlAnalysis.Parsed
+                if (!tooLong && !error && host != null) Column { HostPreview(host) }
+                else Text(when {
                     tooLong -> "Nội dung quá dài nên chưa được áp dụng. Hãy sửa hoặc xóa nội dung hiện tại."
+                    error && analysis is UrlAnalysis.Blocked -> (analysis as UrlAnalysis.Blocked).reasonForUser()
                     error && isUrl -> "Cần URL HTTP(S) hợp lệ, tối đa 4.096 ký tự."
                     error -> "Cần nhập từ 1 đến 5.000 ký tự."
                     !isUrl -> "${value.text.length} / 5.000"
-                    else -> "Tên miền: ${host ?: "—"}"
+                    else -> "Tên miền chưa xác định"
                 })
             }
         )
@@ -79,7 +90,8 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             TextButton({ replace("") }) { Text("Xóa") }
         }
         PrimaryButton(if (analyzing) "Đang phân tích…" else "Phân tích", enabled = !analyzing && !tooLong) {
-            if (!analyzing) {
+            if (value.text.isBlank()) error = true
+            else if (!analyzing) {
                 analyzing = true
                 scope.launch {
                     try {
@@ -115,7 +127,7 @@ fun RiskBadge(result: ScanResult) {
 }
 
 @Composable
-fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composable () -> Unit = {}) {
+fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, verifiedUid: String? = null, urlReports: @Composable () -> Unit = {}) {
     Page {
         if (result == null) {
             Hint("Kết quả của phiên trước không còn trong bộ nhớ. Hãy kiểm tra lại.")
@@ -128,20 +140,23 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, urlReports: @Composa
             } else {
                 RiskBadge(result)
                 Text("Điểm dựa trên các dấu hiệu, tối đa 100. Điểm thấp vẫn có thể bỏ sót rủi ro.")
+                if (result.type == ScanType.URL) {
+                    Text("Ứng dụng chỉ phân tích địa chỉ, chưa kiểm chứng nội dung trang đích.")
+                }
                 ShieldCard {
                     Text("Dấu hiệu (${result.signals.size})", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     if (result.signals.isEmpty()) Text("Không có dấu hiệu nào khớp với bộ luật hiện tại.")
                     result.signals.forEach {
                         HorizontalDivider()
                         Row {
-                            Text(it.description, Modifier.weight(1f))
+                            Text("${it.id} · ${it.description}", Modifier.weight(1f))
                             Text("+${it.points}", color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
                 Hint(result.advice)
                 urlReports()
-                key(result.id, result.score) { GeminiExplanationCard(result) }
+                key(result.id, result.score, verifiedUid) { GeminiExplanationCard(result, verifiedUid) }
                 if (vn.scamshield.BuildConfig.FIRESTORE_ENABLED) {
                     TextButton({ go(Screen.Community) }) { Text("Báo cáo cộng đồng") }
                 }
@@ -163,8 +178,9 @@ internal fun QrWebAction(uri: java.net.URI, onConfirm: ((java.net.URI) -> Unit) 
         title = { Text("Mở bên ngoài ScamShield?") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Máy chủ: ${uri.host}")
-                Text("Trang này có thể chưa được xác minh. Chỉ tiếp tục nếu bạn tin nguồn QR.")
+                val info = remember(uri) { UrlRules.inspect(uri.toString()) as? UrlAnalysis.Parsed }
+                info?.let { HostPreview(it) }
+                Text("Không phát hiện dấu hiệu trong chuỗi địa chỉ — chưa kiểm chứng nội dung trang đích.")
                 Text(uri.toASCIIString())
             }
         },
@@ -176,7 +192,15 @@ internal fun QrWebAction(uri: java.net.URI, onConfirm: ((java.net.URI) -> Unit) 
                     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW,
                         android.net.Uri.parse(destination.toASCIIString())).addCategory(android.content.Intent.CATEGORY_BROWSABLE)
                     failed = try {
-                        context.startActivity(intent)
+                        val pm = context.packageManager
+                        val flags = android.content.pm.PackageManager.MATCH_DEFAULT_ONLY or
+                            android.content.pm.PackageManager.GET_RESOLVED_FILTER
+                        val browsers = pm.queryIntentActivities(intent, flags)
+                            .filter { it.filter?.countDataAuthorities() == 0 }
+                        val preferred = pm.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+                        val browser = browsers.firstOrNull { it.activityInfo.packageName == preferred?.activityInfo?.packageName }
+                            ?: browsers.singleOrNull() ?: throw android.content.ActivityNotFoundException()
+                        context.startActivity(intent.setClassName(browser.activityInfo.packageName, browser.activityInfo.name))
                         false
                     } catch (_: android.content.ActivityNotFoundException) {
                         true
@@ -190,14 +214,17 @@ internal fun QrWebAction(uri: java.net.URI, onConfirm: ((java.net.URI) -> Unit) 
 }
 
 @Composable
-internal fun FamilyAlertConfirmation(onConfirm: () -> Unit) {
+internal fun FamilyAlertConfirmation(retry: Boolean, onConfirm: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
-    Hint("Báo cáo cộng đồng đưa kết quả lên mức nguy hiểm. Bạn có thể xác nhận để gửi cảnh báo cho người thân.")
-    OutlinedButton(onClick = { confirm = true }) { Text("Cảnh báo người thân") }
+    Hint(if (retry) "Cảnh báo cho lượt này chưa được gửi. Bạn có thể thử lại khi ứng dụng sẵn sàng."
+        else "Báo cáo cộng đồng đưa kết quả lên mức nguy hiểm. Bạn có thể xác nhận để gửi cảnh báo cho người thân.")
+    OutlinedButton(onClick = { confirm = true }) {
+        Text(if (retry) "Thử gửi lại cảnh báo" else "Cảnh báo người thân")
+    }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Gửi cảnh báo cho người thân?") },
-        text = { Text("Cảnh báo dựa trên kết quả phân tích và báo cáo cộng đồng chưa được xác minh.") },
+        text = { Text("Chỉ gửi cảnh báo chung đến người thân đã đồng ý. Nội dung kiểm tra không được gửi kèm.") },
         dismissButton = { TextButton({ confirm = false }) { Text("Hủy") } },
         confirmButton = {
             TextButton({
