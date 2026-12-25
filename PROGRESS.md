@@ -360,3 +360,18 @@ Bản sao APK gốc khớp 182E9A5E…868B92C, base.jar, Probe.java và before.t
 Sau mất điện kiểm tra status, diff, SHA, 118 ID và tệp AVD. Đã hoàn tất trước sự cố, không chạy lại. test-fixtures/SMS_TEST_CASES.csv gồm 8 hồi quy và 110 development, tổng 59/59. SmsAuditUiTest.kt qua 8/8 đầu vào trên Pixel API 36 trong 1 test 123,258 giây. Điểm, mức, mô tả, ID, điểm từng luật và khuyến nghị khớp JVM.
 
 Dưới app/build/outputs/sms-4c52809 giữ before.tsv, original8.tsv, dev-before.csv, before-{ui.tsv,android.txt,test.apk}. Luật chưa sửa. Gốc bỏ sót quan hệ qua câu và không xét né xác minh, báo nhầm thông báo mã và trích dẫn. Tiếp theo sửa domain và chạy .\gradlew.bat --offline -PfirebaseMode=guest -PgeminiReady=false :app:testDebugUnitTest --tests '*domain*'. AVD đã dừng.
+
+## SMS · 2026-12-25T07:06:16 · feature/detection-security-20261225 · 92c7364 trước commit
+Đã tách SmsRules.kt khỏi RuleEngine.kt, thay phiên bản khóa giải thích ở PlanCache.kt và test tương ứng, thêm SmsAuditTest.kt. JVM domain, PlanCacheTest, BenchmarkTest.development thành công. Điểm 50/55/75/75/55/35/0/0. Lần đo đầu 2 FP ở 115,118 vì ghép từ thiện với ví cá nhân dù hành động bị phủ định. Development SMS v1 còn 8 lỗi.
+
+Chưa chốt. Sửa điều kiện G4.3, xử lý ngắt từ và thêm assertion trên nhãn đã commit. Chạy lại .\gradlew.bat --offline -PfirebaseMode=guest -PgeminiReady=false :app:testDebugUnitTest --tests '*domain*' --tests '*BenchmarkTest.development' --rerun. Sau đó so ba mode, build và kiểm tra AVD lại.
+
+## SMS · 2026-12-25T07:28:29 · feature/detection-security-20261225 · 92c7364 trước commit
+Sau lần mất điện tiếp theo, xác minh git, diff, thời điểm ghi. 92 JVM chọn lọc đạt lúc 07:06:44, sửa được 115,118 nhờ yêu cầu hành động hướng tới ví riêng. Còn d063, d117 trên development v1. SmsRules.kt, SmsAuditTest.kt lúc 07:07:29 thêm thu gọn nguyên âm lặp cuối từ, tách “mời” khỏi dấu hiệu đã gửi. Không dùng XML cũ cho bản sau.
+
+Chưa có đầu ra mới của ba mode. Đang chạy JVM Demo và Cloud ngoại tuyến, kế tiếp .\gradlew.bat --offline -PfirebaseMode=guest -PgeminiReady=false :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug và SmsAuditUiTest trên Pixel 7 riêng. Giữ APK và bảng cũ tại app/build/outputs/sms-4c52809. verify.py vẫn OK.
+
+## SMS · 2026-12-25T07:31:25 · feature/detection-security-20261225 · 92c7364 trước commit
+Chốt luật SMS và kiểm thử trước khi xem kết quả tổng hợp holdout. Thay RuleEngine.kt, SmsRules.kt, PlanCache.kt, PlanCacheTest.kt, SmsAuditTest.kt. 140/140 JVM Guest gồm URL, QR, VietQR và BenchmarkTest. Lint 0 lỗi 19 cảnh báo. Demo và Cloud mỗi mode 5/5 JVM SmsAuditTest, chưa chạy Android hai mode. 118/118 ở ngưỡng 35, bảng TSV ba mode cùng SHA 6C74BA88…E57A72. Tập này dùng để sửa luật.
+
+Build ngoại tuyến thành công dù Gradle báo hỏng cache classAnalysis, file-access và fileHashes sau mất điện. app/build/outputs/sms-4c52809/Guest-SMS-debug.apk 105767976 byte SHA-256 9A2643C37C57BAF121717E71B475B5354CC64611738A99D457F6FDE0F9514B66. Thư mục có guest-tests, guest.tsv, demo.tsv, cloud.tsv. Tiếp tục adb -s emulator-5582 shell am instrument -w -e class vn.scamshield.SmsAuditUiTest vn.scamshield.guest.test/androidx.test.runner.AndroidJUnitRunner, python tools/qa/sms_audit.py và tổng hợp tách tập. Không sửa luật theo holdout.
