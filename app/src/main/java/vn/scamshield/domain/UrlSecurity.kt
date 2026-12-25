@@ -49,7 +49,7 @@ internal object UrlSecurity {
         return checker.areConfusable(label, brand)
     }
 
-    private fun mixed(label: String): Boolean {
+    fun mixed(label: String): Boolean {
         val scripts = mutableSetOf<Int>()
         var index = 0
         while (index < label.length) {
@@ -69,19 +69,24 @@ internal object UrlSecurity {
         val explicit = scheme.containsMatchIn(raw) && !hostPort.containsMatchIn(raw)
         if (explicit && !raw.startsWith("https://", true) && !raw.startsWith("http://", true))
             return UrlAnalysis.Blocked("URL_SCHEME")
+        if (badEscape.containsMatchIn(raw)) return UrlAnalysis.Blocked("URL_ESCAPE")
         return try {
             val input = URI(if (explicit) raw else "https://$raw")
-            val authority = requireNotNull(input.rawAuthority)
+            val authority = input.rawAuthority ?: return UrlAnalysis.Blocked("URL_HOST")
             require('%' !in authority && authority.count { it == '@' } <= 1)
             val parsed = input.toURL()
             val user = parsed.userInfo
             require(user == null || explicit && user.isNotEmpty())
             val prefix = user?.let { "$it@" }.orEmpty()
             val port = if (parsed.port == -1) "" else ":" + parsed.port
-            require(parsed.port == -1 || parsed.port in 1..65535)
+            if (parsed.port != -1 && parsed.port !in 1..65535) return UrlAnalysis.Blocked("URL_PORT")
             require(authority == prefix + parsed.host + port && parsed.host.isNotBlank())
             val ipv6 = parsed.host.startsWith("[")
-            val ascii = if (ipv6) parsed.host.lowercase() else idn(parsed.host, true).lowercase()
+            val ascii = if (ipv6) parsed.host.lowercase() else try {
+                idn(parsed.host, true).lowercase()
+            } catch (_: IllegalArgumentException) {
+                return UrlAnalysis.Blocked("URL_HOST")
+            }
             val host = ascii.removeSuffix(".")
             require(host.isNotBlank() && host.length <= 253)
             val normalized = URI(input.scheme.lowercase() + "://" + prefix + ascii + port +
@@ -128,6 +133,8 @@ internal object UrlSecurity {
             UrlAnalysis.Blocked("URL_SYNTAX")
         }
     }
+
+    private val badEscape = Regex("%(?![a-fA-F0-9]{2})")
 
     fun distance(a: String, b: String): Int {
         val row = IntArray(b.length + 1) { it }

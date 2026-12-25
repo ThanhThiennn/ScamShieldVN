@@ -168,7 +168,7 @@ fun QrScreen(shared: Uri?, consumed: () -> Unit, onRead: (String, Boolean) -> Un
                 PrimaryButton("Thử lại") { error = "" }
             }
             else -> {
-                Hint("Đưa một mã QR vào khung. Ứng dụng không tự mở liên kết.")
+                Hint("Đưa trọn mã QR vào khung và giữ yên. Nếu khó đọc, tăng ánh sáng hoặc đổi góc để tránh chói. Ứng dụng không tự mở liên kết.")
                 CameraReader(vm::accept, { error = "Không đọc được camera. Kiểm tra thiết bị rồi thử lại." })
             }
         }

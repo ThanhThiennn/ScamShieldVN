@@ -53,19 +53,21 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             isError = error || tooLong,
             supportingText = {
                 val address = value.text
-                val host by key(isUrl, address) {
-                    produceState<UrlAnalysis.Parsed?>(null) {
+                val analysis by key(isUrl, address) {
+                    produceState<UrlAnalysis?>(null) {
                         if (isUrl && address.length in 1..4096) {
                             kotlinx.coroutines.delay(160)
                             this.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                                UrlRules.inspect(address) as? UrlAnalysis.Parsed
+                                UrlRules.inspect(address)
                             }
                         }
                     }
                 }
-                if (!tooLong && !error && host != null) Column { HostPreview(requireNotNull(host)) }
+                val host = analysis as? UrlAnalysis.Parsed
+                if (!tooLong && !error && host != null) Column { HostPreview(host) }
                 else Text(when {
                     tooLong -> "Nội dung quá dài nên chưa được áp dụng. Hãy sửa hoặc xóa nội dung hiện tại."
+                    error && analysis is UrlAnalysis.Blocked -> (analysis as UrlAnalysis.Blocked).reasonForUser()
                     error && isUrl -> "Cần URL HTTP(S) hợp lệ, tối đa 4.096 ký tự."
                     error -> "Cần nhập từ 1 đến 5.000 ký tự."
                     !isUrl -> "${value.text.length} / 5.000"
@@ -88,7 +90,8 @@ fun InputScreen(vm: ScanViewModel, isUrl: Boolean, showResult: () -> Unit) {
             TextButton({ replace("") }) { Text("Xóa") }
         }
         PrimaryButton(if (analyzing) "Đang phân tích…" else "Phân tích", enabled = !analyzing && !tooLong) {
-            if (!analyzing) {
+            if (value.text.isBlank()) error = true
+            else if (!analyzing) {
                 analyzing = true
                 scope.launch {
                     try {
@@ -137,6 +140,9 @@ fun ResultScreen(result: ScanResult?, go: (Screen) -> Unit, verifiedUid: String?
             } else {
                 RiskBadge(result)
                 Text("Điểm dựa trên các dấu hiệu, tối đa 100. Điểm thấp vẫn có thể bỏ sót rủi ro.")
+                if (result.type == ScanType.URL) {
+                    Text("Ứng dụng chỉ phân tích địa chỉ, chưa kiểm chứng nội dung trang đích.")
+                }
                 ShieldCard {
                     Text("Dấu hiệu (${result.signals.size})", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     if (result.signals.isEmpty()) Text("Không có dấu hiệu nào khớp với bộ luật hiện tại.")

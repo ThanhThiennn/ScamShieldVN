@@ -64,7 +64,9 @@ internal object VietQrParser {
             require(receiver.keys == setOf("00","01"))
             require(receiver.getValue("00").let { it.length == 6 && digits.matches(it) })
             require(receiver.getValue("01").let { it.length in 1..19 && digits.matches(it) })
-            require(root["53"] == "704" && root["58"] == "VN")
+            val currency = root["53"] ?: return PaymentPreview.Invalid
+            require(currency.length == 3 && digits.matches(currency) && root["58"] == "VN")
+            if (currency != "704") return PaymentPreview.Unsupported
             root["62"]?.let { extra ->
                 val details = tlv(extra)
                 if (details.keys != setOf("08")) return PaymentPreview.Unsupported

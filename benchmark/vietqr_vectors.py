@@ -31,7 +31,7 @@ for text in [payload('0'),payload('-1'),payload('12.5'),payload('1'*14),payload(
              base.replace('010211','010210'),base.replace('010211','010200'),
              base.replace('0010A','0099A'),base.replace('0010A','00+1A'),
              base.replace('000201010211','010211000201'),base.replace('010211','')]:
-    rows.append(('Invalid',checksum(text)))
+    rows.append(('Unsupported' if text == payload(currency='840') else 'Invalid',checksum(text)))
 for text in [payload(aid='B000000727'),payload(service='QRIBFTTC'),payload(more=tag('62',tag('08','Thử'))),
              base.replace('3852','3752'),payload(more=tag('59','STORE'))]:
     rows.append(('Unsupported',checksum(text)))

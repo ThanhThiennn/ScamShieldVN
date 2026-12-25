@@ -5,6 +5,19 @@ import org.junit.Test
 import vn.scamshield.domain.NavigationDecision
 
 class QrSecurityTest {
+    @Test fun paymentAndPlainTextStaySeparate() {
+        for (raw in listOf("Xin chào ScamShield VN", "Văn bản thông thường chứa A000000727.")) {
+            assertEquals(QrKind.TEXT, preview(raw).kind)
+            assertEquals(NavigationDecision.BLOCK, preview(raw).decision)
+        }
+        assertEquals(QrKind.WIFI, preview("WIFI:T:WPA;S:DEMO;P:test-only;;").kind)
+        assertEquals(QrKind.SMS, preview("SMSTO:0000000000:TEST").kind)
+        assertEquals(QrKind.TEL, preview("TEL:0000000000").kind)
+        assertEquals("example.com", preview("https://login.example.com").web?.effective)
+        assertEquals(NavigationDecision.CONFIRM, preview("https://example.com").decision)
+        assertEquals(NavigationDecision.BLOCK, preview("https://g00gle.com").decision)
+    }
+
     @Test fun payloadMatrix() {
         val vectors = mapOf(
             QrKind.URL to listOf("https://example.org", "https://example.org/a?q=1", "http://example.org",

@@ -6,7 +6,10 @@ import java.text.Normalizer
 import java.util.Locale
 
 object UrlRules {
-    private val brands = mapOf("shopee" to "shopee.vn", "lazada" to "lazada.vn", "vietcombank" to "vietcombank.com.vn")
+    private val brands = mapOf(
+        "shopee" to "shopee.vn", "lazada" to "lazada.vn", "vietcombank" to "vietcombank.com.vn",
+        "paypal" to "paypal.com", "google" to "google.com", "facebook" to "facebook.com"
+    )
     private val shorteners = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd", "t.co", "cutt.ly", "tiny.cc")
     private val numericAddress = Regex("""(?:[0-9]+|0x[a-f0-9]+)(?:\.(?:[0-9]+|0x[a-f0-9]+)){0,3}""")
     private val credentialPath = Regex("""(?:^|/)(?:login|sign[-_]?in|password|otp|nhap[-_]?ma|dang[-_]?nhap|xac[-_]?thuc)(?:$|[./;_-])""")
@@ -58,7 +61,8 @@ object UrlRules {
             if (host.under("vietbank-login.example"))
                 flag("BRAND_LINK", "Tên miền giả thương hiệu trong danh sách mẫu", 15)
             val words = host.split('.', '-')
-            val candidates = UrlSecurity.unicode(host).split('.').dropLast(1)
+            val unicodeLabels = UrlSecurity.unicode(host).split('.')
+            val candidates = unicodeLabels.dropLast(1)
                 .flatMap { it.split('-') + it }.distinct()
             var brandRisk = false
             for ((brand, official) in brands) {
@@ -72,11 +76,14 @@ object UrlRules {
                 for (label in candidates) {
                     if (label == brand || label.isEmpty()) continue
                     val match = UrlSecurity.confusable(label, brand)
+                    // Multiple digit substitutions can be more than one edit from the brand.
+                    val digits = label.replace('0', 'o').replace('1', 'l') == brand
                     val swap = swapped(label, brand)
                     val near = kotlin.math.abs(label.length - brand.length) <= 1 &&
                         UrlSecurity.distance(label, brand) == 1
-                    if (!near && !swap && match == 0) continue
+                    if (!near && !swap && !digits && match == 0) continue
                     val reason = when {
+                        digits -> "thay chữ bằng chữ số dễ nhầm"
                         match and SpoofChecker.WHOLE_SCRIPT_CONFUSABLE != 0 -> "tương tự trên hai hệ chữ"
                         match != 0 -> "ký tự dễ nhầm theo ICU"
                         swap -> "đảo hai ký tự"
@@ -85,7 +92,8 @@ object UrlRules {
                     val strong = action || match != 0 || swap || label.any { it.isDigit() || it.code > 127 } ||
                         host.endsWith("." + official.substringAfter('.'))
                     brandRisk = brandRisk || strong
-                    flag("LOOKALIKE", "Gần giống $official ($reason). Kiểm tra lại địa chỉ.",
+                    val context = if (asksForCredentials) " Đường dẫn có dấu hiệu đăng nhập." else ""
+                    flag("LOOKALIKE", "Gần giống $official ($reason).$context Kiểm tra lại địa chỉ.",
                         if (strong) 45 else 15)
                 }
             }
@@ -93,6 +101,7 @@ object UrlRules {
                 if (uri.scheme.equals("http", true)) "HTTP không mã hóa" else null,
                 if (uri.userInfo != null) "có thông tin trước dấu @" else null,
                 if (address) "dùng địa chỉ IP" else null,
+                if (unicodeLabels.any(UrlSecurity::mixed)) "một nhãn tên miền trộn nhiều hệ chữ" else null,
                 if (labels.any { it.startsWith("xn--") }) "tên miền mã hóa Punycode" else null
             )
             structures.addAll(reasons)

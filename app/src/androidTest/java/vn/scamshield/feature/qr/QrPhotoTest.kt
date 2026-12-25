@@ -29,8 +29,10 @@ class QrPhotoTest {
         for (size in listOf(128, 480, 3000)) {
             assertEquals(expected, scan(Bitmap.createScaledBitmap(url, size, size, false).copy(Bitmap.Config.ARGB_8888, true)))
         }
-        assertEquals(expected, scan(Bitmap.createBitmap(url, 0, 0, url.width, url.height,
-            Matrix().apply { setRotate(90f) }, false)))
+        for (angle in listOf(90f, 180f)) {
+            assertEquals(expected, scan(Bitmap.createBitmap(url, 0, 0, url.width, url.height,
+                Matrix().apply { setRotate(angle) }, false)))
+        }
         val dim = url.copy(Bitmap.Config.ARGB_8888, true)
         Canvas(dim).drawColor(Color.argb(165, 0, 0, 0))
         assertEquals(expected, scan(dim))

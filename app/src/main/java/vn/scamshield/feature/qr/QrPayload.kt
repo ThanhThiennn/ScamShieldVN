@@ -15,7 +15,9 @@ internal fun preview(raw: String): QrPreview {
     if (s.isEmpty() || raw.length > ScanInput.MAX_TEXT_LENGTH) return QrPreview(QrKind.MALFORMED)
     val type = s.substringBefore(':', "").uppercase()
     when {
-        s.startsWith("0002") || s.contains("A000000727") -> return QrPreview(QrKind.PAYMENT)
+        // A reference to the NAPAS identifier in prose is not a payment instruction.
+        s.startsWith("0002") || (s.take(4).all(Char::isDigit) && s.contains("0010A000000727")) ->
+            return QrPreview(QrKind.PAYMENT)
         type == "WIFI" -> return QrPreview(QrKind.WIFI)
         type in setOf("SMSTO","SMS","MMSTO") -> return QrPreview(QrKind.SMS)
         type == "TEL" -> return QrPreview(QrKind.TEL)

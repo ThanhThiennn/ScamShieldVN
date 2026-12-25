@@ -15,16 +15,26 @@ class SmsAuditUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
     @Test fun sharedDraftToResult() {
-        val app = instrumentation.targetContext
-        assumeTrue(app.packageName == "vn.scamshield.guest")
         val cases = instrumentation.context.assets.open("SMS_TEST_CASES.csv")
             .bufferedReader().use { it.readLines() }.drop(1).take(8)
         check(cases.size == 8)
-        val report = File(app.cacheDir, "sms-ui.tsv")
+        checkMessages(cases.map { it.substringBefore(',') to it.split(',', limit = 5).last().removeSurrounding("\"") },
+            "sms-ui.tsv")
+    }
+
+    @Test fun groupsTwoToFive() {
+        val cases = instrumentation.context.assets.open("sms-scenarios.tsv").bufferedReader().use { it.readLines() }
+        check(cases.size == 30)
+        checkMessages(cases.mapIndexed { i, line -> (i + 1).toString() to line.substringAfter('\t') },
+            "sms-scenarios-ui.tsv")
+    }
+
+    private fun checkMessages(cases: List<Pair<String, String>>, filename: String) {
+        val app = instrumentation.targetContext
+        assumeTrue(app.packageName == "vn.scamshield.guest")
+        val report = File(app.cacheDir, filename)
         report.writeText("")
-        for (row in cases) {
-            val id = row.substringBefore(',')
-            val text = row.split(',', limit = 5).last().removeSurrounding("\"")
+        for ((id, text) in cases) {
             val expected = RuleEngine().analyzeText(text).getOrThrow()
             val label = when (expected.level) {
                 Level.HIGH -> "Nguy hiểm"

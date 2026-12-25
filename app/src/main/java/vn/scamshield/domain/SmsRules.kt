@@ -42,24 +42,37 @@ internal object SmsRules {
     private val invest = words("gop von|dau tu|gui von")
     private val guaranteed = words("""(?:chac chan|bao dam|dam bao|cam ket) (?:co )?(?:lai|loi nhuan|sinh loi)""")
     private val recovery = words("""(?:lay lai|thu hoi) (?:so |khoan )?tien|hoan lai tien (?:bi lua|da mat)""")
-    private val fee = words("""(?:nop|tra|dong|ung|thanh toan|chuyen) (?:tien )?(?:phi|thue)|chuyen khoan truoc""")
+    private val fee = words("""(?:nop|tra|dong|ung|thanh toan|chuyen) (?:them )?(?:tien )?(?:phi|thue)|chuyen khoan truoc""")
+    private val withdrawal = words("rut (?:tien|von|loi nhuan)|tat toan")
     private val job = words("ctv|cong tac vien|nhiem vu|hoa hong")
-    private val fundJob = words("nap tien|dat coc|ung tien")
+    private val fundJob = words("nap (?:them )?tien|dat coc|ung tien")
     private val loan = words("vay nong|vay nhanh|khoan vay|giai ngan")
     private val refund = words("chuyen nham|chuyen du")
     private val reroute = words("""(?:hoan tien|chuyen lai|tra lai tien)\b[^.;]{0,35}\b(?:khac|moi)""")
     private val gift = words("nhan qua|nhan buu kien|kien qua|gui qua|hai quan|thong quan|qua cua|em yeu")
     private val deposit = words("dat coc|coc gap|chuyen khoan truoc|thanh toan truoc")
-    private val booking = words("giu phong|ngoai san|giu cho|nhan voucher|mo don|giu don")
+    private val booking = words("giu phong|ngoai san|giu cho|nhan voucher|mo don|giu don|giu hang")
+    private val relationship = words("chung ta cung|tuong lai (?:cua )?(?:hai dua|chung minh)|xay dung tuong lai|em yeu|anh yeu")
+    private val directedTransfer = words("""chuyen (?:tien|khoan) (?:vao|den|qua|sang) (?:so )?(?:tai khoan|stk|vi) (?:duoc chi dinh|chi dinh|nay|cua anh|cua em)""")
+    private val travel = words("ve may bay|ve tau|tour du lich|dat phong|khach san")
+    private val fullPayment = words("""(?:chuyen|thanh toan|tra) (?:toan bo|het|100%) (?:so )?tien (?:ngay|gap|truoc)""")
+    private val noRefund = words("""khong (?:ho tro |cho phep |duoc )?(?:hoan (?:tra|tien|ve)|doi tra)""")
+    private val service = words("dich vu|lam visa|xin visa|thi thuc")
+    private val promised = words("(?:bao dam|dam bao|cam ket) (?:thanh cong|dau|do|100%)")
+    private val noContract = words("khong (?:co |cung cap |ky |can )?hop dong")
     private val charity = words("quy tu thien|cuu tro|quyen gop|ung ho|tu thien")
-    private val donationRoute = words("""(?:doi sang|chuyen(?: khoan| tien)?|gui tien|quyen gop|ung ho|dong gop|nhan tien) (?:vao |qua |den |ve |sang )?(?:vi|tai khoan|stk) (?:rieng|ca nhan)""")
+    private val donationRoute = words("""(?:doi sang|chuyen(?: khoan| tien)?|gui tien|quyen gop|ung ho|dong gop|nhan tien) (?:tu thien |ung ho |cuu tro )?(?:ngay |gap )?(?:vao |qua |den |ve |sang )?(?:vi|tai khoan|stk) (?:rieng|ca nhan)""")
     private val payment = words("""(?:nop phi|dong phi|tra phi|chuyen tien|dat coc)\b[^,.;]{0,50}\b(?:de nhan|de rut|mo khoa|giai ngan|hoan tien|kich hoat)""")
     private val advance = words("""(?:chuyen khoan|chuyen tien|nap tien|dat coc)\b[^,.;]{0,24}\b(?:truoc|ngay|gap)""")
     private val paymentChannel = words("""(?:ket ban|nhan tin rieng|lien he rieng)\b[^,.;]{0,55}\b(?:tai khoan|stk)\b[^,.;]{0,18}\b(?:thu phi|nop phi|dong phi|dat coc)""")
     private val receipt = words("bien lai|bill|anh chuyen khoan")
+    private val unpaid = words("""chua (?:nhan (?:duoc )?tien|bao co|thay tien (?:ve|vao))|tien (?:van )?chua (?:ve|vao)""")
+    private val video = words("goi video|video call|goi hinh")
+    private val borrow = words("(?:muon|vay|xin|chuyen) (?:khoan|tien) (?:gap|ngay)")
+    private val refusesCheck = words("""(?:khong (?:dong y|chiu|muon)|tu choi|ne tranh) (?:xac minh|xac nhan|goi lai)""")
     private val ship = words("""(?:giao|gui) hang\b[^.;]{0,30}\b(?:truoc khi tien ve|dung doi|khoi cho)""")
     private val install = words("""(?:cai|tai)(?: dat)? (?:file |tep |ung dung )?(?:apk|ngoai (?:kho|cua hang))""")
-    private val remote = words("""chia se man hinh|cai(?: dat)? (?:ung dung )?(?:anydesk|teamviewer|rustdesk)|cai(?: dat)? ung dung dieu khien tu xa""")
+    private val remote = words("""chia se man hinh|cai(?: dat)? (?:ung dung )?(?:anydesk|teamviewer|rustdesk)|cai(?: dat)? ung dung dieu khien tu xa|cap quyen (?:truy cap va )?dieu khien (?:dien thoai|thiet bi|tu xa)""")
 
     private class Evidence(val text: String, val hasLink: Boolean) {
         private val cache = mutableMapOf<Regex, List<IntRange>>()
@@ -68,10 +81,13 @@ internal object SmsRules {
             pattern.findAll(text).filter { match ->
                 val start = match.range.first
                 val prefix = text.substring(maxOf(0, start - 128), start).substringAfterLast('.').substringAfterLast(';')
+                // These patterns describe missing safeguards, not a negated instruction to act.
+                val missing = pattern == unpaid || pattern == noContract || pattern == noRefund || pattern == refusesCheck
                 if (negation.containsMatchIn(prefix) || advisory.containsMatchIn(prefix) ||
-                    negativeInside.containsMatchIn(match.value)) return@filter false
-                if (pattern == credential || pattern == transfer || pattern == fee ||
-                    pattern == familyTransfer || pattern == donationRoute) {
+                    (!missing && negativeInside.containsMatchIn(match.value))) return@filter false
+                if (pattern == credential || pattern == transfer || pattern == fee || pattern == fundJob ||
+                    pattern == familyTransfer || pattern == donationRoute || pattern == directedTransfer ||
+                    pattern == fullPayment || pattern == deposit) {
                     if (completed.containsMatchIn(prefix)) return@filter false
                 }
                 if (pattern == credential && match.value.startsWith("nhap ") && !hasLink) {
@@ -93,7 +109,9 @@ internal object SmsRules {
                     val end = maxOf(action.last, other.last)
                     if (end - start > 120) false else {
                         val span = text.substring(start, end + 1)
-                        ';' !in span && span.count { it == '.' } <= 1
+                        // Only the missing safeguard can follow "nhưng". Keep actions in their own clause.
+                        val contrastAllowed = pattern == unpaid || pattern == refusesCheck || pattern == noContract
+                        span.count { it == '.' || it == ';' } <= 1 && (contrastAllowed || ';' !in span)
                     }
                 }
             }
@@ -115,8 +133,13 @@ internal object SmsRules {
         fun sensitive(entity: Regex) = near(credential, entity) || near(identity, entity) ||
             near(remote, entity) || near(payment, entity)
 
-        if (has(credential)) add(Signal("OTP_REQUEST",
-            (if (hasLink) "G3.3 · " else "") + "Yêu cầu OTP, mật khẩu hoặc mã xác minh", 40))
+        if (has(credential)) {
+            val context = buildString {
+                if (near(credential, refund)) append("G2.4 · Viện lý do chuyển nhầm để xin thông tin bí mật. ")
+                if (hasLink) append("G3.3 · Có liên kết kèm theo. ")
+            }
+            add(Signal("OTP_REQUEST", context + "Yêu cầu OTP, mật khẩu hoặc mã xác minh", 40))
+        }
         if (has(identity)) add(Signal("IDENTITY", "Xin thông tin định danh cá nhân", 35))
         val actor = when {
             officialPayment || sensitive(publicBody) -> "G1.1 · Có thể giả danh cơ quan nhà nước"
@@ -135,8 +158,12 @@ internal object SmsRules {
         val reason = when {
             near(fee, recovery) -> "G1.4 · Yêu cầu ứng phí cho dịch vụ lấy lại tiền"
             near(fundJob, job) -> "G2.1 · Nạp tiền hoặc đặt cọc cho nhiệm vụ hưởng hoa hồng"
+            near(fee, withdrawal, invest) -> "G2.2 · Đòi nộp phí để rút tiền đầu tư"
             near(fee, loan) -> "G2.3 · Yêu cầu phí trước cho khoản vay"
             near(fee, gift) -> "G4.1 · Yêu cầu trả phí liên quan đến quà hoặc bưu kiện"
+            near(fullPayment, travel, noRefund) -> "G4.2 · Thúc trả toàn bộ tiền dịch vụ và từ chối hoàn tiền"
+            near(fee, service, promised, noContract) ->
+                "G4.2 · Dịch vụ hứa chắc thành công, yêu cầu phí nhưng thiếu hợp đồng"
             near(deposit, booking) -> "G4.2 · Thúc đặt cọc hoặc trả trước để giữ ưu đãi"
             has(payment) || has(paymentChannel) || (profit && near(advance, guaranteed)) ->
                 "Đề nghị thu phí qua kênh riêng, đặt cọc hoặc chuyển tiền trước để nhận quyền lợi"
@@ -146,16 +173,22 @@ internal object SmsRules {
         else if (none { it.id == "NEW_ACCOUNT" }) {
             val diversion = when {
                 officialPayment -> "G1.1 · Viện lý do công vụ để yêu cầu chuyển tiền"
+                near(donationRoute, charity) -> "G4.3 · Kêu gọi đóng góp qua ví riêng hoặc tài khoản cá nhân"
+                near(directedTransfer, invest, relationship) ->
+                    "G4.1 · Gắn chuyện tình cảm với đầu tư và yêu cầu chuyển tiền đến tài khoản chỉ định"
+                near(borrow, video, refusesCheck) ->
+                    "G3.1 · Có thể mạo danh qua cuộc gọi video, hỏi tiền gấp và từ chối xác minh"
                 evasion -> "G1.3 · Có thể mạo danh người quen, xin tiền và ngăn gọi lại xác minh"
                 near(reroute, refund) -> "G2.4 · Đòi hoàn khoản chuyển nhầm sang nơi nhận khác"
-                near(donationRoute, charity) -> "G4.3 · Kêu gọi đóng góp qua ví riêng hoặc tài khoản cá nhân"
                 near(transfer, callExcuse) -> "G3.1 · Viện lý do gián đoạn cuộc gọi rồi yêu cầu chuyển tiền"
                 has(urgentTransfer) -> "Thúc chuyển tiền gấp"
                 else -> null
             }
             if (diversion != null) add(Signal("TRANSFER_REQUEST", diversion, 35))
         }
-        if (near(ship, receipt)) add(Signal("RECEIPT_PRESSURE", "G3.4 · Thúc giao hàng trước khi kiểm tra báo có", 35))
+        if (near(receipt, unpaid))
+            add(Signal("RECEIPT_PRESSURE", "G3.4 · Có ảnh biên lai nhưng chưa báo có. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng.", 35))
+        else if (near(ship, receipt)) add(Signal("RECEIPT_PRESSURE", "G3.4 · Thúc giao hàng trước khi kiểm tra báo có", 35))
         if (has(install)) add(Signal("SIDELOAD", "G3.2 · Dụ cài ứng dụng từ tệp hoặc ngoài kho", 35))
         if (has(remote)) add(Signal("REMOTE_ACCESS", "Yêu cầu chia sẻ màn hình hoặc cài ứng dụng điều khiển từ xa", 35))
     }

@@ -20,7 +20,7 @@ internal fun sha256(value: String): String = MessageDigest.getInstance("SHA-256"
     .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
 internal data class CacheVersions(
-    val model: String = GEMINI_MODEL, val prompt: Int = 1, val rules: Int = 6,
+    val model: String = GEMINI_MODEL, val prompt: Int = 1, val rules: Int = 7,
     val schema: Int = 1, val locale: String = "vi-VN"
 )
 
